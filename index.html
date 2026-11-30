@@ -97,7 +97,7 @@ h3{font-size:19px;margin:0;font-weight:600}
 .figbox{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--acc) 14%,var(--card2)),var(--card2));border-radius:16px;border:1px solid var(--line);position:relative;overflow:hidden}
 .figbox svg.fig{display:block;width:100%;height:auto;max-height:280px}
 #figV{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 90% at 50% 100%,#1f2a3a,#0b0d12 70%);display:flex;flex-direction:column}#figV .fvIn{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column}#figV .fvTop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}#fvS{flex:1;width:100%;min-height:0;touch-action:manipulation;cursor:pointer}#figV .fvBar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}#figV .fvInfo{position:absolute;left:10px;right:10px;bottom:70px;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:12px;max-height:45%;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.55)}#figV.rot .fvInfo{left:auto;width:min(380px,44%);top:56px;bottom:auto;max-height:70%}@media (orientation:landscape){#figV .fvInfo{left:auto;width:min(380px,44%);top:56px;bottom:auto;max-height:70%}}
-svg.mini,svg.imini,svg[data-fid]{cursor:zoom-in}
+svg[data-fid]{cursor:zoom-in}svg.mini,svg.imini{-webkit-touch-callout:none;user-select:none}
 .figbox .lbl{position:relative;z-index:1;margin:10px 12px 0;left:auto;bottom:auto;display:flex;gap:6px;flex-wrap:wrap}
 .rangebar{position:relative;height:40px;margin:28px 0 30px}
 .rangebar .track{position:absolute;left:0;right:0;top:15px;height:10px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
@@ -232,7 +232,7 @@ button:active,.li:active,.gi:active{transform:scale(.96)}
 .tabs button{position:relative}
 @keyframes tabpop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .figbox{position:relative;overflow:hidden}
-.figbox::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,107,26,.10),transparent 30%);animation:spin 9s linear infinite}
+.figbox svg.fig{position:relative;z-index:1}.figbox::before{pointer-events:none;content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,107,26,.10),transparent 30%);animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .li{animation:enter .35s ease backwards}
 .list .li:nth-child(2){animation-delay:.04s}.list .li:nth-child(3){animation-delay:.08s}.list .li:nth-child(4){animation-delay:.12s}.list .li:nth-child(5){animation-delay:.16s}.list .li:nth-child(n+6){animation-delay:.2s}
@@ -3441,7 +3441,15 @@ function figView(id){if(typeof FIG2==='undefined'||!FIG2.has(id))return;if(FV.on
  const loop=now=>{if(!FV.on||FV.el!==el)return;const dt=Math.min(.05,(now-FV.last)/1000);FV.last=now;if(!FV.pause)FV.t+=dt*FV.sp;svg.innerHTML=FIG2.svg(id,{t:FV.t},[360,240]);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function figClose(fromBtn){if(!FV.on)return;FV.on=false;try{removeEventListener('resize',FV.onR)}catch(e){}try{FV.el.remove()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}if(fromBtn)try{if(history.state&&history.state.figv)history.back()}catch(e){}}
 addEventListener('popstate',()=>{if(FV.on)figClose(0)});
-document.addEventListener('click',e=>{if(FV.on)return;const s=e.target.closest&&e.target.closest('svg.mini[data-fig],svg.imini[data-imf],svg[data-fid]');if(!s)return;const id=s.dataset.fid||s.dataset.fig||s.dataset.imf;if(typeof FIG2==='undefined'||!FIG2.has(id))return;e.preventDefault();e.stopPropagation();if(typeof LV!=='undefined'&&LV&&LV.state==='rec'){toast('Termine a medição para abrir o boneco');return}figView(id)},true);
+/* toque no desenho grande abre em tela cheia; nas listas, tocar abre o exercício e SEGURAR o bonequinho abre a tela cheia */
+const FVLP={t:null,fired:0};
+document.addEventListener('click',e=>{if(FV.on)return;if(FVLP.fired&&Date.now()-FVLP.fired<700){e.preventDefault();e.stopPropagation();FVLP.fired=0;return}
+ let s=e.target.closest&&e.target.closest('svg[data-fid]');if(!s){const fb=e.target.closest&&e.target.closest('.figbox');s=fb&&fb.querySelector('svg[data-fid]')}if(!s)return;const id=s.dataset.fid;if(typeof FIG2==='undefined'||!FIG2.has(id))return;e.preventDefault();e.stopPropagation();if(typeof LV!=='undefined'&&LV&&LV.state==='rec'){toast('Termine a medição para abrir o boneco');return}figView(id)},true);
+document.addEventListener('pointerdown',e=>{if(FV.on)return;const s=e.target.closest&&e.target.closest('svg.mini[data-fig],svg.imini[data-imf]');if(!s)return;const id=s.dataset.fig||s.dataset.imf;if(typeof FIG2==='undefined'||!FIG2.has(id))return;clearTimeout(FVLP.t);const x0=e.clientX,y0=e.clientY;
+ const cancel=()=>{clearTimeout(FVLP.t);removeEventListener('pointerup',cancel,true);removeEventListener('pointercancel',cancel,true);removeEventListener('pointermove',mv,true)};const mv=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)cancel()};
+ addEventListener('pointerup',cancel,true);addEventListener('pointercancel',cancel,true);addEventListener('pointermove',mv,true);
+ FVLP.t=setTimeout(()=>{cancel();FVLP.fired=Date.now();try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}figView(id)},480)},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('svg.mini,svg.imini'))e.preventDefault()},true);
 
 /* ---------- COMO MELHORAR: plano de treino por capacidade ---------- */
 /* ex: n nome · c como fazer · d dose · k dica · p progressão · x=1 evitar com LCA rompido/sem liberação

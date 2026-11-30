@@ -96,7 +96,7 @@ h3{font-size:19px;margin:0;font-weight:600}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .figbox{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--acc) 14%,var(--card2)),var(--card2));border-radius:16px;border:1px solid var(--line);position:relative;overflow:hidden}
 .figbox svg.fig{display:block;width:100%;height:auto;max-height:280px}
-#figV{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 90% at 50% 100%,#1f2a3a,#0b0d12 70%);display:flex;flex-direction:column}#figV .fvTop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}#fvS{flex:1;width:100%;min-height:0;touch-action:manipulation;cursor:pointer}#figV .fvBar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}#figV .fvInfo{position:absolute;left:10px;right:10px;bottom:70px;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:12px;max-height:45%;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.55)}@media (orientation:landscape){#figV .fvInfo{left:auto;width:min(380px,44%);top:56px;bottom:auto;max-height:70%}}
+#figV{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 90% at 50% 100%,#1f2a3a,#0b0d12 70%);display:flex;flex-direction:column}#figV .fvIn{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column}#figV .fvTop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}#fvS{flex:1;width:100%;min-height:0;touch-action:manipulation;cursor:pointer}#figV .fvBar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}#figV .fvInfo{position:absolute;left:10px;right:10px;bottom:70px;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:12px;max-height:45%;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.55)}#figV.rot .fvInfo{left:auto;width:min(380px,44%);top:56px;bottom:auto;max-height:70%}@media (orientation:landscape){#figV .fvInfo{left:auto;width:min(380px,44%);top:56px;bottom:auto;max-height:70%}}
 svg.mini,svg.imini,svg[data-fid]{cursor:zoom-in}
 .figbox .lbl{position:relative;z-index:1;margin:10px 12px 0;left:auto;bottom:auto;display:flex;gap:6px;flex-wrap:wrap}
 .rangebar{position:relative;height:40px;margin:28px 0 30px}
@@ -1335,7 +1335,7 @@ function gripSVG(eff,t,mode){
  return o;
 }
 const anims=new Set();
-function mountFig(el,test,effFn){if(el&&test&&el.id!=='lvFig')el.dataset.fid=test.id;
+function mountFig(el,test,effFn){if(el&&test)el.dataset.fid=test.id;
  const obj={el,test,effFn};anims.add(obj);return obj;
 }
 let t0=performance.now();
@@ -2853,7 +2853,7 @@ function openImu(id,side){
  const el=document.createElement('div');el.className='live';document.body.appendChild(el);
  LV={imu:1,id,el,side,state:'pronto',t:{n:T2.n,g:'imu'}};
  el.innerHTML=`<div class="lt"><button class="ib" id="lvX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div style="flex:1"><h3 id="imG" style="cursor:pointer">${T2.n} <span style="color:#2fa3ff">ⓘ</span></h3><span class="tag" style="color:#2fa3ff">Sensor de movimento · ${T2.sens}</span></div>${T2.sides.length>1?`<div class="seg">${T2.sides.map(s=>`<button data-sd="${s}" class="${s===side?'on':''}">${sideName(s)}</button>`).join('')}</div>`:''}</div>
- <div class="body"><div class="livetop"><div class="figbox"><svg class="fig" id="imFig" viewBox="0 0 360 240"></svg></div><div class="readout"><div class="small mute" id="imSt">Pronto</div><div class="big num"><span id="imV">—</span><small id="imU"> ${id==='rom'?'°':id==='bal'?'mg':'g'}</small></div><div class="small" id="imD">&nbsp;</div></div></div>
+ <div class="body"><div class="livetop"><div class="figbox"><svg class="fig" id="imFig" data-fid="${id}" viewBox="0 0 360 240"></svg></div><div class="readout"><div class="small mute" id="imSt">Pronto</div><div class="big num"><span id="imV">—</span><small id="imU"> ${id==='rom'?'°':id==='bal'?'mg':'g'}</small></div><div class="small" id="imD">&nbsp;</div></div></div>
  <div class="cv" style="height:200px"><canvas id="imCv"></canvas><div class="count" id="cnt"></div></div>
  <button class="btn w" id="imGo">Começar</button><div class="row" style="gap:6px;flex-wrap:wrap"><button class="chip" id="imHow" style="color:#2fa3ff;border-color:#2fa3ff">? Como fazer</button><button class="chip vozBtn" id="imVoz"></button></div>
  <p class="note" style="margin:0">${T2.o}</p></div>`;
@@ -3421,12 +3421,14 @@ function fvInfo(key,id,cap){const c=fvCtx(id),[k,extra]=key.split(':');let [t,d]
  return {t,d}}
 const FV={on:false};
 function figView(id){if(typeof FIG2==='undefined'||!FIG2.has(id))return;if(FV.on)figClose();const c=fvCtx(id);
- const el=document.createElement('div');el.id='figV';el.innerHTML=`<div class="fvTop"><b>${esc(c.n||'Como fazer')}</b><button class="chip" id="fvX">Fechar ✕</button></div><svg id="fvS" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet"></svg>
- <div class="fvBar"><button class="chip" id="fvP">⏸ Pausar</button><button class="chip" id="fvSl">🐢 Câmera lenta</button><span class="small mute">Toque em qualquer parte do desenho</span></div><div id="fvI" class="fvInfo" style="display:none"></div>`;
+ const el=document.createElement('div');el.id='figV';el.innerHTML=`<div class="fvIn"><div class="fvTop"><b>${esc(c.n||'Como fazer')}</b><button class="chip" id="fvX">Fechar ✕</button></div><svg id="fvS" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet"></svg>
+ <div class="fvBar"><button class="chip" id="fvP">⏸ Pausar</button><button class="chip" id="fvSl">🐢 Câmera lenta</button><button class="chip" id="fvR">↻ Girar</button><span class="small mute">Toque em qualquer parte do desenho</span></div><div id="fvI" class="fvInfo" style="display:none"></div></div>`;
  document.body.appendChild(el);Object.assign(FV,{on:true,id,el,t:0,sp:1,pause:false,last:performance.now()});
  try{history.pushState({figv:1},'')}catch(e){}
  try{const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
- const svg=$('#fvS'),pb=$('#fvP'),sl=$('#fvSl');
+ const svg=$('#fvS'),pb=$('#fvP'),sl=$('#fvSl');FV.rot=FV.rot??null;
+ const inn=el.querySelector('.fvIn');const applyRot=()=>{if(!FV.on)return;const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,land=W>H,on=FV.rot===null?!land:(FV.rot&&!land);el.classList.toggle('rot',on);Object.assign(inn.style,on?{left:W+'px',top:'0',width:H+'px',height:W+'px',transformOrigin:'top left',transform:'rotate(90deg)'}:{left:'0',top:'0',width:'100%',height:'100%',transformOrigin:'',transform:''})};setTimeout(applyRot,350);FV.onR=applyRot;addEventListener('resize',applyRot);
+ $('#fvR').onclick=()=>{FV.rot=!el.classList.contains('rot');applyRot()};
  const setP=p=>{FV.pause=p;pb.textContent=p?'▶ Continuar':'⏸ Pausar'};pb.onclick=()=>setP(!FV.pause);
  sl.onclick=()=>{FV.sp=FV.sp===1?.35:1;sl.textContent=FV.sp===1?'🐢 Câmera lenta':'Velocidade normal'};$('#fvX').onclick=()=>figClose(1);
  svg.addEventListener('pointerdown',e=>{let hit=null;const tries=[[0,0],[8,0],[-8,0],[0,8],[0,-8],[12,12],[-12,12],[12,-12],[-12,-12],[16,0],[-16,0],[0,16],[0,-16]];
@@ -3437,9 +3439,9 @@ function figView(id){if(typeof FIG2==='undefined'||!FIG2.has(id))return;if(FV.on
   box.innerHTML=`<div class="row sb" style="align-items:flex-start;gap:8px"><b style="font-size:16px">${I.t}</b><button class="chip" id="fvIx" style="min-height:26px">ok ▶</button></div><div class="small" style="margin-top:4px">${I.d}</div>`;box.style.display='block';
   $('#fvIx').onclick=()=>{box.style.display='none';setP(false)}});
  const loop=now=>{if(!FV.on||FV.el!==el)return;const dt=Math.min(.05,(now-FV.last)/1000);FV.last=now;if(!FV.pause)FV.t+=dt*FV.sp;svg.innerHTML=FIG2.svg(id,{t:FV.t},[360,240]);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-function figClose(fromBtn){if(!FV.on)return;FV.on=false;try{FV.el.remove()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}if(fromBtn)try{if(history.state&&history.state.figv)history.back()}catch(e){}}
+function figClose(fromBtn){if(!FV.on)return;FV.on=false;try{removeEventListener('resize',FV.onR)}catch(e){}try{FV.el.remove()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}if(fromBtn)try{if(history.state&&history.state.figv)history.back()}catch(e){}}
 addEventListener('popstate',()=>{if(FV.on)figClose(0)});
-document.addEventListener('click',e=>{if(FV.on)return;const s=e.target.closest&&e.target.closest('svg.mini[data-fig],svg.imini[data-imf],svg[data-fid]');if(!s)return;const id=s.dataset.fid||s.dataset.fig||s.dataset.imf;if(typeof FIG2==='undefined'||!FIG2.has(id))return;e.preventDefault();e.stopPropagation();figView(id)},true);
+document.addEventListener('click',e=>{if(FV.on)return;const s=e.target.closest&&e.target.closest('svg.mini[data-fig],svg.imini[data-imf],svg[data-fid]');if(!s)return;const id=s.dataset.fid||s.dataset.fig||s.dataset.imf;if(typeof FIG2==='undefined'||!FIG2.has(id))return;e.preventDefault();e.stopPropagation();if(typeof LV!=='undefined'&&LV&&LV.state==='rec'){toast('Termine a medição para abrir o boneco');return}figView(id)},true);
 
 /* ---------- COMO MELHORAR: plano de treino por capacidade ---------- */
 /* ex: n nome · c como fazer · d dose · k dica · p progressão · x=1 evitar com LCA rompido/sem liberação

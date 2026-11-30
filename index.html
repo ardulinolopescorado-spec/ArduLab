@@ -3422,13 +3422,13 @@ function fvInfo(key,id,cap){const c=fvCtx(id),[k,extra]=key.split(':');let [t,d]
 const FV={on:false};
 function figView(id){if(typeof FIG2==='undefined'||!FIG2.has(id))return;if(FV.on)figClose();const c=fvCtx(id);
  const el=document.createElement('div');el.id='figV';el.innerHTML=`<div class="fvIn"><div class="fvTop"><b>${esc(c.n||'Como fazer')}</b><button class="chip" id="fvX">Fechar ✕</button></div><svg id="fvS" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet"></svg>
- <div class="fvBar"><button class="chip" id="fvP">⏸ Pausar</button><button class="chip" id="fvSl">🐢 Câmera lenta</button><button class="chip" id="fvR">↻ Girar</button><span class="small mute">Toque em qualquer parte do desenho</span></div><div id="fvI" class="fvInfo" style="display:none"></div></div>`;
+ <div class="fvBar"><button class="chip" id="fvP">⏸ Pausar</button><button class="chip" id="fvSl">🐢 Câmera lenta</button><button class="chip" id="fvR">↻ Deitar</button><span class="small mute">Toque em qualquer parte do desenho</span></div><div id="fvI" class="fvInfo" style="display:none"></div></div>`;
  document.body.appendChild(el);Object.assign(FV,{on:true,id,el,t:0,sp:1,pause:false,last:performance.now()});
  try{history.pushState({figv:1},'')}catch(e){}
- try{const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
- const svg=$('#fvS'),pb=$('#fvP'),sl=$('#fvSl');FV.rot=FV.rot??null;
+ try{const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+ const svg=$('#fvS'),pb=$('#fvP'),sl=$('#fvSl');FV.rot=false;
  const inn=el.querySelector('.fvIn');const applyRot=()=>{if(!FV.on)return;const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,land=W>H,on=FV.rot===null?!land:(FV.rot&&!land);el.classList.toggle('rot',on);Object.assign(inn.style,on?{left:W+'px',top:'0',width:H+'px',height:W+'px',transformOrigin:'top left',transform:'rotate(90deg)'}:{left:'0',top:'0',width:'100%',height:'100%',transformOrigin:'',transform:''})};setTimeout(applyRot,350);FV.onR=applyRot;addEventListener('resize',applyRot);
- $('#fvR').onclick=()=>{FV.rot=!el.classList.contains('rot');applyRot()};
+ $('#fvR').onclick=()=>{FV.rot=!el.classList.contains('rot');applyRot();$('#fvR').textContent=FV.rot?'↺ Em pé':'↻ Deitar'};
  const setP=p=>{FV.pause=p;pb.textContent=p?'▶ Continuar':'⏸ Pausar'};pb.onclick=()=>setP(!FV.pause);
  sl.onclick=()=>{FV.sp=FV.sp===1?.35:1;sl.textContent=FV.sp===1?'🐢 Câmera lenta':'Velocidade normal'};$('#fvX').onclick=()=>figClose(1);
  svg.addEventListener('pointerdown',e=>{let hit=null;const tries=[[0,0],[8,0],[-8,0],[0,8],[0,-8],[12,12],[-12,12],[12,-12],[-12,-12],[16,0],[-16,0],[0,16],[0,-16]];

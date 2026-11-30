@@ -96,6 +96,8 @@ h3{font-size:19px;margin:0;font-weight:600}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .figbox{background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--acc) 14%,var(--card2)),var(--card2));border-radius:16px;border:1px solid var(--line);position:relative;overflow:hidden}
 .figbox svg.fig{display:block;width:100%;height:auto;max-height:280px}
+#figV{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 90% at 50% 100%,#1f2a3a,#0b0d12 70%);display:flex;flex-direction:column}#figV .fvTop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}#fvS{flex:1;width:100%;min-height:0;touch-action:manipulation;cursor:pointer}#figV .fvBar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}#figV .fvInfo{position:absolute;left:10px;right:10px;bottom:70px;background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:12px;max-height:45%;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.55)}@media (orientation:landscape){#figV .fvInfo{left:auto;width:min(380px,44%);top:56px;bottom:auto;max-height:70%}}
+svg.mini,svg.imini,svg[data-fid]{cursor:zoom-in}
 .figbox .lbl{position:relative;z-index:1;margin:10px 12px 0;left:auto;bottom:auto;display:flex;gap:6px;flex-wrap:wrap}
 .rangebar{position:relative;height:40px;margin:28px 0 30px}
 .rangebar .track{position:absolute;left:0;right:0;top:15px;height:10px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
@@ -302,7 +304,7 @@ function seg(p,q,w1,w2,o={}){w1*=WS;w2*=WS;if(o.fr)o.fr=[o.fr[0],o.fr[1]*WS];if(
  const at=(t,s,b)=>{const w=(w1+(w2-w1)*t)/2+b;return add(add(p,mul(u,L2*t)),mul(n,s*w))};
  const A=add(p,mul(n,w1/2)),B=add(q,mul(n,w2/2)),C=add(q,mul(n,-w2/2)),D=add(p,mul(n,-w1/2));
  const cf=at(fr[0],1,fr[1]*2),cb=at(bk[0],-1,bk[1]*2);
- return `<path d="M${f1(A[0])} ${f1(A[1])} Q${f1(cf[0])} ${f1(cf[1])} ${f1(B[0])} ${f1(B[1])} A${f1(w2/2)} ${f1(w2/2)} 0 0 1 ${f1(C[0])} ${f1(C[1])} Q${f1(cb[0])} ${f1(cb[1])} ${f1(D[0])} ${f1(D[1])} A${f1(w1/2)} ${f1(w1/2)} 0 0 1 ${f1(A[0])} ${f1(A[1])}Z" fill="${o.c||SKIN}" ${o.op?`opacity="${o.op}"`:''} stroke="rgba(0,0,0,.35)" stroke-width=".8"/>`}
+ return `<path ${o.i?`data-i="${o.i}" `:''}d="M${f1(A[0])} ${f1(A[1])} Q${f1(cf[0])} ${f1(cf[1])} ${f1(B[0])} ${f1(B[1])} A${f1(w2/2)} ${f1(w2/2)} 0 0 1 ${f1(C[0])} ${f1(C[1])} Q${f1(cb[0])} ${f1(cb[1])} ${f1(D[0])} ${f1(D[1])} A${f1(w1/2)} ${f1(w1/2)} 0 0 1 ${f1(A[0])} ${f1(A[1])}Z" fill="${o.c||SKIN}" ${o.op?`opacity="${o.op}"`:''} stroke="rgba(0,0,0,.35)" stroke-width=".8"/>`}
 function shoe(heel,toe,up,far){const u=nrm(sub(toe,heel)),n=up;const h=7*WS;
  const a=heel,b=toe,c=add(toe,mul(n,h*.55)),d=add(lerpP(heel,toe,.45),mul(n,h*1.15)),e=add(heel,mul(n,h));
  return `<path d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])} Q${f1(add(b,mul(n,h*.5))[0])} ${f1(add(b,mul(n,h*.5))[1])} ${f1(c[0])} ${f1(c[1])} Q${f1(d[0])} ${f1(d[1])} ${f1(e[0])} ${f1(e[1])} Q${f1(add(heel,mul(u,-3))[0])} ${f1(add(heel,mul(u,-3))[1])} ${f1(a[0])} ${f1(a[1])}Z" fill="${far?'#b8bec7':SHOE}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><path d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}" stroke="${SOLE}" stroke-width="2.2" stroke-linecap="round"/>`}
@@ -315,18 +317,18 @@ function head(c,face){ // perfil: nariz para "face"; topo da cabeça perpendicul
  return `<path d="${path}" fill="${SKIN}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><path d="${hair}" fill="#2a1d15"/><ellipse cx="${f1(ear[0])}" cy="${f1(ear[1])}" rx="${f1(r*.16)}" ry="${f1(r*.24)}" fill="${SKIN2}" transform="rotate(${f1(Math.atan2(u[1],u[0])/R+90)} ${f1(ear[0])} ${f1(ear[1])})"/><circle cx="${f1(eye[0])}" cy="${f1(eye[1])}" r="${f1(r*.09)}" fill="#1b1b1b"/><path d="M${q(brow[0])} L${q(brow[1])}" stroke="#2a1d15" stroke-width="1.3" stroke-linecap="round"/><path d="M${q(P(.6,-.55))} Q${q(P(.75,-.6))} ${q(P(.85,-.52))}" stroke="#8a4f3a" stroke-width="1" fill="none"/>`}
 /* corpo inteiro a partir dos pontos das articulações (lado de perto = n, lado de longe = f) */
 function body(J){const s=[];const lim=(side,far)=>{const P=J[side];if(!P)return;const op=far?.62:1;const c=far?'#9c6f55':SKIN;
-  s.push(seg(J.hip,P.K,17,11.5,{c,fr:[.38,2.4],bk:[.45,1.2]}));
-  s.push(seg(P.K,P.A,11,6.5,{c,fr:[.4,.3],bk:[.28,2.6]}));
+  s.push(seg(J.hip,P.K,17,11.5,{i:'coxa',c,fr:[.38,2.4],bk:[.45,1.2]}));
+  s.push(seg(P.K,P.A,11,6.5,{i:'canela',c,fr:[.4,.3],bk:[.28,2.6]}));
   s.push(shoe(P.heel,P.toe,P.up,far));
-  s.push(seg(J.hip,lerpP(J.hip,P.K,.42),20,16.5,{c:far?'#1f2a3c':SHORT}))};
+  s.push(seg(J.hip,lerpP(J.hip,P.K,.42),20,16.5,{i:'quadril',c:far?'#1f2a3c':SHORT}))};
  const arm=(side,far)=>{const P=J[side+'a'];if(!P)return;const c=far?'#9c6f55':SKIN;
-  s.push(seg(J.sho,P.E,10,7.5,{c,fr:[.45,1.2],bk:[.4,1]}));s.push(seg(P.E,P.W,7.5,5.5,{c,fr:[.3,.8],bk:[.3,.6]}));
-  s.push(seg(P.W,add(P.W,mul(nrm(sub(P.Hd,P.W)),L.hand*.8)),6,5,{c,fr:[.4,.6],bk:[.4,.3]}));
-  s.push(seg(J.sho,lerpP(J.sho,P.E,.35),12.5,11,{c:far?'#2a3242':SHIRT}))};
+  s.push(seg(J.sho,P.E,10,7.5,{i:'braco',c,fr:[.45,1.2],bk:[.4,1]}));s.push(seg(P.E,P.W,7.5,5.5,{i:'antebraco',c,fr:[.3,.8],bk:[.3,.6]}));
+  s.push(seg(P.W,add(P.W,mul(nrm(sub(P.Hd,P.W)),L.hand*.8)),6,5,{i:'mao',c,fr:[.4,.6],bk:[.4,.3]}));
+  s.push(seg(J.sho,lerpP(J.sho,P.E,.35),12.5,11,{i:'braco',c:far?'#2a3242':SHIRT}))};
  arm('f',1);lim('f',1);
  // tronco: ombro → quadril (frente anatômica para o lado do rosto)
- s.push(seg(J.sho,J.hip,25,24,{c:SHIRT,fr:[.3,1.5],bk:[.25,1.2]}));
- s.push(seg(lerpP(J.sho,J.hip,.72),J.hip,24,22,{c:SHORT}));
+ s.push(seg(J.sho,J.hip,25,24,{i:'tronco',c:SHIRT,fr:[.3,1.5],bk:[.25,1.2]}));
+ s.push(seg(lerpP(J.sho,J.hip,.72),J.hip,24,22,{i:'quadril',c:SHORT}));
  const nk=add(J.sho,mul(nrm(sub(J.sho,J.hip)),L.neck*.7));s.push(seg(J.sho,nk,9,8,{}));
  s.push(head(J.head,J.face));
  lim('n',0);arm('n',0);return s.join('')}
@@ -482,16 +484,16 @@ function place(J,P){let d=[0,0];const pts=[];const push=(p,r)=>pts.push([p,r]);p
  ['n','f'].forEach(s=>{const g=J[s];out[s]={K:mv(g.K),A:mv(g.A),heel:mv(g.heel),toe:mv(g.toe),up:g.up,h:mv(g.h)}});['na','fa'].forEach(s=>{const g=J[s];out[s]={E:mv(g.E),W:mv(g.W),Hd:mv(g.Hd),s:mv(g.s)}});return out}
 function sagBody(J,o={}){const s=[];const far=1;
  const lim=(side,isFar)=>{const P=J[side];const c=isFar?'#9c6f55':SKIN;
-  s.push(seg(P.h||J.hip,P.K,17,11.5,{c,fr:[.38,2.4],bk:[.45,1.2]}));s.push(seg(P.K,P.A,11,6.5,{c,fr:[.4,.3],bk:[.28,2.6]}));
+  s.push(seg(P.h||J.hip,P.K,17,11.5,{i:'coxa',c,fr:[.38,2.4],bk:[.45,1.2]}));s.push(seg(P.K,P.A,11,6.5,{i:'canela',c,fr:[.4,.3],bk:[.28,2.6]}));
   if(!o.bare)s.push(shoe(P.heel,P.toe,P.up,isFar));else s.push(seg(P.heel,P.toe,7,5,{c}));
-  s.push(seg(P.h||J.hip,lerpP(P.h||J.hip,P.K,.42),20,16.5,{c:isFar?'#1f2a3c':SHORT}))};
+  s.push(seg(P.h||J.hip,lerpP(P.h||J.hip,P.K,.42),20,16.5,{i:'quadril',c:isFar?'#1f2a3c':SHORT}))};
  const arm=(side,isFar)=>{const P=J[side];const c=isFar?'#9c6f55':SKIN;
-  s.push(seg(P.s||J.sho,P.E,10,7.5,{c,fr:[.45,1.2],bk:[.4,1]}));s.push(seg(P.E,P.W,7.5,5.5,{c,fr:[.3,.8],bk:[.3,.6]}));
-  s.push(seg(P.W,add(P.W,mul(nrm(sub(P.Hd,P.W)),L.hand*.8)),6,5,{c,fr:[.4,.6],bk:[.4,.3]}));
-  s.push(seg(P.s||J.sho,lerpP(P.s||J.sho,P.E,.35),12.5,11,{c:isFar?'#2a3242':SHIRT}))};
+  s.push(seg(P.s||J.sho,P.E,10,7.5,{i:'braco',c,fr:[.45,1.2],bk:[.4,1]}));s.push(seg(P.E,P.W,7.5,5.5,{i:'antebraco',c,fr:[.3,.8],bk:[.3,.6]}));
+  s.push(seg(P.W,add(P.W,mul(nrm(sub(P.Hd,P.W)),L.hand*.8)),6,5,{i:'mao',c,fr:[.4,.6],bk:[.4,.3]}));
+  s.push(seg(P.s||J.sho,lerpP(P.s||J.sho,P.E,.35),12.5,11,{i:'braco',c:isFar?'#2a3242':SHIRT}))};
  arm('fa',1);lim('f',1);
- s.push(seg(J.sho,J.hip,25,24,{c:SHIRT,fr:[.3,1.5],bk:[.25,1.2]}));s.push(seg(lerpP(J.sho,J.hip,.72),J.hip,24,22,{c:SHORT}));
- s.push(seg(J.sho,J.nk,9,8,{}));s.push(head(J.head,J.face));lim('n',0);arm('na',0);return s.join('')}
+ s.push(seg(J.sho,J.hip,25,24,{i:'tronco',c:SHIRT,fr:[.3,1.5],bk:[.25,1.2]}));s.push(seg(lerpP(J.sho,J.hip,.72),J.hip,24,22,{i:'quadril',c:SHORT}));
+ s.push(seg(J.sho,J.nk,9,8,{i:'pescoco',}));s.push(head(J.head,J.face));lim('n',0);arm('na',0);return s.join('')}
 /* frente: pessoa de frente para quem olha. r = direita da pessoa (lado esquerdo da tela), l = esquerda */
 const FDEF={tr:180,rt:0,rs:0,lt:0,ls:0,ru:0,rl:0,lu:0,ll:0,hd:0};
 function froJ(P0){const P=Object.assign({},FDEF,P0);const u=Dg(P.tr),p=[-u[1],u[0]];// p aponta para a esquerda da pessoa (direita da tela)
@@ -509,15 +511,15 @@ function froHead(c,u,turn=0){const r=L.head,up=nrm(u),side=[-up[1],up[0]],P=(a,b
  const e1=P(-.33+turn*.2,.12),e2=P(.33+turn*.2,.12);
  return `<ellipse cx="${f1(P(-.86,0)[0])}" cy="${f1(P(-.86,0)[1])}" rx="${f1(r*.16)}" ry="${f1(r*.24)}" fill="${SKIN2}"/><ellipse cx="${f1(P(.86,0)[0])}" cy="${f1(P(.86,0)[1])}" rx="${f1(r*.16)}" ry="${f1(r*.24)}" fill="${SKIN2}"/><path d="${face}" fill="${SKIN}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><path d="${hair}" fill="#2a1d15"/><circle cx="${f1(e1[0])}" cy="${f1(e1[1])}" r="1.3" fill="#1b1b1b"/><circle cx="${f1(e2[0])}" cy="${f1(e2[1])}" r="1.3" fill="#1b1b1b"/><path d="M${q(P(turn*.2,.02))} L${q(P(turn*.2+.05,-.3))}" stroke="${SKIN2}" stroke-width="1.4" stroke-linecap="round"/><path d="M${q(P(-.25+turn*.2,-.55))} Q${q(P(turn*.2,-.65))} ${q(P(.25+turn*.2,-.55))}" stroke="#8a4f3a" stroke-width="1.1" fill="none"/>`}
 function froBody(J,o={}){const s=[],q=p=>f1(p[0])+' '+f1(p[1]);const u=J.u,p=J.p;
- const leg=(g,c)=>{s.push(seg(g.h,g.K,17,11.5,{c,fr:[.4,1.4],bk:[.4,1.4]}));s.push(seg(g.K,g.A,11,6.5,{c,fr:[.35,1.2],bk:[.35,1.2]}));
+ const leg=(g,c)=>{s.push(seg(g.h,g.K,17,11.5,{i:'coxa',c,fr:[.4,1.4],bk:[.4,1.4]}));s.push(seg(g.K,g.A,11,6.5,{i:'canela',c,fr:[.35,1.2],bk:[.35,1.2]}));
   const sd=nrm(sub(g.A,g.K)),sp=[-sd[1],sd[0]];const F=g.F;if(!o.bare)s.push(`<path d="M${q(add(F,mul(sp,-6.5*WS)))} Q${q(add(add(F,mul(sd,6*WS)),mul(sp,-7*WS)))} ${q(add(F,mul(sd,7*WS)))} Q${q(add(add(F,mul(sd,6*WS)),mul(sp,7*WS)))} ${q(add(F,mul(sp,6.5*WS)))} Z" fill="${SHOE}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><path d="M${q(add(add(F,mul(sd,6.5)),mul(sp,-6)))} L${q(add(add(F,mul(sd,6.5)),mul(sp,6)))}" stroke="${SOLE}" stroke-width="2"/>`);
-  s.push(seg(g.h,lerpP(g.h,g.K,.4),21,17,{c:SHORT}))};
- const arm=g=>{s.push(seg(g.s,g.E,10.5,8,{fr:[.45,1],bk:[.45,1]}));s.push(seg(g.E,g.W,8,5.5,{fr:[.3,.8],bk:[.3,.8]}));s.push(seg(g.W,add(g.W,mul(nrm(sub(g.Hd,g.W)),L.hand*.8)),6.5,5,{}));s.push(seg(g.s,lerpP(g.s,g.E,.33),13,11.5,{c:SHIRT}))};
+  s.push(seg(g.h,lerpP(g.h,g.K,.4),21,17,{i:'quadril',c:SHORT}))};
+ const arm=g=>{s.push(seg(g.s,g.E,10.5,8,{i:'braco',fr:[.45,1],bk:[.45,1]}));s.push(seg(g.E,g.W,8,5.5,{i:'antebraco',fr:[.3,.8],bk:[.3,.8]}));s.push(seg(g.W,add(g.W,mul(nrm(sub(g.Hd,g.W)),L.hand*.8)),6.5,5,{i:'mao',}));s.push(seg(g.s,lerpP(g.s,g.E,.33),13,11.5,{i:'braco',c:SHIRT}))};
  leg(J.r,SKIN);leg(J.l,SKIN);
  const w=lerpP(J.shC,J.c,.62);const ws=.085*HGT;const T=[add(J.shoR,mul(u,-2)),add(J.shoL,mul(u,-2)),add(w,mul(p,ws)),add(J.hipL,mul(p,11*WS)),add(J.hipR,mul(p,-11*WS)),add(w,mul(p,-ws))];
- s.push(`<path d="M${q(T[0])} Q${q(add(J.shC,mul(u,4)))} ${q(T[1])} Q${q(add(J.shoL,mul(p,5)))} ${q(add(lerpP(J.shoL,w,.5),mul(p,ws*.15+4)))} T${q(T[2])} L${q(T[3])} L${q(T[4])} L${q(T[5])} Q${q(add(lerpP(J.shoR,w,.5),mul(p,-ws*.15-4)))} ${q(add(J.shoR,mul(p,-5)))} Z" fill="${SHIRT}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>`);
- s.push(`<path d="M${q(add(w,mul(p,ws+.5)))} L${q(add(J.hipL,mul(p,11.5*WS)))} L${q(add(J.hipR,mul(p,-11.5*WS)))} L${q(add(w,mul(p,-ws-.5)))} Z" fill="${SHORT}"/>`);
- s.push(seg(J.shC,add(J.shC,mul(J.hu,L.neck*.9)),10,9,{}));s.push(froHead(J.head,J.hu,o.turn||0));arm(J.ra);arm(J.la);return s.join('')}
+ s.push(`<path data-i="tronco" d="M${q(T[0])} Q${q(add(J.shC,mul(u,4)))} ${q(T[1])} Q${q(add(J.shoL,mul(p,5)))} ${q(add(lerpP(J.shoL,w,.5),mul(p,ws*.15+4)))} T${q(T[2])} L${q(T[3])} L${q(T[4])} L${q(T[5])} Q${q(add(lerpP(J.shoR,w,.5),mul(p,-ws*.15-4)))} ${q(add(J.shoR,mul(p,-5)))} Z" fill="${SHIRT}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>`);
+ s.push(`<path data-i="quadril" d="M${q(add(w,mul(p,ws+.5)))} L${q(add(J.hipL,mul(p,11.5*WS)))} L${q(add(J.hipR,mul(p,-11.5*WS)))} L${q(add(w,mul(p,-ws-.5)))} Z" fill="${SHORT}"/>`);
+ s.push(seg(J.shC,add(J.shC,mul(J.hu,L.neck*.9)),10,9,{i:'pescoco',}));s.push(froHead(J.head,J.hu,o.turn||0));arm(J.ra);arm(J.la);return s.join('')}
 /* ===== equipamento ===== */
 function cell(p,ang,eff=0){return `<g transform="translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(ang)})"><rect x="-10" y="-6.5" width="20" height="13" rx="2.5" fill="${ACC}" stroke="#fff" stroke-width="${(1.1+eff*1.2).toFixed(2)}"/><path d="M-5 -2.5h7M-2 2.5h7" stroke="#7a2e08" stroke-width="1.5"/></g>`}
 function chain(a,b,eff,lab=1){const m=lerpP(a,b,.5),ang=Math.atan2(b[1]-a[1],b[0]-a[0])/R;const taut=eff>.08;
@@ -708,6 +710,12 @@ const EX={
  extpass2:null};
 delete EX.extpass2;
 
+let LASTJ=null;
+const WR=(n,f)=>(...a)=>{const v=f(...a);return v?`<g data-i="${typeof n==='function'?n(...a):n}">${v}</g>`:v};
+cell=WR('celula',cell);chain=WR('corrente',chain);ring=WR('ancora',ring);post=WR('ancora',post);bench=WR('banco',bench);bar=WR('barra',bar);mat=WR('colchonete',mat);glow=WR('musculo',glow);arrow=WR('seta',arrow);arcArrow=WR('seta',arcArrow);strap=WR('cinta',strap);
+sensor=WR((p,d,label)=>'sensor:'+String(label||'').replace(/"/g,''),sensor);towel=WR('toalha',towel);db=WR('halter',db);plate=WR('anilha',plate);ball=WR('bola',ball);box=WR('caixa',box);wall=WR('parede',wall);shoe=WR('pe',shoe);head=WR('cabeca',head);froHead=WR('cabeca',froHead);caption=WR('fase',caption);
+sagBody=(f=>(J,o)=>{LASTJ=J;return f(J,o)})(sagBody);froBody=(f=>(J,o)=>{LASTJ=Object.assign({fro:1},J);return f(J,o)})(froBody);body=(f=>J=>{LASTJ=J;return f(J)})(body);
+
 const effCycle=t=>seq(t%6,[[0,0],[1,0],[1.5,1],[4.1,1],[4.6,0],[6,0]]);
 function render(id,o={}){MINI=!!o.mini;const t=o.t||0;let s='',vb=[0,0,360,240];
  try{if(FT[id]){const eff=o.eff!=null?o.eff:effCycle(t);const r=FT[id]({eff,t,mode:o.mode||'guide'});vb=r.vb||vb;s=ground(G,800)+r.pre+r.body+r.post+(o.mode==='live'?'':caption(r.cap))}
@@ -716,7 +724,7 @@ function render(id,o={}){MINI=!!o.mini;const t=o.t||0;let s='',vb=[0,0,360,240];
  MINI=false;return {s,vb}}
 function svg(id,o={},box=[360,240]){const r=render(id,o);if(!r.s)return '';const [x,y,w,h]=r.vb,k=Math.min(box[0]/w,box[1]/h),W=w*k,H=h*k;return `<svg x="${f1((box[0]-W)/2)}" y="${f1((box[1]-H)/2)}" width="${f1(W)}" height="${f1(H)}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">${r.s}</svg>`}
 const has=id=>!!(FT[id]||(typeof EX!=='undefined'&&EX[id])||SC.find(x=>x.id===id));
-return {svg,has,render,ids:()=>[...SC.map(x=>x.id),...Object.keys(FT),...(typeof EX!=='undefined'?Object.keys(EX):[])],dur:id=>{const c=SC.find(x=>x.id===id);return c?c.dur:(typeof EX!=='undefined'&&EX[id]?EX[id].dur||4:6)}};
+return {lastJ:()=>LASTJ,svg,has,render,ids:()=>[...SC.map(x=>x.id),...Object.keys(FT),...(typeof EX!=='undefined'?Object.keys(EX):[])],dur:id=>{const c=SC.find(x=>x.id===id);return c?c.dur:(typeof EX!=='undefined'&&EX[id]?EX[id].dur||4:6)}};
 })();
 /*FIG2-END*/</script>
 <script>
@@ -1326,7 +1334,7 @@ function gripSVG(eff,t,mode){
  return o;
 }
 const anims=new Set();
-function mountFig(el,test,effFn){
+function mountFig(el,test,effFn){if(el&&test&&el.id!=='lvFig')el.dataset.fid=test.id;
  const obj={el,test,effFn};anims.add(obj);return obj;
 }
 let t0=performance.now();
@@ -2927,7 +2935,7 @@ function imuDone(id,S2){
 }
 function sparkLine(vals,d,u){const W=320,H=90,pl=30,pr=8,mn=Math.min(...vals),mx=Math.max(...vals),sp=(mx-mn)||1,X=i=>pl+i/(vals.length-1)*(W-pl-pr),Y=v=>16+(1-(v-mn)/sp)*(H-32);let o=gridY(mn,mx,pl,W-pr,Y,d,u)+`<text x="${W-pr}" y="${H-3}" font-size="8.5" text-anchor="end" fill="var(--mute)">suas medições, da mais antiga para a mais recente →</text>`;o+=`<path d="${vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.4"/>`+vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="var(--acc)"/>`).join('');return svgWrap(o,W,H)}
 function imuGuide(id){const G=IMUT[id],L=a=>`<ul style="margin:4px 0 0;padding-left:18px">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
- sheet(`<span class="tag" style="color:#2fa3ff">Como fazer</span><h2 style="margin:6px 0 2px">${G.n}</h2><p class="mute" style="margin:0 0 8px">${G.m} · sensor na ${G.sens}</p><div class="figbox" style="margin-bottom:8px"><svg class="fig" id="igFig" viewBox="0 0 360 240"></svg></div>
+ sheet(`<span class="tag" style="color:#2fa3ff">Como fazer</span><h2 style="margin:6px 0 2px">${G.n}</h2><p class="mute" style="margin:0 0 8px">${G.m} · sensor na ${G.sens}</p><div class="figbox" style="margin-bottom:8px"><svg class="fig" id="igFig" data-fid="${id}" viewBox="0 0 360 240"></svg></div>
  <div class="card" style="background:var(--card2)"><h3>O que é</h3><p style="margin:4px 0 0">${G.o}</p></div><div class="card"><h3>Posição</h3>${L(G.pos)}</div><div class="card"><h3>O que fazer</h3>${L(G.faz)}</div><div class="card" style="border-left:4px solid var(--bad)"><h3>Erros comuns</h3>${L(G.err)}</div><div class="card"><h3>No basquete</h3><p style="margin:4px 0 0">${G.bb}</p></div><div class="card" style="border-left:4px solid var(--warn)"><h3>Cuidados</h3><p style="margin:4px 0 0">${G.seg}</p></div><button class="btn w" data-close>Entendi</button>`);
  const t0=performance.now(),svg=$('#igFig');const f=()=>{if(!document.body.contains(svg))return;svg.innerHTML=imuFig(id,(performance.now()-t0)/1000,1,0,[360,240]);requestAnimationFrame(f)};f()}
 function imuSection(){return `<section class="card"><span class="tag" style="color:#2fa3ff">Sensor de movimento</span><h2 style="margin:6px 0 4px">Saltos, equilíbrio e amplitude</h2><p class="mute" style="margin:0 0 10px">Usam os sensores de movimento (MPU6050) presos na cintura, na canela ou na coxa.</p><div class="list">${Object.entries(IMUT).map(([k,T2])=>{const l=T2.sides.length>1?[ilast(k,'D'),ilast(k,'E')].filter(Boolean).pop():ilast(k,'-');return `<button class="li" data-imu="${k}"><span class="ic"><svg viewBox="0 0 220 220" class="imini" data-imf="${k}"></svg></span><span style="flex:1"><span class="t">${T2.n}</span><br><span class="s">${T2.m}${l?' · último: '+fmt(imuMain(k,l.x),T2.d)+' '+(k==='land'?'%':T2.unit):''}</span></span><span data-imug="${k}" style="flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #2fa3ff;color:#2fa3ff;display:grid;place-items:center;font-weight:800">?</span></button>`}).join('')}</div></section>`}
@@ -3363,7 +3371,7 @@ function doseTxt(d){if(!d)return '';let m;
 function exSheet(id,dose){const E=EXLIB[id];if(!E)return;const pre=melhPre();
  const box=(t,b,c)=>b&&b!=='—'?`<div style="background:${c||'var(--card2)'};border-radius:12px;padding:10px;margin-bottom:8px"><b>${t}</b><div style="margin-top:4px">${b}</div></div>`:'';
  const mus=(E.mu||[]).filter((x,i,a)=>a.indexOf(x)===i);
- sheet(`<span class="tag" style="color:var(--acc)">Exercício</span><h2 style="margin:4px 0 6px">${E.n}</h2>${typeof FIG2!=='undefined'&&FIG2.has(id)?`<div class="figbox" style="margin-bottom:8px"><svg class="fig" id="exFig" viewBox="0 0 360 240"></svg><button class="chip" id="exSlow" style="position:absolute;right:8px;bottom:8px;min-height:28px">câmera lenta</button></div>`:''}
+ sheet(`<span class="tag" style="color:var(--acc)">Exercício</span><h2 style="margin:4px 0 6px">${E.n}</h2>${typeof FIG2!=='undefined'&&FIG2.has(id)?`<div class="figbox" style="margin-bottom:8px"><svg class="fig" id="exFig" data-fid="${id}" viewBox="0 0 360 240"></svg><button class="chip" id="exSlow" style="position:absolute;right:8px;bottom:8px;min-height:28px">câmera lenta</button></div>`:''}
  ${E.x&&pre?`<div style="border:2px solid var(--bad);border-radius:12px;padding:10px;margin-bottom:8px;color:var(--bad)"><b>⚠️ Com o LCA rompido:</b> só faça com liberação do ortopedista ou do fisioterapeuta.</div>`:''}
  ${dose?box('📋 Quanto fazer',`<b style="font-size:18px">${dose}</b><div class="small" style="margin-top:4px">${doseTxt(dose)}</div>${E.des?`<div class="small" style="margin-top:4px"><b>Descanso:</b> ${E.des}</div>`:''}`):E.des?box('⏸️ Descanso',E.des):''}
  ${box('🎯 Para que serve',E.o)}
@@ -3382,6 +3390,55 @@ function exSheet(id,dose){const E=EXLIB[id];if(!E)return;const pre=melhPre();
  exAnim(id)}
 function exAnim(id){const svg=$('#exFig');if(!svg)return;let sp=1,tt=0,last=performance.now();const b=$('#exSlow');if(b)b.onclick=()=>{sp=sp===1?.35:1;b.textContent=sp===1?'câmera lenta':'velocidade normal'};
  const f=now=>{if(!document.body.contains(svg))return;tt+=Math.min(.05,(now-last)/1000)*sp;last=now;svg.innerHTML=FIG2.svg(id,{t:tt},[360,240]);requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* ---------- BONECO EM TELA CHEIA: toque em qualquer parte para ver o que é ---------- */
+const FVI={
+ coxa:['Coxa','Parte de cima da perna (quadríceps na frente, posterior da coxa atrás).'],canela:['Canela','Parte de baixo da perna (tíbia na frente, panturrilha atrás).'],pe:['Pé','Apoio no chão. A posição do pé muda o ângulo do tornozelo e a carga no joelho.'],
+ quadril:['Quadril','Articulação entre o tronco e a coxa (glúteos atrás, flexores na frente).'],tronco:['Tronco','Coluna, abdômen e costas. Mantenha firme, sem compensar com o corpo.'],pescoco:['Pescoço','Mantenha alinhado com o tronco, olhando à frente.'],cabeca:['Cabeça','Olhar fixo ajuda no equilíbrio e evita compensar com o tronco.'],
+ braco:['Braço','Do ombro ao cotovelo.'],antebraco:['Antebraço','Do cotovelo ao punho.'],mao:['Mão','Onde segura o apoio, a alça ou a carga.'],
+ cinta:['Cinta','Faixa com fivela ou velcro que prende a corrente (ou o sensor) no corpo. Bem firme, sem escorregar, sempre no mesmo lugar para as medidas serem comparáveis.'],
+ corrente:['Corrente','Liga a cinta ao ponto fixo passando pela célula de carga. Precisa ficar esticada e reta, na direção da força: frouxa ou torta, a medida sai errada.'],
+ celula:['Célula de carga','O sensor de força do ArduLab: célula tipo S de até 100 kg, lida pelo ADS1220 (24 bits) no ESP32-S3, centenas de vezes por segundo. Fica no meio da corrente, alinhada com ela.'],
+ ancora:['Ponto fixo','Argola, pé do banco ou coluna onde a corrente é presa. Tem que ser firme: se ele se mexer, a força escapa e o número cai.'],
+ banco:['Banco','Assento firme, na altura em que o joelho fica a 90° com o pé no chão.'],barra:['Barra de apoio','Só para equilíbrio: segure de leve, sem puxar com o braço.'],colchonete:['Colchonete','Superfície macia para deitar ou ajoelhar.'],caixa:['Caixa','Caixa firme de 30 cm (ou degrau). Não pode escorregar.'],
+ seta:['Seta azul','Mostra para onde você faz força ou se move. Nos testes isométricos a perna quase não se mexe: a seta é a direção em que você empurra ou puxa.'],
+ musculo:['Músculo trabalhando','A região que acende é a que mais trabalha neste movimento.'],fase:['Fase','O que fazer agora.'],
+ toalha:['Toalha','Toalha dobrada para apoiar ou para manter a posição.'],halter:['Halter','Peso na mão.'],anilha:['Barra com peso','A barra vista de lado (o disco é a ponta da barra).'],bola:['Bola','Bola para passar, arremessar ou apertar.'],parede:['Parede','Apoio para as costas.']};
+function fvCtx(id){const o={n:'',m:'',steps:[],cue:[]};try{if(T[id]){o.n=T[id].n;o.m=T[id].m;o.cue=T[id].cue||[];try{const g=GUIDE[id];if(g){o.steps=(g.pos||[]).concat(g.fix||[])}}catch(e){}}else if(IMUT[id]){const x=IMUT[id];o.n=x.n;o.m=x.m;o.cue=(x.pos||[]);o.steps=x.faz||[]}else if(EXLIB[id]){const x=EXLIB[id];o.n=x.n;o.m=(x.mu||[]).filter((a,i,b)=>b.indexOf(a)===i).join(', ');o.steps=x.pas||[];o.cue=[x.pos].filter(Boolean)}}catch(e){}return o}
+function fvAng(J){const a=(u,v)=>{const d=(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)||1);return Math.round(Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI)};const s=(p,q)=>[q[0]-p[0],q[1]-p[1]];if(!J||J.fro||!J.n)return null;
+ return {knee:a(s(J.hip,J.n.K),s(J.n.K,J.n.A)),hip:180-a(s(J.hip,J.sho),s(J.hip,J.n.K)),elbow:J.na?a(s(J.sho,J.na.E),s(J.na.E,J.na.W)):null,sh:J.na?a(s(J.sho,J.hip),s(J.sho,J.na.E)):null,trunk:a(s(J.hip,J.sho),[0,-1])}}
+function fvInfo(key,id,cap){const c=fvCtx(id),[k,extra]=key.split(':');let [t,d]=FVI[k]||[key,''];const A=fvAng(FIG2.lastJ());const pick=rx=>c.cue.concat(c.steps).filter(x=>rx.test(x));
+ if(k==='sensor'){t='Sensor de movimento';const w=/coxa/.test(extra)?'na coxa, no meio, por cima':/canela/.test(extra)?'na canela, no meio da frente da perna':/cintura|cinto/.test(extra)?'na cintura, atrás (no cinto),':'na perna';
+  d=`MPU6050 (acelerômetro + giroscópio) no XIAO ESP32-C3, preso ${w} com cinta elástica. Mede a inclinação pela gravidade e a rotação pelo giroscópio, 100 vezes por segundo, e manda para o celular sem fio.`+(/coxa|canela/.test(extra)?' O ângulo do joelho é a diferença entre o sensor da coxa e o da canela.':/cintura|cinto/.test(extra)?' No salto ele sente a saída do chão e a volta: com o tempo no ar o app calcula a altura.':'')}
+ if(k==='musculo'&&c.m)d=`${c.m}.`+(c.n?` É o que mais trabalha em "${c.n}".`:'');
+ if(k==='fase'){d=(cap?`<b>${cap}</b>. `:'')+(c.steps.length?`<br>Passo a passo:<ol style="margin:4px 0 0;padding-left:18px">${c.steps.slice(0,6).map(x=>`<li>${x}</li>`).join('')}</ol>`:'')}
+ if(k==='cinta'||k==='corrente'||k==='ancora'){const L2=pick(k==='cinta'?/cinta/i:/corrente|argola|pé do banco|chão/i);if(L2.length)d+=`<br><b>Neste teste:</b> ${L2.join(' · ')}`}
+ if(A&&['coxa','canela','quadril','pe','musculo'].includes(k))d+=`<br><b>Agora:</b> joelho dobrado ${A.knee}°, quadril ${A.hip}°.`;
+ if(A&&['braco','antebraco','mao'].includes(k)&&A.elbow!=null)d+=`<br><b>Agora:</b> cotovelo dobrado ${A.elbow}°, braço a ${A.sh}° do tronco.`;
+ if(A&&k==='tronco')d+=`<br><b>Agora:</b> tronco inclinado ${A.trunk}° da vertical.`;
+ if(['coxa','canela','pe','quadril','tronco','braco','antebraco','mao'].includes(k)){const L2=pick(new RegExp({coxa:'coxa|quadril',canela:'joelho|canela|tornozelo',pe:'pé|calcanhar|tornozelo',quadril:'quadril',tronco:'tronco|costas|coluna',braco:'braço|cotovelo|ombro',antebraco:'cotovelo|punho|antebraço',mao:'mão|alça|apoi'}[k],'i'));if(L2.length)d+=`<br><b>Posição:</b> ${L2.slice(0,2).join(' · ')}`}
+ return {t,d}}
+const FV={on:false};
+function figView(id){if(typeof FIG2==='undefined'||!FIG2.has(id))return;if(FV.on)figClose();const c=fvCtx(id);
+ const el=document.createElement('div');el.id='figV';el.innerHTML=`<div class="fvTop"><b>${esc(c.n||'Como fazer')}</b><button class="chip" id="fvX">Fechar ✕</button></div><svg id="fvS" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet"></svg>
+ <div class="fvBar"><button class="chip" id="fvP">⏸ Pausar</button><button class="chip" id="fvSl">🐢 Câmera lenta</button><span class="small mute">Toque em qualquer parte do desenho</span></div><div id="fvI" class="fvInfo" style="display:none"></div>`;
+ document.body.appendChild(el);Object.assign(FV,{on:true,id,el,t:0,sp:1,pause:false,last:performance.now()});
+ try{history.pushState({figv:1},'')}catch(e){}
+ try{const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
+ const svg=$('#fvS'),pb=$('#fvP'),sl=$('#fvSl');
+ const setP=p=>{FV.pause=p;pb.textContent=p?'▶ Continuar':'⏸ Pausar'};pb.onclick=()=>setP(!FV.pause);
+ sl.onclick=()=>{FV.sp=FV.sp===1?.35:1;sl.textContent=FV.sp===1?'🐢 Câmera lenta':'Velocidade normal'};$('#fvX').onclick=()=>figClose(1);
+ svg.addEventListener('pointerdown',e=>{let hit=null;const tries=[[0,0],[8,0],[-8,0],[0,8],[0,-8],[12,12],[-12,12],[12,-12],[-12,-12],[16,0],[-16,0],[0,16],[0,-16]];
+  for(const [dx,dy] of tries){const x=document.elementFromPoint(e.clientX+dx,e.clientY+dy);const g=x&&svg.contains(x)&&x.closest('[data-i]');if(g){hit=g.dataset.i;break}}
+  const box=$('#fvI');if(!hit){box.style.display='none';return}
+  const capEl=svg.querySelector('[data-i="fase"] text');const cap=capEl?capEl.textContent:'';
+  FIG2.svg(FV.id,{t:FV.t},[360,240]);const I=fvInfo(hit,FV.id,cap);setP(true);
+  box.innerHTML=`<div class="row sb" style="align-items:flex-start;gap:8px"><b style="font-size:16px">${I.t}</b><button class="chip" id="fvIx" style="min-height:26px">ok ▶</button></div><div class="small" style="margin-top:4px">${I.d}</div>`;box.style.display='block';
+  $('#fvIx').onclick=()=>{box.style.display='none';setP(false)}});
+ const loop=now=>{if(!FV.on||FV.el!==el)return;const dt=Math.min(.05,(now-FV.last)/1000);FV.last=now;if(!FV.pause)FV.t+=dt*FV.sp;svg.innerHTML=FIG2.svg(id,{t:FV.t},[360,240]);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+function figClose(fromBtn){if(!FV.on)return;FV.on=false;try{FV.el.remove()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}if(fromBtn)try{if(history.state&&history.state.figv)history.back()}catch(e){}}
+addEventListener('popstate',()=>{if(FV.on)figClose(0)});
+document.addEventListener('click',e=>{if(FV.on)return;const s=e.target.closest&&e.target.closest('svg.mini[data-fig],svg.imini[data-imf],svg[data-fid]');if(!s)return;const id=s.dataset.fid||s.dataset.fig||s.dataset.imf;if(typeof FIG2==='undefined'||!FIG2.has(id))return;e.preventDefault();e.stopPropagation();figView(id)},true);
 
 /* ---------- COMO MELHORAR: plano de treino por capacidade ---------- */
 /* ex: n nome · c como fazer · d dose · k dica · p progressão · x=1 evitar com LCA rompido/sem liberação

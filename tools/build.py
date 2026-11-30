@@ -21,7 +21,7 @@ function render(id,o={}){MINI=!!o.mini;const t=o.t||0;let s='',vb=[0,0,360,240];
  else if(typeof EX!=='undefined'&&EX[id]){const r=exRender(id,t);vb=r.vb||vb;s=r.s}
  else{const c=SC.find(x=>x.id===id);if(!c)return '';const r=c.f(t%c.dur);s=r.s}}catch(e){s=`<text x="10" y="20" fill="red" font-size="10">${e.message}</text>`}
  MINI=false;return {s,vb}}
-function svg(id,o={},box=[360,240]){const r=render(id,o);if(!r.s)return '';const [x,y,w,h]=r.vb,k=Math.min(box[0]/w,box[1]/h),W=w*k,H=h*k;return `<svg x="${f1((box[0]-W)/2)}" y="${f1((box[1]-H)/2)}" width="${f1(W)}" height="${f1(H)}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">${r.s}</svg>`}
+function svg(id,o={},box=[360,240]){const r=render(id,o);if(!r.s)return '';if(o.mini&&r.vb[2]===360&&r.vb[3]===240)r.vb=[70,40,220,200];const [x,y,w,h]=r.vb,k=Math.min(box[0]/w,box[1]/h),W=w*k,H=h*k;return `<svg x="${f1((box[0]-W)/2)}" y="${f1((box[1]-H)/2)}" width="${f1(W)}" height="${f1(H)}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden">${r.s}</svg>`}
 const has=id=>!!(FT[id]||(typeof EX!=='undefined'&&EX[id])||SC.find(x=>x.id===id));
 return {svg,has,render,ids:()=>[...SC.map(x=>x.id),...Object.keys(FT),...(typeof EX!=='undefined'?Object.keys(EX):[])],dur:id=>{const c=SC.find(x=>x.id===id);return c?c.dur:(typeof EX!=='undefined'&&EX[id]?EX[id].dur||4:6)}};
 '''

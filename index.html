@@ -646,7 +646,7 @@ function gait(t,o){setH(150);const c=(t%o.dur)/o.dur,ph=c*2*Math.PI,sw=Math.sin(
  return {s:s+caption(o.cap,o.sub)}}
 const RUN={h:38,k:95,k0:8,lean:10,arm:50,el:80,bob:5},WALK={h:22,k:40,k0:4,lean:2,arm:18,el:12,bob:2};
 const EX={
- extpass:{k:[M(SUP,{nt:92,ns:84,nf:170}),M(SUP,{nt:90,ns:90,nf:178})],dur:5,mat:[20,340],tr:'n.K',trOff:-18,pre:(J)=>towel([J.n.heel[0]-2,G-5],18,10),post:J=>txt(J.n.K[0],J.n.K[1]-40,'deixe o joelho "cair" sozinho',{fs:11}),cap:['RELAXE A COXA','JOELHO RETO']},
+ extpass:{k:[M(SUP,{tr:166,nt:96,ns:106,nf:196,ft:84,fs:96,ff:186,nu:-28,nl:-28,fu:-32,fl:-32,fix:'low',x:120,hd:-4}),M(SUP,{tr:166,nt:101,ns:101,nf:191,ft:84,fs:96,ff:186,nu:-28,nl:-28,fu:-32,fl:-32,fix:'low',x:120,hd:-4})],dur:5,h:190,mat:[20,340],tr:'n.K',trOff:-18,pre:(J)=>`<rect x="${f1(J.n.heel[0]-14)}" y="${f1(J.n.heel[1]+2)}" width="30" height="${f1(G-J.n.heel[1]-2)}" rx="4" fill="#5b6b86"/>`,post:J=>txt(J.n.K[0]-20,J.n.K[1]-60,'nada embaixo do joelho',{fs:11})+txt(J.n.heel[0]+44,J.n.heel[1]+4,'calcanhar no apoio',{fs:11}),cap:['SENTADO, PERNA ESTICADA','DEIXE O JOELHO "CAIR" SOZINHO']},
  prone:{k:[M(PRN,{ns:-80,nf:10}),M(PRN,{ns:-90,nf:0})],dur:5,pre:J=>`<rect x="${f1(J.n.K[0]+6)}" y="${f1(J.hip[1]+9)}" width="${f1(J.head[0]-J.n.K[0]+20)}" height="12" rx="3" fill="#6b5a48"/>`,post:J=>txt(J.n.A[0],J.n.A[1]-30,'canela para fora da cama',{fs:11}),tr:'n.A',trOff:-16,cap:['DE BRUÇOS, CANELA PARA FORA','O PESO ESTICA O JOELHO']},
  quadset:{k:[M(SUP,{}),M(SUP,{nt:89,ns:91})],dur:3,mat:[20,340],pre:J=>towel([J.n.K[0],G-6],16,8),post:(J,P,t)=>glow(J.hip,J.n.K,1,(t%3)>1.2?.9:.1,.5)+arrow([J.n.K[0],J.n.K[1]-36],[J.n.K[0],J.n.K[1]-12])+txt(J.n.K[0]+70,J.n.K[1]-40,'aperte a coxa 10 s',{fs:11}),cap:['APERTE O JOELHO NA TOALHA']},
  slr:{k:[M(SUP,{ft:130,fs:40,ff:110}),M(SUP,{nt:130,ns:130,nf:220,ft:130,fs:40,ff:110})],dur:4,mat:[20,340],tr:'n.A',post:J=>txt(J.n.A[0]+30,80,'joelho travado reto',{fs:11}),cap:['PERNA RETA NO CHÃO','SOBE ATÉ A ALTURA DO OUTRO JOELHO']},
@@ -655,9 +655,9 @@ const EX={
  miniag:{k:[M(ST,{nu:50,nl:60,fu:46,fl:56,fix:'n.heel',at:[170,G]}),M(sq(45),{nu:60,nl:70,fu:56,fl:66,fix:'n.heel',at:[170,G]})],dur:4,tr:'hip',pre:J=>`<rect x="${f1(J.na.Hd[0]-2)}" y="${f1(J.na.Hd[1]+2)}" width="40" height="7" rx="3" fill="#6b5a48"/><rect x="${f1(J.na.Hd[0]+16)}" y="${f1(J.na.Hd[1]+9)}" width="6" height="${f1(G-J.na.Hd[1]-9)}" fill="#56483a"/>`,post:J=>txt(J.n.K[0]+60,J.n.K[1],'joelho até 45°',{fs:11}),cap:['EM PÉ, APOIADO','DESCE SÓ ATÉ 45°']},
  ponte:{k:[M(SUP,{nt:140,ns:30,nf:100,ft:140,fs:30,ff:100,fix:'n.heel',at:[230,G]}),M(SUP,{tr:-72,nt:112,ns:15,nf:100,ft:112,fs:15,ff:100,nu:70,nl:70,fu:70,fl:70,fix:'n.heel',at:[230,G]})],dur:4,mat:[20,340],tr:'hip',post:(J,P,t)=>glow(J.hip,J.sho,-1,P.tr>-80?.8:.2,.12,1),cap:['JOELHOS DOBRADOS, PÉS NO CHÃO','SOBE O QUADRIL, APERTA O GLÚTEO']},
  ponteisq:{k:[M(SUP,{nt:118,ns:62,nf:150,ft:118,fs:62,ff:150,fix:'n.heel',at:[255,G-34]}),M(SUP,{tr:-78,nt:100,ns:70,nf:150,ft:100,fs:70,ff:150,fix:'n.heel',at:[255,G-34]})],dur:4,mat:[20,240],tr:'hip',pre:()=>bench(240,G-34,90,G),post:(J,P)=>glow(J.hip,J.n.K,-1,P.tr>-84?.8:.2,.5),cap:['CALCANHARES NO BANCO','SOBE O QUADRIL (POSTERIOR DA COXA)']},
- abd:{v:'f',k:[{tr:180,rt:0,rs:0,lt:2,ls:2,ru:178,rl:178,lu:6,ll:6,fix:'c',at:[180,G-24]},{tr:180,rt:0,rs:0,lt:32,ls:32,ru:178,rl:178,lu:6,ll:6,fix:'c',at:[180,G-24]}],rot:[-90,180,G-24],mat:[20,340],dur:4,tr:'l.A',cap:['DEITADO DE LADO, PERNA RETA','SOBE A PERNA UM POUCO PARA TRÁS']},
- glmed:{v:'f',k:[{tr:180,rt:-8,rs:-4,lt:8,ls:4,rtL:.85,ltL:.85,ru:-14,rl:-6,lu:14,ll:6,x:150},{tr:180,rt:-8,rs:-4,lt:22,ls:16,rtL:.85,ltL:.85,ru:-14,rl:-6,lu:14,ll:6,x:150},{tr:180,rt:-8,rs:-4,lt:8,ls:4,rtL:.85,ltL:.85,ru:-14,rl:-6,lu:14,ll:6,x:172}],seq:1,dur:3.6,mv:.8,post:J=>`<ellipse cx="${f1((J.r.A[0]+J.l.A[0])/2)}" cy="${f1(J.l.A[1]-6)}" rx="${f1(Math.abs(J.l.A[0]-J.r.A[0])/2+4)}" ry="3" fill="none" stroke="${bandC}" stroke-width="3"/>`+txt(250,120,'elástico nos tornozelos',{fs:11,c:'#ff9aa6'}),tr:'l.A',cap:['MEIO AGACHADO','PASSO PARA O LADO','TRAZ A OUTRA PERNA']},
- pant:{k:[M(ST,{nf:90,ff:90,fix:'n.toe',at:[190,G]}),M(ST,{nf:58,ff:58,fix:'n.toe',at:[190,G]})],dur:3,tr:'n.heel',trOff:-12,post:(J,P)=>glow(J.n.K,J.n.A,-1,P.nf<75?.9:.2,.3),cap:['EM PÉ','SOBE NA PONTA DOS PÉS']},
+ abd:{v:'f',k:[{tr:180,rt:-4,rs:40,rtL:.8,rsL:.8,lt:2,ls:2,ru:178,rl:178,lu:6,ll:6,fix:'c',at:[180,G-24]},{tr:180,rt:-4,rs:40,rtL:.8,rsL:.8,lt:32,ls:32,ru:178,rl:178,lu:6,ll:6,fix:'c',at:[180,G-24]}],rot:[-90,180,G-24],mat:[20,340],dur:4,tr:'l.A',cap:['DEITADO DE LADO, PERNA RETA','SOBE A PERNA UM POUCO PARA TRÁS']},
+ glmed:{v:'f',k:[{tr:180,rt:-8,rs:-4,lt:8,ls:4,rtL:.85,ltL:.85,ru:-14,rl:-6,lu:14,ll:6,x:150},{tr:180,rt:-8,rs:-4,lt:22,ls:16,rtL:.85,ltL:.85,ru:-14,rl:-6,lu:14,ll:6,x:150},{tr:180,rt:-8,rs:-4,lt:8,ls:4,rtL:.85,ltL:.85,ru:-14,rl:-6,lu:14,ll:6,x:172}],seq:1,dur:3.6,mv:.8,post:J=>`<ellipse cx="${f1((J.r.K[0]+J.l.K[0])/2)}" cy="${f1(J.l.K[1]+4)}" rx="${f1(Math.abs(J.l.K[0]-J.r.K[0])/2+8)}" ry="3" fill="none" stroke="${bandC}" stroke-width="3"/>`+txt(260,120,'elástico nos joelhos',{fs:11,c:'#ff9aa6'}),tr:'l.A',cap:['MEIO AGACHADO','PASSO PARA O LADO','TRAZ A OUTRA PERNA']},
+ pant:{k:[M(ST,{nf:112,ff:112,nu:60,nl:70,fu:56,fl:70,fix:'n.toe',at:[200,G-24]}),M(ST,{nf:60,ff:60,nu:50,nl:60,fu:46,fl:60,fix:'n.toe',at:[200,G-24]})],dur:3.4,h:150,tr:'n.heel',trOff:-12,pre:()=>box(176,60,24)+wall(268),post:(J,P)=>glow(J.n.K,J.n.A,-1,P.nf<80?.9:.2,.3)+txt(120,G-40,'calcanhar fora do degrau',{fs:10,c:'#cfd5dd',fw:600}),cap:['PONTA DOS PÉS NO DEGRAU, CALCANHAR DESCE','SOBE NA PONTA DOS PÉS']},
  bike:{fn:t=>bikeScene(t,0)},interbike:{fn:t=>bikeScene(t,1)},circuito:{fn:t=>bikeScene(t,0)},
  bal1:{k:[M(ST,{ft:40,fs:-30,nu:-16,nl:100,fu:-16,fl:100,x:180}),M(ST,{tr:178,ns:2,ft:42,fs:-28,nu:-16,nl:100,fu:-16,fl:100,x:180})],dur:3,post:J=>txt(260,90,'olhe um ponto fixo',{fs:11}),cap:['NUMA PERNA SÓ, 30 s']},
  balpert:{k:[M(ST,{ft:40,fs:-30,nu:60,nl:80,fu:56,fl:80,x:170}),M(ST,{tr:174,ns:4,nt:4,ft:44,fs:-26,nu:84,nl:150,fu:80,fl:150,x:170})],dur:2.4,post:(J,P,t)=>ball(add(J.na.Hd,[10,-6]))+arrow([300,90],[230,110])+txt(300,80,'alguém joga a bola',{fs:11}),cap:['NUMA PERNA, RECEBE E DEVOLVE']},
@@ -2163,6 +2163,7 @@ function viewTest(v,t,fc,tab){
  let body='';
  if(ETAB==='res')body=`${fc?focusCard(t,fc):''}
  ${exCapCard(t)}
+ ${aboutCard(t)}
  ${kbCard(t)}
  ${musCard(t,false)}
  <section class="card"><div class="row sb"><h3 class="gl" data-g="band">Força × referência</h3><span class="tag">${p.peso} kg · ${p.idade} anos · ${p.sexo==='F'?'F':'M'}</span></div>
@@ -4631,9 +4632,68 @@ function viewTrain(v){
  v.querySelectorAll('[data-proto]').forEach(b=>b.onclick=()=>pickTest(b.dataset.proto));
  v.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const [id,pt,sd]=b.dataset.start.split('|');const t=T[id];openLive(t,sd||(t.uni?'-':goodSide()),pt)});
 }
+/* ---------- SOBRE ESTA MEDIÇÃO: explicação mais longa de cada teste ---------- */
+const ABOUT={
+ kext:'O quadríceps é o principal músculo para saltar, frear, aterrissar e mudar de direção: é ele que segura o joelho quando você chega no chão. Depois de lesão ou cirurgia do LCA é o músculo que mais enfraquece (por dor, inchaço e pela "inibição" do sistema nervoso, que desliga parte das fibras) e o que mais demora a voltar. Por isso a força da extensão do joelho e a simetria entre as pernas são os principais critérios para voltar ao esporte.',
+ kflex:'Os isquiotibiais (posterior da coxa) puxam a tíbia para trás e ajudam o LCA a segurar o joelho, principalmente na freada e na aterrissagem. Fracos em relação ao quadríceps, o joelho fica mais exposto a lesões do LCA e a estiramentos na corrida. Se o enxerto do LCA foi tirado do posterior da coxa, esse grupo fica mais fraco por meses.',
+ habd:'O glúteo médio segura a pelve e impede o joelho de "cair para dentro" (valgo) quando você aterrissa ou apoia numa perna só. Glúteo médio fraco é um dos fatores ligados a dor no joelho, entorse e lesão do LCA, e aparece muito em quem passou meses poupando uma perna.',
+ hadd:'Os adutores juntam as pernas e estabilizam o quadril em arrancadas, chutes e mudanças de direção. Fracos, principalmente em relação aos abdutores, aumentam muito o risco de dor e lesão na virilha.',
+ hext:'O glúteo máximo é o motor mais forte do salto, do sprint e de subir. Também protege o joelho: quando o glúteo trabalha pouco, o quadríceps e o joelho absorvem mais carga.',
+ hflex:'Os flexores do quadril levantam a coxa na corrida e no salto. Fracos ou muito diferentes entre os lados, mudam a passada e sobrecarregam a lombar e a virilha.',
+ pflex:'A panturrilha (gastrocnêmio e sóleo) empurra o chão no salto e na corrida e absorve boa parte do impacto da aterrissagem. Panturrilha fraca transfere carga para o tendão de Aquiles e para o joelho.',
+ dflex:'O tibial anterior levanta a ponta do pé e controla a descida do pé na aterrissagem. É menos forte, mas importa para a estabilidade do tornozelo e para evitar canelite.',
+ shabd:'O deltoide médio levanta o braço para o lado e trabalha junto com o manguito rotador para manter o ombro centrado. Mede a força geral do ombro.',
+ shflex:'O deltoide anterior levanta o braço para a frente: é o movimento do arremesso, do passe e de levantar objetos.',
+ sher:'O manguito rotador (infraespinal e redondo menor) gira o braço para fora e freia o braço depois do arremesso. Fraco em relação à rotação interna, o ombro fica mais exposto a dor e lesão em quem arremessa.',
+ shir:'A rotação interna (subescapular, peitoral, grande dorsal) é a que gera a força do arremesso. Normalmente é mais forte que a externa; o que importa é a relação entre as duas.',
+ push:'Empurrar mede peitoral, deltoide anterior e tríceps juntos: passe de peito, bloqueio e apoio no chão.',
+ row:'Puxar mede dorsal, romboides e bíceps juntos. Costas fortes equilibram o empurrar e protegem o ombro.',
+ eflex:'O bíceps dobra o cotovelo. É um teste simples de força do braço e de evolução do treino.',
+ eext:'O tríceps estica o cotovelo: arremesso, passe e empurrar.',
+ grip:'A força de preensão é um dos melhores marcadores de força geral e de saúde. Também mostra cansaço: cai quando você está mal recuperado.',
+ tflex:'Os abdominais seguram o tronco na corrida, no salto e no contato. Tronco firme passa força das pernas para os braços e protege a lombar.',
+ text:'Os eretores da coluna seguram as costas retas no agachamento, no levantamento e na aterrissagem.',
+ tlat:'Os oblíquos e o quadrado lombar seguram o tronco de lado: pouco controle lateral aparece como o tronco "caindo" para o lado na aterrissagem, o que aumenta a carga no joelho.',
+ trot:'Os oblíquos giram o tronco: passe, arremesso, chute e mudança de direção.',
+ ainv:'O tibial posterior vira a sola para dentro e sustenta o arco do pé.',
+ aev:'Os fibulares viram a sola para fora e são os que seguram o tornozelo na hora de uma torção (entorse em inversão). Fibulares fracos estão ligados a entorses repetidas.',
+ hir:'A rotação interna do quadril aparece na mudança de direção e no giro sobre o pé. Pouca força ou pouca mobilidade em rotação sobrecarrega o joelho e a virilha.',
+ her:'Os rotadores externos (glúteos profundos) seguram o joelho para não girar para dentro na aterrissagem: são aliados do glúteo médio contra o valgo.',
+ nord:'O nórdico mede a força excêntrica do posterior da coxa (frear enquanto alonga), que é exatamente o que ele faz no sprint e na freada. É o teste mais ligado à prevenção de estiramento do posterior.',
+ groin:'O aperto entre os joelhos mede os adutores dos dois lados juntos. Cair 15% ou mais em relação ao seu normal costuma vir antes da dor na virilha: serve como alarme.',
+ s9er:'Rotação externa com o braço aberto a 90° é a posição do arremesso. É o teste mais usado para prevenção de lesão no ombro de quem arremessa.',
+ s9ir:'Rotação interna a 90°: a força que acelera o braço no arremesso.'};
+const OPPR={ // relação esperada entre os opostos: [a ÷ b, faixa, explicação, ref]
+ 'kflex/kext':[.5,.8,'Posterior da coxa ÷ quadríceps (relação I:Q). Em teste isométrico costuma ficar entre 0,5 e 0,8; abaixo de 0,5 o joelho fica mais exposto a lesão do LCA e estiramento do posterior.','aag98'],
+ 'hadd/habd':[.8,1.2,'Adutores ÷ abdutores. Em atletas costuma ficar perto de 1,0 a 1,2; abaixo de 0,8 aumenta muito o risco de lesão na virilha.','mos17'],
+ 'sher/shir':[.66,.75,'Rotação externa ÷ interna. Em atletas que arremessam costuma ficar entre 0,66 e 0,75; abaixo disso o ombro fica mais exposto.','byr10'],
+ 's9er/s9ir':[.66,.75,'Rotação externa ÷ interna a 90°. Costuma ficar entre 0,66 e 0,75 em quem arremessa.','byr10'],
+ 'aev/ainv':[.8,1.2,'Eversão ÷ inversão. Costumam ser parecidas; eversão bem mais fraca está ligada a entorse de tornozelo repetida.',null],
+ 'row/push':[.9,1.2,'Puxar ÷ empurrar. O ideal é puxar pelo menos tanto quanto empurra, para o ombro não ficar "puxado para a frente".',null],
+ 'tflex/text':[.6,.9,'Flexão ÷ extensão do tronco. Os extensores costumam ser mais fortes; flexores muito fracos deixam o tronco instável.',null],
+ 'her/hir':[.8,1.2,'Rotação externa ÷ interna do quadril. Costumam ser parecidas; diferenças grandes mudam o alinhamento do joelho.',null],
+ 'dflex/pflex':[null,null,'Tornozelo: a panturrilha é várias vezes mais forte que o tibial anterior. O que importa aqui é cada uma em relação ao outro lado.',null],
+ 'eext/eflex':[null,null,'Cotovelo: bíceps e tríceps costumam ter forças parecidas.',null],
+ 'hflex/hext':[null,null,'Quadril: a extensão (glúteo) costuma ser mais forte que a flexão.',null],
+ 'shflex/shabd':[null,null,'Ombro: levantar para a frente e para o lado usam o deltoide; compare cada um com o outro lado.',null]};
+function aboutCard(t){try{const G=GUIDE[t.id]||{},A=ABOUT[t.id]||'',o=OPP[t.id],ss=sidesOf(t);let opp='';
+ if(o){const k1=t.id+'/'+o,k2=o+'/'+t.id,key=OPPR[k1]?k1:OPPR[k2]?k2:null;if(key){const [a,b]=key.split('/'),R=OPPR[key];
+   const vals=ss.map(s=>{const x=last(a,s),y=last(b,s);return x&&y?{s,v:x.m.pk/y.m.pk}:null}).filter(Boolean);
+   opp=`<h4 style="margin:12px 0 4px">Músculos opostos: ${esc(T[a].n.toLowerCase())} × ${esc(T[b].n.toLowerCase())}</h4><p style="margin:0">Todo movimento tem um músculo que faz e outro que freia do lado oposto. Medimos os dois porque o problema muitas vezes não é a força de um, e sim o <b>desequilíbrio</b> entre eles: o mais forte "vence", a articulação sai do centro e o mais fraco se machuca. ${R[2]}</p>
+   ${vals.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">${vals.map(x=>{const ok=R[0]==null?null:x.v>=R[0]&&x.v<=R[1];return `<span class="tag" style="${ok===false?'border-color:var(--warn);color:var(--warn)':ok?'border-color:var(--good);color:var(--good)':''}">${x.s!=='-'?sideName(x.s)+': ':''}${fmt(x.v,2)}${R[0]!=null?` (faixa ${fmt(R[0],2)}–${fmt(R[1],2)})`:''}</span>`}).join('')}</div>`:`<p class="small mute" style="margin:6px 0 0">Meça também "${esc(T[o].n)}" para o app calcular a sua relação.</p>`}
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="chip" data-go="#t-${o}">Ver ${esc(T[o].n)} ›</button>${R[3]?refChip(R[3]):''}</div>`}}
+ return `<section class="card" data-nofold><span class="tag" style="color:var(--acc)">Sobre esta medição</span><h3 style="margin:6px 0 4px">${esc(t.n)}: o que é e por que medir</h3><div class="small">
+  <p style="margin:0 0 8px">${G.o?esc(G.o)+' ':''}${G.mus?`<b>Músculos:</b> ${esc(G.mus)}`:''}</p>
+  ${A?`<p style="margin:0 0 8px">${A}</p>`:''}
+  <h4 style="margin:12px 0 4px">Como o ArduLab mede</h4><p style="margin:0">É um teste <b>isométrico</b>: a ${LOWER.includes(t.g)?'perna':'parte do corpo testada'} quase não se mexe, porque a corrente segura, e você faz força máxima por 3–5 s. A célula de carga mede a força centenas de vezes por segundo. Daí saem: a <b>força máxima</b> (kgf, o pico), a <b>explosão</b> (quanto de força você chega em 100–200 ms, que é o tempo de uma aterrissagem ou arrancada), quanto você <b>mantém</b> a força e, com a distância até a cinta, o <b>torque</b> (N·m) e a força por quilo do seu corpo.</p>
+  ${ss.length===2?`<h4 style="margin:12px 0 4px">Os dois lados</h4><p style="margin:0">O app compara direita e esquerda (simetria, ou LSI). Até 10% de diferença é normal; acima disso o lado mais fraco tende a ser poupado sem você perceber, e o outro lado e as articulações vizinhas trabalham mais. Depois de lesão, o critério para voltar ao esporte costuma ser <b>simetria de 90% ou mais</b>.</p>`:''}
+  ${opp}
+  <h4 style="margin:12px 0 4px">Como ler o seu número</h4><p style="margin:0">O mais importante é <b>você contra você mesmo</b>: a lista mostra a última medida e quanto variou em relação à anterior. Diferenças menores que 5–10% podem ser só erro de medida (posição, aquecimento, sono). O percentil compara com pessoas do seu sexo e peso nos estudos, mas serve só como referência geral.</p>
+  ${G.bb?`<p style="margin:8px 0 0"><b>No basquete:</b> ${esc(G.bb)}</p>`:''}</div></section>`}catch(e){return ''}}
+
 function prevVal(t,s,pt){
  const r=last(t.id,s,pt),m=last(t.id,s);
- if(pt==='max'){if(!m)return null;const v=pcOf(m);return {v,txt:'percentil '+fmt(v,0),st:v>=70?2:v>=40?1:0,sc:v}}
+ if(pt==='max'){if(!m)return null;const v=pcOf(m);const H=hist(t.id,s),pr=H.filter(x=>dayN(x.d)<dayN(m.d)).pop();let sub='primeira medida';if(pr){const d=(m.m.pk-pr.m.pk)/pr.m.pk*100,dd=dayN(m.d)-dayN(pr.d);sub=`${d>=0?'+':'−'}${fmt(Math.abs(d),0)}% vs ${dd===1?'ontem':dd<7?dd+' dias antes':new Date(pr.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} (${fmt(pr.m.pk,1)} kgf)`}return {v,txt:fmt(m.m.pk,1)+' kgf',sub:sub+` · percentil ${fmt(v,0)}`,st:v>=70?2:v>=40?1:0,sc:v}}
  if(pt==='pot'){const v=r?mval(r,'exp'):m?mval(m,'exp'):null;if(v==null)return null;return {v,txt:fmt(v,0)+'% em 100 ms',est:!r,st:v>=55?2:v>=45?1:0,sc:v}}
  if(pt==='res'){if(r&&r.x){const v=r.x.fi;return {v,txt:'queda de '+fmt(v,0)+'%',st:v<=25?2:v<=40?1:0,sc:100-v}}if(!m)return null;const v=m.m.pm/m.m.pk*100;return {v,txt:'mantém '+fmt(v,0)+'%',est:true,st:v>=95?2:v>=90?1:0,sc:v}}
  if(pt==='int'){if(!r||!r.x||r.x.fiInt==null)return null;const v=r.x.fiInt;return {v,txt:'queda de '+fmt(v,0)+'%',st:v<=10?2:v<=20?1:0,sc:100-v}}
@@ -4647,10 +4707,10 @@ function prevBox(t,pt){
  let sym='',symSt=2;if(ss.length===2&&P[0].p&&P[1].p){const a=last(t.id,invS(t),pt)||last(t.id,invS(t)),b=last(t.id,refS(t),pt)||last(t.id,refS(t));if(a&&b){const L=pt==='pot'?a.m.r100/b.m.r100*100:a.m.pk/b.m.pk*100;sym=`<span class="small" style="color:${lsiCol(L)};font-weight:700">sim. ${fmt(L,0)}%</span>`;symSt=L>=90?2:L>=85?1:0}}
  const worst=Math.min(symSt,...P.filter(o=>o.p).map(o=>o.p.st)),wsc=Math.min(...P.filter(o=>o.p).map(o=>o.p.sc));
  const rows=P.map(o=>{const sr=pvSer(t,o.s,pt),tr=pvTrend(sr),sc=o.s==='E'?'var(--sideE)':o.s==='D'?'var(--sideD)':'var(--ink)',lb=`<span class="small" style="color:${sc};font-weight:700;min-width:68px">${o.s!=='-'?sideName(o.s):'Resultado'}</span>`;
-  return o.p?`<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0">${lb}<span style="font-weight:700;font-size:14px;white-space:nowrap;color:${STC[o.p.st]}">${o.p.txt}</span><span style="flex:1"></span>${pvSpark(sr,STC[o.p.st])}<span class="small" style="font-weight:700;color:${tr[1]};white-space:nowrap;min-width:72px">${tr[0]}</span></span>${o.p.est?'<span class="small mute" style="display:block;padding-left:74px;margin-top:-2px">estimado pelos testes de força</span>':''}`:`<span style="display:flex;gap:6px;padding:2px 0">${lb}<span class="small mute">ainda não medido</span></span>`}).join('');
+  return o.p?`<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0">${lb}<span style="font-weight:700;font-size:14px;white-space:nowrap;color:${STC[o.p.st]}">${o.p.txt}</span>${o.p.sub?`<span class="small" style="color:var(--mute);white-space:nowrap">${o.p.sub}</span>`:''}<span style="flex:1"></span>${pvSpark(sr,STC[o.p.st])}<span class="small" style="font-weight:700;color:${tr[1]};white-space:nowrap;min-width:72px">${tr[0]}</span></span>${o.p.est?'<span class="small mute" style="display:block;padding-left:74px;margin-top:-2px">estimado pelos testes de força</span>':''}`:`<span style="display:flex;gap:6px;padding:2px 0">${lb}<span class="small mute">ainda não medido</span></span>`}).join('');
  return {worst,wsc,html:`<span style="display:block;margin-top:8px;width:100%">${rows}${sym?`<span style="display:flex;gap:6px;align-items:baseline;padding:2px 0"><span class="small" style="font-weight:700;min-width:68px">Simetria</span>${sym.replace('sim. ','')} <span class="small mute">entre os lados</span></span>`:''}</span>`};
 }
-function pvScore(r,pt){try{if(pt==='max')return pcOf(r);if(pt==='pot')return mval(r,'exp');if(pt==='res')return r.x&&r.x.fi!=null?100-r.x.fi:r.m.pm/r.m.pk*100;if(pt==='int')return r.x&&r.x.fiInt!=null?100-r.x.fiInt:null;if(pt==='reac')return r.x&&!r.x.fs?-r.x.rt:null;if(pt==='ctrl')return r.x&&r.x.zone!=null?r.x.zone:100-r.m.cv*10}catch(e){}return null}
+function pvScore(r,pt){try{if(pt==='max')return r.m.pk;if(pt==='pot')return mval(r,'exp');if(pt==='res')return r.x&&r.x.fi!=null?100-r.x.fi:r.m.pm/r.m.pk*100;if(pt==='int')return r.x&&r.x.fiInt!=null?100-r.x.fiInt:null;if(pt==='reac')return r.x&&!r.x.fs?-r.x.rt:null;if(pt==='ctrl')return r.x&&r.x.zone!=null?r.x.zone:100-r.m.cv*10}catch(e){}return null}
 function pvSer(t,s,pt){let L=hist(t.id,s,pt);if(L.length<2&&['pot','res','ctrl'].includes(pt))L=hist(t.id,s,'max');return L.map(r=>pvScore(r,pt)).filter(v=>v!=null&&isFinite(v)).slice(-8)}
 function pvTrend(v){if(v.length<2)return ['primeira medida','var(--mute)'];const l=v[v.length-1],pr=v.slice(-4,-1),a=avg(pr),d=(l-a)/(Math.abs(a)||1)*100;return d>3?['▲ subindo','var(--good)']:d<-3?['▼ caindo','var(--bad)']:['→ estável','var(--mute)']}
 function pvSpark(v,c){if(v.length<2)return '<span></span>';const W=64,H=22,mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn||1,X=i=>2+i/(v.length-1)*(W-6),Y=x=>3+(1-(x-mn)/sp)*(H-6);return `<svg viewBox="0 0 ${W} ${H}" style="width:56px;height:22px;flex:none"><path d="${v.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1])}" r="2.6" fill="${c}"/></svg>`}

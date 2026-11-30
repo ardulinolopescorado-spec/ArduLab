@@ -25,7 +25,35 @@ function svg(id,o={},box=[360,240]){const r=render(id,o);if(!r.s)return '';const
 const has=id=>!!(FT[id]||(typeof EX!=='undefined'&&EX[id])||SC.find(x=>x.id===id));
 return {svg,has,render,ids:()=>[...SC.map(x=>x.id),...Object.keys(FT),...(typeof EX!=='undefined'?Object.keys(EX):[])],dur:id=>{const c=SC.find(x=>x.id===id);return c?c.dur:(typeof EX!=='undefined'&&EX[id]?EX[id].dur||4:6)}};
 '''
-js="const FIG2=(()=>{let MINI=false,TXW=360;\n"+'\n'.join(parts)+api+"})();\n"
+body_js='\n'.join(parts)
+import re
+def tag(rx,t):
+    global body_js
+    body_js,k=re.subn(rx,lambda m:m.group(0)+"i:'"+t+"',",body_js)
+    return k
+cnt=0
+cnt+=tag(r"seg\((?:J\.hip|P\.h\|\|J\.hip|g\.h),(?:P|g)\.K,[\d.]+,[\d.]+,\{","coxa")
+cnt+=tag(r"seg\((?:P|g)\.K,(?:P|g)\.A,[\d.]+,[\d.]+,\{","canela")
+cnt+=tag(r"seg\((?:J\.hip|P\.h\|\|J\.hip|g\.h),lerpP\([^)]*\),[\d.]+,[\d.]+,\{","quadril")
+cnt+=tag(r"seg\((?:J\.sho|P\.s\|\|J\.sho|g\.s),(?:P|g)\.E,[\d.]+,[\d.]+,\{","braco")
+cnt+=tag(r"seg\((?:J\.sho|P\.s\|\|J\.sho|g\.s),lerpP\([^)]*\),[\d.]+,[\d.]+,\{","braco")
+cnt+=tag(r"seg\((?:P|g)\.E,(?:P|g)\.W,[\d.]+,[\d.]+,\{","antebraco")
+cnt+=tag(r"seg\((?:P|g)\.W,add\((?:P|g)\.W,mul\(nrm\(sub\((?:P|g)\.Hd,(?:P|g)\.W\)\),L\.hand\*\.8\)\),[\d.]+,[\d.]+,\{","mao")
+cnt+=tag(r"seg\(J\.sho,J\.hip,25,24,\{","tronco")
+cnt+=tag(r"seg\(lerpP\(J\.sho,J\.hip,\.72\),J\.hip,24,22,\{","quadril")
+cnt+=tag(r"seg\((?:J\.sho,J\.nk|J\.shC,add\(J\.shC,mul\(J\.hu,L\.neck\*\.9\)\)),[\d.]+,[\d.]+,\{","pescoco")
+print('tags',cnt)
+body_js=body_js.replace('return `<path d="M${f1(A[0])} ${f1(A[1])} Q${f1(cf[0])}','return `<path ${o.i?`data-i="${o.i}" `:\'\'}d="M${f1(A[0])} ${f1(A[1])} Q${f1(cf[0])}',1)
+body_js=body_js.replace('s.push(`<path d="M${q(T[0])}','s.push(`<path data-i="tronco" d="M${q(T[0])}',1)
+body_js=body_js.replace('s.push(`<path d="M${q(add(w,mul(p,ws+.5)))}','s.push(`<path data-i="quadril" d="M${q(add(w,mul(p,ws+.5)))}',1)
+wrap=r"""
+let LASTJ=null;
+const WR=(n,f)=>(...a)=>{const v=f(...a);return v?`<g data-i="${typeof n==='function'?n(...a):n}">${v}</g>`:v};
+cell=WR('celula',cell);chain=WR('corrente',chain);ring=WR('ancora',ring);post=WR('ancora',post);bench=WR('banco',bench);bar=WR('barra',bar);mat=WR('colchonete',mat);glow=WR('musculo',glow);arrow=WR('seta',arrow);arcArrow=WR('seta',arcArrow);strap=WR('cinta',strap);
+sensor=WR((p,d,label)=>'sensor:'+String(label||'').replace(/"/g,''),sensor);towel=WR('toalha',towel);db=WR('halter',db);plate=WR('anilha',plate);ball=WR('bola',ball);box=WR('caixa',box);wall=WR('parede',wall);shoe=WR('pe',shoe);head=WR('cabeca',head);froHead=WR('cabeca',froHead);caption=WR('fase',caption);
+sagBody=(f=>(J,o)=>{LASTJ=J;return f(J,o)})(sagBody);froBody=(f=>(J,o)=>{LASTJ=Object.assign({fro:1},J);return f(J,o)})(froBody);body=(f=>J=>{LASTJ=J;return f(J)})(body);
+"""
+js="const FIG2=(()=>{let MINI=false,TXW=360;\n"+body_js+wrap+api.replace("return {svg,has,render,","return {lastJ:()=>LASTJ,svg,has,render,")+"})();\n"
 open('/home/claude/figsrc/fig2.js','w').write(js)
 # preview page
 ids_html='''<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{background:#111318;color:#fff;font:12px sans-serif;margin:0}.g{display:grid;grid-template-columns:repeat(3,360px);gap:4px}.c{background:radial-gradient(120% 90% at 50% 100%,#1f2a3a 0%,#141820 60%)}svg{display:block}</style></head><body><div class="g" id="g"></div><script>'''+js+'''

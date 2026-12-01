@@ -222,6 +222,8 @@ section:not(.fz)>.fzh{color:var(--mute);text-align:right}
 .ask .m{max-width:88%;padding:10px 12px;border-radius:16px;margin:6px 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
 .ask .m.u{margin-left:auto;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
 .ask .m.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ask .m.typ{display:inline-flex;gap:5px;padding:14px 16px;width:auto}.ask .m.typ i{width:8px;height:8px;border-radius:50%;background:var(--mute);opacity:.35;animation:typDot 1.2s infinite}.ask .m.typ i:nth-child(2){animation-delay:.18s}.ask .m.typ i:nth-child(3){animation-delay:.36s}
+@keyframes typDot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
 .ask .bar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
 .ask textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;min-height:44px;max-height:120px}
 .ask .ib2{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);display:grid;place-items:center;flex:none}
@@ -831,7 +833,7 @@ function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);cons
 const pctOf=(v,m,sd)=>clamp(50*(1+erf((v-m)/(sd*Math.SQRT2))),1,99);
 const hueCol=p=>`hsl(${Math.round(p*1.3)} ${p<50?78:58}% ${p<50?55:46}%)`;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!store.warned){store.warned=1;setTimeout(()=>typeof toast==='function'&&toast('Atenção: não consegui salvar (memória cheia ou bloqueada). Exporte um backup no Perfil.'),50)}return false}}};
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms||2200)}
 
 /* ---------- catálogo de grupos e testes ---------- */
 const SHORT={ombro:'Ombros',peito:'Peito',costas:'Costas',braco:'Braços',antebraco:'Antebraço',core:'Core',quadril:'Quadril',quad:'Quadríceps',post:'Posteriores',perna:'Panturrilha',tornozelo:'Tornozelo'};
@@ -2807,12 +2809,12 @@ function sessReport(S2){
   txt=`${nu.s!=='-'?'Lado '+sideName(nu.s).toLowerCase()+(nu.s===p.op?' (operado)':'')+'. ':''}${T[nu.t].n}: <b>${fmt(nu.m.pk,1)} kgf</b>. ${T[de.t].n}: <b>${fmt(de.m.pk,1)} kgf</b>. A faixa comum da relação é ${fmt(RG[0],2)}–${fmt(RG[1],2)}. ${ok?'Os dois lados da articulação estão equilibrados.':'Reforce o músculo que está baixo na relação.'}`}
  else{const f=k==='forca'?r=>pcOf(r):k==='expl'?r=>mval(r,'exp'):k==='sust'?r=>100-r.x.fi:r=>r.x.zone;const vs=R.map(f);val=avg(vs);big=fmt(val,0)+(k==='forca'?'':'%');unit={forca:'percentil médio de hoje',expl:'da força em 100 ms (média dos lados)',sust:'da força mantida em 30 s',ctrl:'do tempo dentro da faixa'}[k];
   const [lo,hi]={forca:[40,70],expl:[45,55],sust:[60,75],ctrl:[60,80]}[k];good=hi;const st=val>=hi?2:val>=lo?1:0;verd=[['Abaixo do ideal','Na média','Bom'][st],col(st)];
-  txt=R.map((r,i)=>`${r.s!=='-'?'<b>'+sideName(r.s)+'</b>: ':''}${k==='forca'?`${fmt(r.m.pk,1)} kgf (percentil ${fmt(vs[i],0)})`:k==='expl'?`${fmt(r.m.r100,0)} kgf/s, ${fmt(vs[i],0)}% em 100 ms`:k==='sust'?`queda de ${fmt(r.x.fi,0)}%`:`${fmt(vs[i],0)}% na faixa, erro ${fmt(r.x.err,1)}%`}`).join('<br>')+(R.length===2?`<br>Diferença entre os lados: <b>${fmt(Math.abs(vs[0]-vs[1]),0)} pontos</b>.`:'')}
- const L=sessSave(S2,val),prev=L.length>1?L[L.length-2]:null;
+  txt=R.map((r,i)=>`${r.s!=='-'?'<b>'+sideName(r.s)+'</b>: ':''}${k==='forca'?`${fmt(r.m.pk,1)} kgf (percentil ${fmt(vs[i],0)})`:k==='expl'?`${fmt(r.m.r100,0)} kgf/s, ${fmt(vs[i],0)}% em 100 ms`:k==='sust'?`queda de ${fmt(r.x.fi,0)}%`:`${fmt(vs[i],0)}% na faixa, erro ${fmt(r.x.err,1)}%`}`).join('<br>')+(R.length===2?`<br>Diferença entre os lados: <b>${fmt(Math.abs(vs[0]-vs[1]),0)} ${Math.round(Math.abs(vs[0]-vs[1]))===1?'ponto':'pontos'}</b>.`:'')}
+ const L=sessSave(S2,val),prev=L.length>1?L[L.length-2]:null,lastR=R[R.length-1],svD=lastR&&lastR.d||Date.now(),svWhen=new Date(svD).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})+' às '+new Date(svD).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
  const dlt=prev?val-prev.v:null;
  const cheats=R.filter(r=>r.prm&&execCheck(r).cheat).length;
  SESS=null;LV.sess=null;
- sheet(`${AV.on?avBanner():`<div class="savedok"><span style="font-size:22px;color:var(--good)">✓</span><div style="flex:1"><b>Sessão salva no seu histórico</b><div class="small">${R.length} teste${R.length>1?'s':''} (${R.map(r=>(r.s!=='-'?sideName(r.s).toLowerCase():T[r.t].n.toLowerCase())+' '+fmt(r.m.pk,1)+' kgf').join(', ')}) + o resultado da sessão. Tudo aparece no diário de hoje, no histórico do exercício e na Evolução.</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="chip" id="ssDay">📅 Ver no diário de hoje</button><button class="chip" id="ssHist">📈 Histórico do exercício</button></div></div></div>`}<span class="tag" style="color:var(--acc)">Resultado da sessão · ${dLong(Date.now())}</span><h2 style="margin:6px 0 0">${CAPS[k].n}</h2><p class="mute" style="margin:2px 0 8px">${k==='eq'?unit:t.n}</p>
+ sheet(`${AV.on?avBanner():`<div class="savedok"><span style="font-size:22px;color:var(--good)">✓</span><div style="flex:1"><b>Sessão salva no seu histórico</b> · ${svWhen}<div class="small">${R.length} teste${R.length>1?'s':''} (${R.map(r=>(r.s!=='-'?sideName(r.s).toLowerCase():T[r.t].n.toLowerCase())+' '+fmt(r.m.pk,1)+' kgf').join(', ')}) + o resultado da sessão. Tudo aparece no diário de hoje, no histórico do exercício e na Evolução.</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="chip" id="ssDay">📅 Ver no diário de hoje</button><button class="chip" id="ssHist">📈 Histórico do exercício</button></div></div></div>`}<span class="tag" style="color:var(--acc)">Resultado da sessão · ${dLong(Date.now())}</span><h2 style="margin:6px 0 0">${CAPS[k].n}</h2><p class="mute" style="margin:2px 0 8px">${k==='eq'?unit:t.n}</p>
  <div class="row sb" style="align-items:flex-end"><div><div style="font:700 72px/0.9 'Barlow Condensed',sans-serif;color:${verd[1]}">${big}</div><div class="small mute">${k==='eq'?'relação':unit}</div></div><span class="badge" style="background:${verd[1]};color:#fff">${verd[0]}</span></div>
  ${prev?`<p style="margin:8px 0 0">Última sessão (${dFmt(prev.d)}): <b>${fmt(prev.v,k==='eq'?2:0)}</b> → hoje <b style="color:${(dlt>=0)===(k!=='never')?'var(--good)':'var(--bad)'}">${dlt>=0?'+':''}${fmt(dlt,k==='eq'?2:0)}</b></p>`:'<p class="small mute" style="margin:8px 0 0">Primeira sessão deste tipo: ela vira a sua linha de base.</p>'}
  ${cheats?`<p style="color:var(--bad);margin:6px 0 0">Atenção: ${cheats} passo(s) com roubo na execução. O resultado pode estar distorcido.</p>`:''}
@@ -2821,8 +2823,9 @@ function sessReport(S2){
  ${extra}
  <h3 style="margin:12px 0 4px">Suas sessões de ${CAPS[k].tag.toLowerCase()} neste exercício</h3><div class="card" style="padding:8px">${sessHistChart(L,k)}</div>
  ${melhBox(k==='eq'?({kflex:'iq',sher:'erir',hadd:'hipr',text:'core'}[R[1]&&R[1].t]||'eq'):k==='sim'&&t.id==='kext'&&p.op?'quad':k,{bad:verd[1]===col(0)})}
+ ${AV.on?'':`<div class="savedok" style="margin-top:12px"><span style="font-size:22px;color:var(--good)">✓</span><div style="flex:1"><b>Gravado no seu histórico</b><div class="small">${CAPS[k].n} · ${k==='eq'?unit:esc(t.n)} · <b>${svWhen}</b>. Fica registrado nesse dia: no diário, no histórico do exercício e na Evolução. Pode fechar sem medo.</div></div></div>`}
  <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" id="sClose">Concluir</button><button class="btn" style="flex:1" data-sesst="${k}|${t.id}">Refazer sessão</button></div>`);
- wireSess($('#sheetPn'));$('#sClose').onclick=()=>closeLive();const sd=$('#ssDay');if(sd)sd.onclick=()=>openDay(dKey(Date.now()),{t:t.id});const sh=$('#ssHist');if(sh)sh.onclick=()=>{closeLive();setTimeout(()=>navTo('#t-'+t.id+'?tab=hist'),60)};
+ wireSess($('#sheetPn'));$('#sClose').onclick=()=>{closeLive();if(!AV.on)toast(`✓ Salvo: ${CAPS[k].n} · ${k==='eq'?unit:t.n} · ${svWhen}`,4500)};const sd=$('#ssDay');if(sd)sd.onclick=()=>openDay(dKey(Date.now()),{t:t.id});const sh=$('#ssHist');if(sh)sh.onclick=()=>{closeLive();setTimeout(()=>navTo('#t-'+t.id+'?tab=hist'),60)};
 }
 
 /* ---------- MEDIÇÃO AVULSA ---------- */
@@ -5356,15 +5359,27 @@ async function aiModels(p){const k=AIC.keys[p]||'';
  if(p==='anthropic'){const j=await aiFetchJSON('https://api.anthropic.com/v1/models',{headers:{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});return (j.data||[]).map(x=>x.id)}
  const base=(p==='custom'?AIC.base.custom:AIP[p].base).replace(/\/+$/,''),h={};if(k)h.Authorization='Bearer '+k;const j=await aiFetchJSON(base+'/models',{headers:h});return (j.data||[]).map(x=>x.id).sort()}
 /* dados do atleta em texto (para IAs sem acesso às ferramentas do app) */
+/* linha do tempo: TODAS as medições salvas, da mais recente para a mais antiga, com hora, tipo de teste (força, resistência…), lado e o resultado principal */
+function recSum(r){try{if(r.imu){const I=IMUT[r.t];return {nome:I.n+' (sensor de movimento)',res:fmt(imuMain(r.t,r.x||{}),I.d)+' '+I.unit}}
+ const t=T[r.t],pt=r.pt||'max',P=PROTO[pt]||{n:pt},x=r.x||{},m=r.m||{};let v;
+ if(pt==='res'&&x.fi!=null)v=`manteve ${fmt(100-x.fi,0)}% da força em 30 s (queda de ${fmt(x.fi,0)}%), começou com ${fmt(x.fi0||m.pk,1)} kgf`;
+ else if(pt==='int'&&x.fiInt!=null)v=`queda de ${fmt(x.fiInt,0)}% entre a 1ª e a 6ª repetição, pico ${fmt(m.pk,1)} kgf`;
+ else if(pt==='pot')v=`explosão (RFD 100 ms) ${Math.round(m.r100)} kgf/s, pico ${fmt(m.pk,1)} kgf em ${Math.round(m.ttp)} ms`;
+ else if(pt==='ctrl'&&x.zone!=null)v=`${fmt(x.zone,0)}% do tempo dentro da faixa, erro ${fmt(x.err,1)}%`;
+ else if(pt==='reac'&&x.rt!=null)v=`reação ${Math.round(x.rt)} ms${x.fs?' (queimou a largada)':''}`;
+ else v=`pico ${fmt(m.pk,1)} kgf, RFD100 ${Math.round(m.r100)}, pico em ${Math.round(m.ttp)} ms`;
+ return {nome:`${t?t.n:r.t} — ${P.n}`,res:v}}catch(e){return {nome:String(r.t),res:'?'}}}
+function aiTimeline(n){const L=trials().filter(r=>r&&r.d&&(r.m||r.imu)).slice().sort((a,b)=>b.d-a.d).slice(0,n||15);if(!L.length)return 'Nenhuma medição salva ainda.';
+ return L.map((r,i)=>{const o=recSum(r);return `${i+1}. ${new Date(r.d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})} · ${o.nome}${r.s&&r.s!=='-'?' · lado '+sideName(r.s).toLowerCase():''} · ${o.res}`}).join('\n')}
 function aiData(){const p=realProf();let o=[];
  TESTS.forEach(t=>{const ss=sidesOf(t),L=ss.map(s=>({s,r:last(t.id,s)})).filter(x=>x.r);if(!L.length)return;const n=hist(t.id,ss[0]).length;
   o.push(`${t.n} [${t.id}]: `+L.map(x=>`${x.s!=='-'?x.s+' ':''}${fmt(x.r.m.pk,1)} kgf (${dFmt(x.r.d)}, RFD100 ${Math.round(x.r.m.r100)}, pico em ${Math.round(x.r.m.ttp)} ms)`).join('; ')+(lsi(t.id)!=null?` · LSI ${Math.round(lsi(t.id))}%`:'')+` · ${n} medidas`)});
  Object.keys(IMUT).forEach(id=>{const T2=IMUT[id],L=T2.sides.map(s=>({s,r:ilast(id,s)})).filter(x=>x.r);if(L.length)o.push(`${T2.n} [${id}]: `+L.map(x=>`${x.s!=='-'?x.s+' ':''}${fmt(imuMain(id,x.r.x),T2.d)} ${T2.unit} (${dFmt(x.r.d)})`).join('; '))});
  const pr=['pot','reac','res','int','ctrl'].map(pt=>{const L=trials().filter(r=>r.pt===pt&&r.x).slice(-3);return L.length?`${PROTO[pt].n}: `+L.map(r=>`${T[r.t].n} ${r.s} ${dFmt(r.d)} ${JSON.stringify(r.x).slice(0,120)}`).join(' | '):''}).filter(Boolean);
  let crit='';try{if(p.op)crit='Critérios LCA: '+lcaCriteria().map(c=>`${c.n}: ${c.v==null?'não medido':fmt(c.v,c.d)+c.u} (meta ${c.t})`).join('; ')}catch(e){}
- return ('Últimas medidas por teste:\n'+o.join('\n')+(pr.length?'\nProtocolos recentes:\n'+pr.join('\n'):'')+(crit?'\n'+crit:'')).slice(0,9000)}
+ return ('Recorde atual de FORÇA MÁXIMA por teste (é a última medida de força máxima de cada teste, NÃO é a ordem do que foi feito; para saber o que foi feito por último use a linha do tempo):\n'+o.join('\n')+(pr.length?'\nProtocolos recentes:\n'+pr.join('\n'):'')+(crit?'\n'+crit:'')).slice(0,9000)}
 /* ferramentas (mesmas do Claude) para as outras IAs */
-const TOOLNAME={historico:'consultando o histórico',dia:'abrindo o dia',simetria:'calculando simetrias',referencias:'buscando referências científicas',conhecimento:'consultando o conhecimento do app',musculo:'abrindo a ficha do músculo',estudo:'lendo o estudo',como_melhorar:'montando o plano de melhora'};
+const TOOLNAME={ultimas:'vendo as últimas medições',historico:'consultando o histórico',dia:'abrindo o dia',simetria:'calculando simetrias',referencias:'buscando referências científicas',conhecimento:'consultando o conhecimento do app',musculo:'abrindo a ficha do músculo',estudo:'lendo o estudo',como_melhorar:'montando o plano de melhora'};
 function aiRunTool(name,args,onStep){const T0=ASK_TOOLS.find(x=>x.name===name);if(onStep)onStep(TOOLNAME[name]||name);
  if(!T0)return {erro:'ferramenta desconhecida'};try{const r=T0.execute(args||{});return r==null?{ok:true}:r}catch(e){return {erro:String(e.message||e)}}}
 const gemSchema=s=>{if(!s||typeof s!=='object')return s;const o={};for(const[k,v]of Object.entries(s)){if(k==='type')o.type=String(v).toUpperCase();else if(k==='properties'){o.properties={};for(const[pk,pv]of Object.entries(v))o.properties[pk]=gemSchema(pv)}else if(k==='items')o.items=gemSchema(v);else if(k!=='additionalProperties')o[k]=v}return o};
@@ -5411,15 +5426,15 @@ async function aiAsk(sys,conv,onStep){const first=aiProv();if(first==='claude')r
    const m=cands[i];if(tried.has(m))continue;tried.add(m);if(tried.size>6||Date.now()-t0>95e3)break;
    AIOV.p=p;AIOV.m=m;if(onStep)onStep(`${AIP[p].n.split(' (')[0]} · ${m}`+(lastE?` (o anterior falhou: ${why(lastE)})`:''));
    try{const out=await aiAsk0(sys,conv,onStep);AIOV.p=AIOV.m=null;
-    if(AIC.models[p]!==m||p!==first){AIC.models[p]=m;aiSave();toast(p!==first?`${AIP[first].n.split(' (')[0]} falhou: respondi com ${AIP[p].n.split(' (')[0]} (${m})`:`Modelo trocado para ${m}`)}
+    aiLog(`✓ respondeu: ${AIP[p].n.split(' (')[0]} · ${m} (${((Date.now()-t0)/1000).toFixed(1)} s)`);if(AIC.models[p]!==m||p!==first){AIC.models[p]=m;aiSave();aiLog(p!==first?`${AIP[first].n.split(' (')[0]} falhou: passou a usar ${AIP[p].n.split(' (')[0]} (${m})`:`Modelo trocado para ${m}`)}
     return out}
-   catch(e){AIOV.p=AIOV.m=null;lastE=e;errs.push(`${m}: ${why(e)}`);if(!aiSkip(e))break}}}
+   catch(e){AIOV.p=AIOV.m=null;lastE=e;errs.push(`${m}: ${why(e)}`);aiLog(`✗ ${m}: ${why(e)}`);if(!aiSkip(e))break}}}
  AIOV.p=AIOV.m=null;aiSave();const E=new Error((errs.join(' · '))||'falhou');E.code=lastE&&lastE.code;throw E}
 async function aiAsk0(sys,conv,onStep){const p=aiProv();
  const extra=`\n\n### Dados do atleta (resumo das últimas medidas)\n${aiData()}\n\n### Conhecimento científico do app\n${askKB()}`;
  const msgs=conv.map((m,i)=>i===conv.length-1?{role:'user',content:m.content+extra}:{role:m.role,content:m.content});
  const nt=AIC.noTools&&AIC.noTools[p+'|'+aiModel(p)];
- if(!nt){try{return await aiChatTools(p,sys+' Você TEM ferramentas para buscar dados do app (historico, dia, simetria, referencias, conhecimento, musculo, estudo): use-as sempre que o resumo não bastar, por exemplo para datas antigas, comparações e valores normais. Não diga que não tem um dado sem antes procurar.',msgs,onStep)}
+ if(!nt){try{return await aiChatTools(p,sys+' Você TEM ferramentas para buscar dados do app (ultimas, historico, dia, simetria, referencias, conhecimento, musculo, estudo): use-as sempre que o resumo não bastar, por exemplo para datas antigas, comparações e valores normais. Não diga que não tem um dado sem antes procurar.',msgs,onStep)}
   catch(e){if(e.code!=='http'||!/^400/.test(String(e.message)))throw e;AIC.noTools=AIC.noTools||{};AIC.noTools[p+'|'+aiModel(p)]=1;aiSave()}}
  if(onStep)onStep('este modelo não aceita ferramentas; usando o resumo');
  return aiChat(p,sys+' Você não tem ferramentas: use somente os dados e o conhecimento enviados junto da pergunta; se algo não estiver lá, diga isso.',msgs)}
@@ -5445,6 +5460,7 @@ function aiSettings(){const box=$('#askMsgs'),p=aiProv();ASK.cfg=true;
  <p class="note" style="margin:8px 0 0">💾 A chave fica <b>salva neste aparelho</b>: você só cola uma vez. Ela não vai para backups exportados nem para o link.</p>
  <label class="row" style="gap:8px;margin-top:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="aiDrive" ${AIC.drive!==false?'checked':''} style="width:20px;height:20px;margin-top:2px"><span class="small"><b>Guardar também no meu Google Drive</b> (no arquivo do app, que só a sua conta acessa). Assim, ao reinstalar o app ou usar outro celular, a chave volta sozinha quando o Drive sincronizar.</span></label>`}
  ${inClaude()&&p!=='claude'?`<p class="small" style="color:var(--warn);margin:8px 0 0">Atenção: aberto dentro do claude.ai, o navegador bloqueia acesso a outras IAs. Para usar ${P.n}, abra o arquivo do app ou o site no navegador do celular.</p>`:''}
+ <details style="margin-top:10px"><summary class="small" style="cursor:pointer"><b>🧾 Registro técnico</b> <span class="mute">(qual IA e modelo respondeu, falhas)</span></summary><div id="aiLogBox">${aiLogHTML()}</div></details>
  <button class="btn w" id="aiOk" style="margin-top:10px">Salvar e voltar à conversa</button></div>`;
 ASK.applyCfg=()=>{rd();ASK.cfg=false;askHead()};
  const rd=()=>{AIC.noTools={};const dv=$('#aiDrive');if(dv)AIC.drive=dv.checked;const k=$('#aiKey'),m=$('#aiModel'),b=$('#aiBase');if(k)AIC.keys[p]=k.value.trim();if(m)AIC.models[p]=m.value.trim();if(b)AIC.base.custom=b.value.trim();aiSave()};
@@ -5460,6 +5476,7 @@ ASK.applyCfg=()=>{rd();ASK.cfg=false;askHead()};
  if($('#aiDrive'))$('#aiDrive').onchange=()=>{rd();toast($('#aiDrive').checked?'A chave vai junto para o seu Drive':'A chave fica só neste aparelho')};
  if($('#aiDel'))$('#aiDel').onclick=()=>{delete AIC.keys[p];aiSave();aiSettings();toast('Chave apagada deste aparelho')};
  $('#aiOk').onclick=()=>{ASK.applyCfg();askRender()};
+ const lc=()=>{const c=$('#aiLogClr');if(c)c.onclick=()=>{try{localStorage.removeItem('ardulab_ailog')}catch(e){}$('#aiLogBox').innerHTML=aiLogHTML();lc()}};lc();
 }
 /* ---------- SINCRONIA PELO GOOGLE DRIVE (versão arquivo/site) ---------- */
 const GD={cid:null,tok:null,exp:0,fid:null,st:'off',at:0,busy:false,t:null,err:'',lib:false};
@@ -5545,6 +5562,10 @@ function wireGd(){const rr=$('#gdRedir');if(rr)rr.onchange=()=>{GD.redir=rr.chec
 function askHead(){const p=aiProv(),h=$('#askTitle');if(h)h.textContent='Perguntar à IA · '+(p==='claude'?'Claude':AIP[p].n.split(' (')[0])}
 
 const ASK={msgs:[],busy:false,spk:false,sample:null,dict:null,rec:null};
+/* registro técnico da IA (qual serviço/modelo tentou, o que falhou): fica guardado e só aparece em ⚙️ → Registro técnico, nunca no meio da conversa */
+function aiLog(m){try{const L=JSON.parse(localStorage.getItem('ardulab_ailog')||'[]');L.push([Date.now(),String(m).slice(0,400)]);localStorage.setItem('ardulab_ailog',JSON.stringify(L.slice(-120)))}catch(e){}}
+function aiLogHTML(){let L=[];try{L=JSON.parse(localStorage.getItem('ardulab_ailog')||'[]')}catch(e){}if(!L.length)return '<p class="small mute" style="margin:6px 0 0">Nada registrado ainda.</p>';
+ return '<div style="max-height:240px;overflow:auto;margin-top:6px;font:12px/1.45 ui-monospace,monospace;background:var(--card2);border-radius:10px;padding:8px">'+L.slice().reverse().map(([t,m])=>`<div><span class="mute">${new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span> ${esc(m)}</div>`).join('')+'</div><button class="chip" id="aiLogClr" style="margin-top:6px">Limpar registro</button>'}
 function askContext(){
  try{return askContext0()}catch(e){return '(não consegui ler a tela: '+String(e.message||e).slice(0,80)+')'}}
 function askContext0(){
@@ -5555,19 +5576,21 @@ function askContext0(){
  let caps='';try{caps=capacities().map(c=>`${c.n}: ${c.v} (${c.head})`).join('; ')}catch(e){}
  let fnd='';try{fnd=findings().slice(0,6).map(f=>`${f.t} [${f.v}]: ${f.txt}`).join(' | ')}catch(e){}
  const rec=GCTX&&GCTX.rec&&sh?`\n[Tentativa aberta] ${T[GCTX.rec.t].n} lado ${GCTX.rec.s}, protocolo ${GCTX.rec.pt||'max'}, data ${new Date(GCTX.rec.d).toLocaleString('pt-BR')}, métricas: ${JSON.stringify(GCTX.rec.m)}${GCTX.rec.x?', extras: '+JSON.stringify(GCTX.rec.x):''}, confiabilidade ${GCTX.rec.rel}%`:'';
+ const tl=AV.on?'':`\nLINHA DO TEMPO das medições salvas (item 1 = a MAIS RECENTE; use esta lista para "última medida/último teste", e diga o tipo de teste, o lado, a data e a hora):\n${aiTimeline(15)}\n`;
  return `Atleta: ${p.nome}, ${p.sexo==='F'?'mulher':'homem'}, ${p.idade} anos, ${p.altura} cm, ${p.peso} kg, lado dominante ${p.dom==='D'?'direito':'esquerdo'}, esporte ${p.esporte}, tempo de academia: ${({ini:'iniciante',int:'intermediário',av:'avançado'})[p.nivel||'ini']}${p.op?`, reconstrução de LCA no joelho ${p.op==='D'?'direito':'esquerdo'} (semana ${w!=null?Math.floor(w):'?'} pós-cirurgia)`:''}.
 Capacidades: ${caps}
 Pontos a melhorar: ${fnd}${rec}
-${AV.on?'ATENÇÃO: está em MEDIÇÃO AVULSA (não salva)'+(AV.guest?' de outra pessoa: '+AV.guest.nome+', '+AV.guest.idade+' anos, '+AV.guest.peso+' kg':'')+'.':''}
+${tl}${AV.on?'ATENÇÃO: está em MEDIÇÃO AVULSA (não salva)'+(AV.guest?' de outra pessoa: '+AV.guest.nome+', '+AV.guest.idade+' anos, '+AV.guest.peso+' kg':'')+'.':''}
 O que está na tela agora:
 ${scr}`;
 }
-const ASK_SYS=`Você é o assistente de IA dentro do app ArduLab (você está DENTRO do aplicativo e recebe os dados do atleta e o que está na tela), um dinamômetro (célula de carga + ESP32) para atletas de basquete. Responda em português do Brasil, simples e direto, para tela de celular: no máximo uns 6 a 10 linhas, a não ser que peçam mais. Comece pela resposta. Use os números do atleta quando ajudarem e explique o que significam (bom, médio, ruim e por quê). Regras: para dizer se um valor é normal, bom ou extraordinário, chame a ferramenta referencias (valores de estudos publicados, já em kgf para este atleta) e cite o estudo (autor e ano); se a ferramenta disser que não há tabela publicada, diga isso e use a estimativa provisória do app deixando claro que é estimativa; para temas gerais (LCA, explosão, reação, técnica) use a ferramenta conhecimento; nunca responda que não tem dados sem antes chamar essas ferramentas; os dados atuais podem ser simulados (modo demonstração); não faça diagnóstico médico; em assuntos de LCA e dor, oriente seguir o fisioterapeuta. Se precisar de dados que não estão no contexto, use as ferramentas. Não invente números. Sem markdown pesado: pode usar **negrito** e listas curtas com "-".`;
+const ASK_SYS=`Você é o assistente de IA dentro do app ArduLab (você está DENTRO do aplicativo e recebe os dados do atleta e o que está na tela), um dinamômetro (célula de carga + ESP32) para atletas de basquete. Responda em português do Brasil, simples e direto, para tela de celular: no máximo uns 6 a 10 linhas, a não ser que peçam mais. Comece pela resposta. Use os números do atleta quando ajudarem e explique o que significam (bom, médio, ruim e por quê). Regras: para dizer se um valor é normal, bom ou extraordinário, chame a ferramenta referencias (valores de estudos publicados, já em kgf para este atleta) e cite o estudo (autor e ano); se a ferramenta disser que não há tabela publicada, diga isso e use a estimativa provisória do app deixando claro que é estimativa; para temas gerais (LCA, explosão, reação, técnica) use a ferramenta conhecimento; nunca responda que não tem dados sem antes chamar essas ferramentas; os dados atuais podem ser simulados (modo demonstração); não faça diagnóstico médico; em assuntos de LCA e dor, oriente seguir o fisioterapeuta. Para perguntas sobre a última medida, o último teste ou o que foi feito hoje, use a LINHA DO TEMPO do contexto (item 1 é o mais recente) ou a ferramenta ultimas, e diga sempre o tipo de teste (força máxima, resistência, explosão...), o lado, a data e a hora; nunca deduza a ordem pela lista de recordes de força. Se a pergunta pede um só, responda um só. Se precisar de dados que não estão no contexto, use as ferramentas. Não invente números. Sem markdown pesado: pode usar **negrito** e listas curtas com "-".`;
 const ASK_TOOLS=[
- {name:'historico',description:'Histórico de tentativas de um teste. test_id: '+TESTS.map(t=>t.id).join(',')+' (nomes na tela; ex. kext=extensão de joelho, groin=squeeze de virilha). lado: D, E ou -. protocolo: max, pot, res, ctrl, reac ou int.',inputSchema:{type:'object',properties:{test_id:{type:'string'},lado:{type:'string'},protocolo:{type:'string'},limite:{type:'number'}},required:['test_id']},
-  execute:({test_id,lado,protocolo,limite})=>{const t=T[test_id];if(!t)throw new Error('teste desconhecido');const ss=lado?[lado]:sidesOf(t);return ss.flatMap(s=>hist(test_id,s,protocolo||'max').slice(-(limite||15)).map(r=>({data:new Date(r.d).toISOString().slice(0,10),lado:s,pico_kgf:+r.m.pk.toFixed(1),rfd100:Math.round(r.m.r100),tempo_pico_ms:Math.round(r.m.ttp),cv:+r.m.cv.toFixed(2),confiab:r.rel,extras:r.x||null,roubo:r.prm?execCheck(r).cheat:false})))}},
- {name:'dia',description:'Todas as tentativas de um dia (data AAAA-MM-DD).',inputSchema:{type:'object',properties:{data:{type:'string'}},required:['data']},
-  execute:({data})=>trials().filter(r=>r.m&&dKey(r.d)===data).map(r=>({teste:T[r.t].n,lado:r.s,protocolo:r.pt||'max',pico_kgf:+r.m.pk.toFixed(1),extras:r.x||null,confiab:r.rel}))},
+ {name:'historico',description:'Histórico de tentativas de um teste. test_id: '+TESTS.map(t=>t.id).join(',')+' (nomes na tela; ex. kext=extensão de joelho, groin=squeeze de virilha). lado: D, E ou -. protocolo (opcional; sem ele vêm todos): max=força máxima, pot=explosão, res=resistência de 30 s, ctrl=controle, reac=reflexo, int=resistência intermitente.',inputSchema:{type:'object',properties:{test_id:{type:'string'},lado:{type:'string'},protocolo:{type:'string'},limite:{type:'number'}},required:['test_id']},
+  execute:({test_id,lado,protocolo,limite})=>{const t=T[test_id];if(!t)throw new Error('teste desconhecido');const ss=lado?[lado]:sidesOf(t);return ss.flatMap(s=>(protocolo?hist(test_id,s,protocolo):trials().filter(x=>x.t===test_id&&x.s===s&&x.m).sort((a,b)=>a.d-b.d)).slice(-(limite||15)).map(r=>({data:new Date(r.d).toLocaleString('pt-BR'),protocolo:(PROTO[r.pt||'max']||{}).n,resumo:recSum(r).res,lado:s,pico_kgf:+r.m.pk.toFixed(1),rfd100:Math.round(r.m.r100),tempo_pico_ms:Math.round(r.m.ttp),cv:+r.m.cv.toFixed(2),confiab:r.rel,extras:r.x||null,roubo:r.prm?execCheck(r).cheat:false})))}},
+ {name:'ultimas',description:'As medições mais recentes de todos os testes, da mais nova para a mais antiga, com data, hora, tipo (força, resistência, explosão...), lado e resultado. Use para "última medida", "o que eu fiz hoje", "último teste".',inputSchema:{type:'object',properties:{quantidade:{type:'number'}}},execute:({quantidade})=>aiTimeline(Math.min(60,quantidade||15)).split('\n')},
+ {name:'dia',description:'Todas as tentativas de um dia (data AAAA-MM-DD), da mais recente para a mais antiga, com hora.',inputSchema:{type:'object',properties:{data:{type:'string'}},required:['data']},
+  execute:({data})=>trials().filter(r=>(r.m||r.imu)&&dKey(r.d)===data).sort((a,b)=>b.d-a.d).map(r=>{const o=recSum(r);return {hora:new Date(r.d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),teste:o.nome,lado:r.s,resultado:o.res,confiab:r.rel}})},
  {name:'referencias',description:'Valores normais publicados para um teste (já em kgf para este atleta), o que é extraordinário, como fazer o teste, músculos e ciência. Use antes de dizer se um valor é bom. test_id: o mesmo da ferramenta historico.',inputSchema:{type:'object',properties:{test_id:{type:'string'}},required:['test_id']},execute:({test_id})=>kbTool(test_id)},
  {name:'conhecimento',description:'Resumo científico de um tema: lca, rfd, reacao, simetria, tecnica, normalizar, equilibrio, sensores, ou referencias (lista de estudos com código).',inputSchema:{type:'object',properties:{tema:{type:'string'}},required:['tema']},execute:({tema})=>tema==='referencias'?Object.entries(REFS).map(([k,r])=>`[${k}] ${r[0].split(',')[0]} ${r[3]} — ${r[1]}`):(KTOP[tema]||'Temas: '+Object.keys(KTOP).join(', '))},
  {name:'musculo',description:'Ficha de um músculo (onde fica, função, basquete, lesões, como fortalecer, cuidados) e em quais testes ele trabalha. nome: ex. glúteo médio, semitendíneo, vasto medial, fibulares, infraespinhal.',inputSchema:{type:'object',properties:{nome:{type:'string'}},required:['nome']},execute:({nome})=>{const k=mKey(nome);if(!k)return 'Músculo não encontrado. Disponíveis: '+Object.values(MINFO).map(m=>m.n).join(', ');const uses=[];Object.entries(MUS).forEach(([id,X])=>X.m.forEach(m=>{if(mKey(m[0])===k)uses.push(T[id].n+' ~'+m[1]+'%')}));return {...MINFO[k],testes:uses}}},
@@ -5577,7 +5600,7 @@ const ASK_TOOLS=[
 ];
 function askRender(){if(ASK.cfg)return;const box=$('#askMsgs');box.innerHTML='';
  if(!ASK.msgs.length){box.innerHTML=`<div class="m a">Oi! Pergunte qualquer coisa sobre o que está na tela ou sobre os seus dados. Exemplos:</div><div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0">${['Explique esta tela pra mim','Esse resultado foi bom ou ruim?','O que eu devo treinar primeiro?','Como está minha simetria do joelho?'].map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>askSend(b.dataset.q));return}
- ASK.msgs.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'a');if(m.role==='user')d.textContent=m.content;else d.innerHTML=esc(m.content||'…').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');box.appendChild(d)});box.scrollTop=box.scrollHeight}
+ ASK.msgs.forEach(m=>{const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'a');if(m.role!=='user'&&(!m.content||m.content==='…')){d.className='m a typ';d.innerHTML='<i></i><i></i><i></i>';box.appendChild(d);return}if(m.role==='user')d.textContent=m.content;else d.innerHTML=esc(m.content||'…').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');box.appendChild(d)});box.scrollTop=box.scrollHeight}
 async function askSend(q){
  q=(q||'').trim();if(!q)return;
  if(ASK.busy&&Date.now()-(ASK.t0||0)<90000){toast('Ainda respondendo a pergunta anterior…');return}
@@ -5591,7 +5614,7 @@ async function askSend0(q){
  if(prov==='claude'&&!ASK.sample||prov!=='claude'&&!aiReady()){ASK.msgs.push({role:'user',content:q},{role:'assistant',content:prov==='claude'?'Neste aparelho o Claude não está disponível (o app não foi aberto pelo claude.ai). Toque em ⚙️ e escolha outra IA: o Gemini tem chave grátis, e o OpenRouter dá acesso a vários modelos.':'Falta configurar '+AIP[prov].n+'. Toque em ⚙️ e cole a chave: o modelo o app escolhe sozinho.'});askRender();return}
  if(prov!=='claude'){ASK.msgs.push({role:'user',content:q});const a2={role:'assistant',content:'…'};ASK.msgs.push(a2);askRender();
   const conv=ASK.msgs.slice(0,-1).slice(-10).map((m,i,arr)=>({role:m.role,content:i===arr.length-1?`### Contexto do app agora\n${askContext()}\n\n### Pergunta\n${m.content}`:m.content}));
-  try{a2.content=await aiAsk(ASK_SYS,conv,t=>{a2.content='🔎 '+t+'…';askRender()});if(ASK.spk)say(a2.content.replace(/\*\*/g,'').slice(0,600))}catch(e){a2.content=(e.code==='auth'?'A chave foi recusada. Confira em ⚙️.':'Tentei todos os modelos disponíveis com as suas chaves e nenhum respondeu agora (cota, sobrecarga ou internet). Tente de novo em alguns minutos, ou cole a chave de outro serviço em ⚙️ que o app usa como reserva.')+'\n\nO que aconteceu em cada tentativa: '+String(e.message||e).slice(0,300)}
+  aiLog('Pergunta: '+q.slice(0,80));try{a2.content=await aiAsk(ASK_SYS,conv,t=>aiLog(t));if(ASK.spk)say(a2.content.replace(/\*\*/g,'').slice(0,600))}catch(e){a2.content=(e.code==='auth'?'A chave foi recusada. Confira em ⚙️.':'Nenhuma IA respondeu agora (cota, sobrecarga ou internet). Tente de novo em alguns minutos, ou cole a chave de outro serviço em ⚙️ que o app usa como reserva. Os detalhes ficam em ⚙️ → Registro técnico.');aiLog('✗ falhou: '+String(e.message||e).slice(0,400))}
   return}
  ASK.msgs.push({role:'user',content:q});const a={role:'assistant',content:''};ASK.msgs.push(a);askRender();
  const conv=ASK.msgs.slice(0,-1).slice(-10).map((m,i,arr)=>({role:m.role,content:i===arr.length-1?`${ASK_SYS}\n\n### Contexto do app agora\n${askContext()}\n\n### Pergunta\n${m.content}`:m.content}));
@@ -5633,7 +5656,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.14';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.15';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

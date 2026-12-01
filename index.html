@@ -282,59 +282,55 @@ body:has(.live.focus) #askFab{display:none}
 <div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 42%,#2a2f3a,#111318 70%);transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
-#splash .sw{display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateY(-4vh)}
-#splash svg.ball{width:min(46vw,230px);height:auto;overflow:visible}
-#splash .bl{transform-origin:100px 100px;animation:spPop .45s cubic-bezier(.2,1.6,.4,1) both,spSquash 1.6s .45s ease-in-out both}
-#splash .fg{transform-box:view-box;transform-origin:100px 100px}
-#splash .f{animation:spPress 1.6s .45s ease-in-out both}
-#splash .dent{opacity:0;animation:spDent 1.6s .45s ease-in-out both}
-#splash .shk{animation:spShake .07s 1.05s linear 14 alternate}
-#splash .nm{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.5px;display:flex;align-items:baseline}
-#splash .nm span{display:inline-block;opacity:0;transform:translateY(22px) rotate(-6deg);animation:spIn .5s cubic-bezier(.2,1.4,.4,1) both}
-#splash .nm .a{color:#f4f5f7}
-#splash .nm .l{color:#ff6b1a;font-style:italic;transform-origin:50% 80%}
-#splash .nm .lab{opacity:0;animation:spFade .3s .9s forwards;display:inline-flex;margin-left:2px;padding:0 6px 2px;border-radius:10px;background:rgba(255,107,26,.12);box-shadow:inset 0 0 0 2px rgba(255,107,26,.55)}
-#splash svg.curve{width:min(62vw,300px);height:44px}
-#splash .cv{fill:none;stroke:#ff6b1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:spDraw 1.5s .6s ease-out forwards}
+#splash .sw{display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-4vh)}
+#splash .bw{width:min(52vw,240px);aspect-ratio:1;position:relative;animation:spPop .5s cubic-bezier(.2,1.5,.4,1) both}
+#splash .bw svg{width:100%;height:100%;overflow:visible}
+#splash .nm{display:flex;align-items:center;gap:6px;height:72px}
+#splash .ardu{display:flex;font:800 clamp(42px,12vw,62px)/1 'Barlow Condensed',system-ui,sans-serif;color:#f4f5f7;letter-spacing:.5px}
+#splash .ardu i{font-style:normal;display:inline-block;opacity:0;transform:translateX(-40px) skewX(-18deg);filter:blur(6px);animation:spSlide .42s cubic-bezier(.2,1,.3,1) forwards}
+#splash .lab{width:clamp(78px,22vw,112px);height:auto;overflow:visible;opacity:0;transform:translateY(-60px) scale(.6) rotate(-8deg);animation:spDrop .7s 1.35s cubic-bezier(.3,1.7,.45,1) forwards}
+#splash .lab text{font:800 italic 58px 'Barlow Condensed',system-ui,sans-serif}
+#splash .lab .st{fill:none;stroke:#ff6b1a;stroke-width:2;stroke-dasharray:240;stroke-dashoffset:240;animation:spDraw .9s 1.4s ease-out forwards}
+#splash .lab .fl{fill:#ff6b1a;opacity:0;animation:spFill .4s 2.0s forwards}
+#splash .lab .bx{fill:rgba(255,107,26,.12);stroke:rgba(255,107,26,.6);stroke-width:2;stroke-dasharray:300;stroke-dashoffset:300;animation:spDraw .7s 1.5s ease-out forwards}
+#splash svg.curve{width:min(62vw,300px);height:40px}
+#splash .cv{fill:none;stroke:#ff6b1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:spDraw 1.6s .5s ease-out forwards}
 #splash .cvb{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1}
-#splash .tg{color:#9aa0ab;font:600 13px 'Barlow',system-ui,sans-serif;letter-spacing:2px;opacity:0;animation:spFade .5s 1.6s forwards}
-@keyframes spPop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes spSquash{0%{transform:scale(1)}35%{transform:scale(1.06,.93)}80%{transform:scale(1.08,.91)}100%{transform:scale(1)}}
-@keyframes spPress{0%{transform:translate(0,0)}35%{transform:translate(var(--dx),var(--dy))}80%{transform:translate(calc(var(--dx)*1.25),calc(var(--dy)*1.25))}100%{transform:translate(0,0)}}
-@keyframes spDent{0%{opacity:0}35%{opacity:.55}80%{opacity:.7}100%{opacity:0}}
-@keyframes spShake{from{transform:translate(-.9px,.6px)}to{transform:translate(.9px,-.6px)}}
-@keyframes spIn{to{opacity:1;transform:none}}
+#splash .tg{color:#9aa0ab;font:600 13px 'Barlow',system-ui,sans-serif;letter-spacing:2px;opacity:0;animation:spFill .5s 2.1s forwards}
+@keyframes spPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes spSlide{to{opacity:1;transform:none;filter:none}}
+@keyframes spDrop{60%{opacity:1}to{opacity:1;transform:none}}
 @keyframes spDraw{to{stroke-dashoffset:0}}
-@keyframes spFade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+@keyframes spFill{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 <div class="sw">
-<svg class="ball" viewBox="0 0 200 200">
- <defs>
-  <radialGradient id="spG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff9a4d"/><stop offset=".6" stop-color="#f06a1f"/><stop offset="1" stop-color="#b8430e"/></radialGradient>
-  <linearGradient id="spF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c98a66"/><stop offset=".5" stop-color="#e8b18e"/><stop offset="1" stop-color="#c98a66"/></linearGradient>
-  <g id="spFin"><path d="M-13 -3 Q-15 -26 -12 -40 Q0 -46 12 -40 Q15 -26 13 -3 Q12 9 0 10 Q-12 9 -13 -3Z" fill="url(#spF)" stroke="#8a5a40" stroke-width="1.7"/><path d="M-7.5 -5 Q-7.5 3.5 0 4 Q7.5 3.5 7.5 -5 L7.5 -13 Q0 -15.5 -7.5 -13Z" fill="#f7dccb" stroke="#c99a80" stroke-width="1.1"/><path d="M-10 -27 Q0 -23 10 -27" stroke="#a8704f" stroke-width="1.3" fill="none" opacity=".75"/><ellipse cx="-5" cy="-34" rx="3" ry="6" fill="#fff" opacity=".18"/></g>
- </defs>
- <g class="shk">
- <g class="bl">
-  <circle cx="100" cy="100" r="72" fill="url(#spG)" stroke="#1d1410" stroke-width="3.5"/>
-  <g fill="none" stroke="#1d1410" stroke-width="3.2" stroke-linecap="round"><path d="M100 28 V172"/><path d="M28 100 H172"/><path d="M53 45 Q83 100 53 155"/><path d="M147 45 Q117 100 147 155"/></g>
-  <g class="dent" fill="#6e2a08"><ellipse cx="100" cy="35" rx="11" ry="5"/><ellipse cx="148" cy="55" rx="10" ry="5" transform="rotate(45 148 55)"/><ellipse cx="166" cy="104" rx="5" ry="10"/><ellipse cx="146" cy="150" rx="10" ry="5" transform="rotate(-45 146 150)"/><ellipse cx="38" cy="132" rx="10" ry="5" transform="rotate(30 38 132)"/></g>
- </g>
- <g class="fg">
-  <g class="f" style="--dx:0px;--dy:7px"><use href="#spFin" transform="translate(100 34) rotate(0)"/></g>
-  <g class="f" style="--dx:-5px;--dy:5px"><use href="#spFin" transform="translate(148 54) rotate(46)"/></g>
-  <g class="f" style="--dx:-7px;--dy:0px"><use href="#spFin" transform="translate(167 104) rotate(93)"/></g>
-  <g class="f" style="--dx:-5px;--dy:-5px"><use href="#spFin" transform="translate(147 151) rotate(137)"/></g>
-  <g class="f" style="--dx:6px;--dy:-3px"><use href="#spFin" transform="translate(37 133) rotate(-118)"/></g>
- </g>
- </g>
-</svg>
-<div class="nm"><span class="a" style="animation-delay:.55s">A</span><span class="a" style="animation-delay:.62s">r</span><span class="a" style="animation-delay:.69s">d</span><span class="a" style="animation-delay:.76s">u</span><span class="lab"><span class="l" style="animation-delay:.95s">L</span><span class="l" style="animation-delay:1.02s">a</span><span class="l" style="animation-delay:1.09s">b</span></span></div>
-<svg class="curve" viewBox="0 0 300 44"><path class="cvb" d="M0 40 H300"/><path class="cv" d="M2 40 L40 40 Q58 40 66 14 L70 9 L78 11 L86 8 L94 11 L102 7 L110 10 L118 6 L126 10 L134 7 L142 11 L150 8 L158 12 L166 9 L174 13 L182 10 L190 14 L198 12 Q206 14 214 40 L298 40"/></svg>
-<div class="tg">FORÇA · CIÊNCIA · BASQUETE</div>
+ <div class="bw"><svg viewBox="0 0 512 512"><defs><filter id="spPinch" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feImage id="spMap" x="0" y="0" width="512" height="512" preserveAspectRatio="none" result="m"/><feDisplacementMap id="spDisp" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+ <g id="spBall" style="transform-origin:256px 256px"><image href="icon-512.png" width="512" height="512" filter="url(#spPinch)"/></g></svg></div>
+ <div class="nm"><span class="ardu"><i style="animation-delay:.6s">A</i><i style="animation-delay:.68s">r</i><i style="animation-delay:.76s">d</i><i style="animation-delay:.84s">u</i></span>
+ <svg class="lab" viewBox="0 0 112 74"><rect class="bx" x="2" y="4" width="108" height="66" rx="14"/><text class="fl" x="56" y="58" text-anchor="middle">Lab</text><text class="st" x="56" y="58" text-anchor="middle">Lab</text></svg></div>
+ <svg class="curve" viewBox="0 0 300 40"><path class="cvb" d="M0 36 H300"/><path class="cv" d="M2 36 L40 36 Q58 36 66 12 L70 8 L78 10 L86 7 L94 10 L102 6 L110 9 L118 5 L126 9 L134 6 L142 10 L150 7 L158 11 L166 8 L174 12 L182 9 L190 13 L198 11 Q206 13 214 36 L298 36"/></svg>
+ <div class="tg">FORÇA · CIÊNCIA · BASQUETE</div>
 </div>
-<script>(function(){var s=document.getElementById('splash'),t0=Date.now();function go(){var w=Math.max(0,2600-(Date.now()-t0));setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove()},500)},w)}if(document.readyState==='complete')go();else addEventListener('load',go);s.addEventListener('click',function(){s.classList.add('out');setTimeout(function(){s.remove()},450)})})();</script>
+<script>(function(){var s=document.getElementById('splash'),t0=Date.now();
+ /* mapa de deformação: cada ponta de dedo empurra a bola para dentro (afundamento sob a pressão) */
+ try{var N=256,c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d'),im=x.createImageData(N,N),F=[[232,96],[338,122],[410,206],[402,352],[108,330]],C=256;
+  for(var j=0;j<N;j++)for(var i=0;i<N;i++){var px=i*2,py=j*2,dx=0,dy=0;for(var k=0;k<5;k++){var fx=F[k][0],fy=F[k][1],ux=fx-C,uy=fy-C,ul=Math.hypot(ux,uy);ux/=ul;uy/=ul;var d=Math.hypot(px-fx,py-fy),w=Math.exp(-(d*d)/(2*70*70));dx+=ux*w;dy+=uy*w}
+   var o=(j*N+i)*4;im.data[o]=Math.max(0,Math.min(255,128+dx*127));im.data[o+1]=Math.max(0,Math.min(255,128+dy*127));im.data[o+2]=128;im.data[o+3]=255}
+  x.putImageData(im,0,0);document.getElementById('spMap').setAttribute('href',c.toDataURL())}catch(e){}
+ var disp=document.getElementById('spDisp'),ball=document.getElementById('spBall');
+ function ease(a){return a<0?0:a>1?1:a*a*(3-2*a)}
+ function tick(){if(!s.isConnected)return;var t=(Date.now()-t0)/1000,p;
+  /* aperta (0,5–1,2 s), segura tremendo no limite (1,2–2,2 s), solta (2,2–2,6 s) */
+  if(t<.5)p=0;else if(t<1.2)p=ease((t-.5)/.7);else if(t<2.2)p=1;else p=1-ease((t-2.2)/.4);
+  var tr=(t>1.15&&t<2.25)?(Math.sin(t*95)*.12+Math.sin(t*61)*.08):0,sc=46*p*(1+tr);
+  disp.setAttribute('scale',sc.toFixed(1));
+  var j=(t>1.15&&t<2.25)?[Math.sin(t*83)*1.6,Math.cos(t*71)*1.4]:[0,0];
+  ball.style.transform='translate('+j[0]+'px,'+j[1]+'px) scale('+(1+.035*p)+','+(1-.045*p)+')';
+  if(t<3)requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ function go(){var w=Math.max(0,2900-(Date.now()-t0));setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove()},500)},w)}
+ if(document.readyState==='complete')go();else addEventListener('load',go);s.addEventListener('click',function(){s.classList.add('out');setTimeout(function(){s.remove()},450)})})();</script>
 </div>
 
 <div class="app" id="app">

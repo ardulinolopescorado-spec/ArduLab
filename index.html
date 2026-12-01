@@ -5619,7 +5619,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.10';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.11';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

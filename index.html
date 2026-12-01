@@ -5358,14 +5358,30 @@ ASK.applyCfg=()=>{rd();ASK.cfg=false;askHead()};
 /* ---------- SINCRONIA PELO GOOGLE DRIVE (versão arquivo/site) ---------- */
 const GD={cid:null,tok:null,exp:0,fid:null,st:'off',at:0,busy:false,t:null,err:'',lib:false};
 const GDK='forcalab_gdrive',GDNAME='ardulab-dados.json';
-try{const c=JSON.parse(localStorage.getItem(GDK)||'{}');GD.cid=c.cid||null;GD.fid=c.fid||null;GD.at=c.at||0;GD.on=!!c.on;GD.auto=c.auto!==false;GD.email=c.email||''}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(GDK)||'{}');GD.cid=c.cid||null;GD.fid=c.fid||null;GD.at=c.at||0;GD.on=!!c.on;GD.auto=c.auto!==false;GD.email=c.email||'';GD.redir=!!c.redir}catch(e){}
 /* o acesso do Google dura 1 hora: guarda neste aparelho para não pedir a conta de novo ao reabrir o app dentro desse tempo */
-const GDT='forcalab_gdtok';try{const t=JSON.parse(localStorage.getItem(GDT)||'{}');if(t.tok&&Date.now()<t.exp-60e3){GD.tok=t.tok;GD.exp=t.exp}GD.dirty=t.dirty||0}catch(e){}
-const gdTokSave=()=>{try{localStorage.setItem(GDT,JSON.stringify({tok:GD.tok||null,exp:GD.exp||0,dirty:GD.dirty||0}))}catch(e){}};
-const gdSave=()=>{try{localStorage.setItem(GDK,JSON.stringify({cid:GD.cid,fid:GD.fid,at:GD.at,on:GD.on,auto:GD.auto!==false,email:GD.email||''}))}catch(e){}};
+const GDT='forcalab_gdtok';try{const t=JSON.parse(localStorage.getItem(GDT)||'{}');if(t.tok&&Date.now()<t.exp-60e3){GD.tok=t.tok;GD.exp=t.exp}GD.dirty=t.dirty||0;GD.h=t.h||'';GD.silentAt=t.silentAt||0}catch(e){}
+const gdTokSave=()=>{try{localStorage.setItem(GDT,JSON.stringify({tok:GD.tok||null,exp:GD.exp||0,dirty:GD.dirty||0,h:GD.h||'',silentAt:GD.silentAt||0}))}catch(e){}};
+/* "impressão digital" dos dados: só conta como novidade para o Drive se treinos, perfis, sessões ou joelho mudaram de verdade (abrir telas não conta) */
+function gdHash(){try{const P=gdPayload();delete P.at;delete P.ai;const j=JSON.stringify(P);let h=2166136261;for(let i=0;i<j.length;i++){h^=j.charCodeAt(i);h=Math.imul(h,16777619)}return j.length+':'+(h>>>0).toString(36)}catch(e){return ''}}
+/* login SEM janela: o app vai até a página do Google e volta sozinho. Com a conta já escolhida antes, o Google devolve o acesso sem mostrar nada.
+   Precisa do endereço do app em "URIs de redirecionamento autorizados" do Client ID (Google Cloud). */
+const gdRedirUri=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+function gdRedirect(silent){const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ try{localStorage.setItem('gd_state',st);localStorage.setItem('gd_ret',location.hash||'')}catch(e){}
+ if(silent){GD.silentAt=Date.now();gdTokSave()}
+ const q=new URLSearchParams({client_id:GD.cid,redirect_uri:gdRedirUri(),response_type:'token',scope:'https://www.googleapis.com/auth/drive.file',include_granted_scopes:'true',state:st});
+ if(GD.email)q.set('login_hint',GD.email);if(silent)q.set('prompt','none');else if(!GD.email)q.set('prompt','select_account');
+ location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+q.toString())}
+/* volta do Google: lê o acesso que veio no endereço e limpa o endereço antes de o app abrir a tela */
+(function(){const h=location.hash||'';if(!/(access_token|error)=/.test(h)||!/state=/.test(h))return;const q=new URLSearchParams(h.slice(1));let ok=false,ret='';try{ok=q.get('state')===localStorage.getItem('gd_state');ret=localStorage.getItem('gd_ret')||'';localStorage.removeItem('gd_state')}catch(e){}
+ try{history.replaceState(null,'',location.pathname+location.search+ret)}catch(e){location.hash=ret}
+ if(!ok)return;if(q.get('access_token')){GD.tok=q.get('access_token');GD.exp=Date.now()+(+q.get('expires_in')||3600)*1000;GD.redirOk=1;GD.on=true;setTimeout(()=>gdSave(),0);gdTokSave()}else GD.redirErr=q.get('error')||'erro'})();
+const gdSave=()=>{try{localStorage.setItem(GDK,JSON.stringify({cid:GD.cid,fid:GD.fid,at:GD.at,on:GD.on,auto:GD.auto!==false,email:GD.email||'',redir:!!GD.redir}))}catch(e){}};
 function gdCan(){return !inClaude()&&/^https?:/.test(location.protocol)}
 function gdLoadLib(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>ok();s.onerror=()=>no(new Error('Não consegui carregar o login do Google'));document.head.appendChild(s)})}
-async function gdToken(interactive){if(GD.tok&&Date.now()<GD.exp-60e3)return GD.tok;if(!GD.cid)throw new Error('Falta o Client ID do Google');await gdLoadLib();
+async function gdToken(interactive){if(GD.tok&&Date.now()<GD.exp-60e3)return GD.tok;if(!GD.cid)throw new Error('Falta o Client ID do Google');
+ if(GD.redir){gdTokSave();gdRedirect(false);return new Promise(()=>{})}await gdLoadLib();
  return new Promise((ok,no)=>{const cfg={client_id:GD.cid,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error)return no(new Error(r.error));GD.tok=r.access_token;GD.exp=Date.now()+(r.expires_in||3600)*1000;gdTokSave();ok(GD.tok);if(!GD.email)gdWho()},error_callback:e=>no(new Error(e&&e.type||'login cancelado'))};if(GD.email)cfg.hint=GD.email;const tc=google.accounts.oauth2.initTokenClient(cfg);tc.requestAccessToken({prompt:interactive&&!GD.email?'consent':'',...(GD.email?{hint:GD.email}:{})})})}
 /* lembra qual conta do Google você usa: o Google escolhe ela sozinho nas próximas vezes, sem mostrar a lista de contas */
 async function gdWho(){try{const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+GD.tok}});if(!r.ok)return;const j=await r.json();const em=j&&j.user&&j.user.emailAddress;if(em){GD.email=em;gdSave();gdPaint()}}catch(e){}}
@@ -5392,10 +5408,10 @@ async function gdSync(interactive){if(!gdCan()||!GD.cid||GD.busy)return;GD.busy=
   else{const bd='fl'+Math.random().toString(36).slice(2),meta={name:GDNAME,mimeType:'application/json',description:'Dados do app ArduLab (não edite à mão)'};
    const r=await gdApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`});GD.fid=(await r.json()).id}
   try{await gdCurves()}catch(e){console.warn('curvas',e)}
-  GD.on=true;GD.at=Date.now();GD.st='ok';GD.err='';GD.dirty=0;gdSave();gdTokSave();if(ch){toast(`Drive: ${ch} novidade(s) de outro aparelho`);route()}}
+  GD.on=true;GD.at=Date.now();GD.st='ok';GD.err='';GD.dirty=0;GD.h=gdHash();gdSave();gdTokSave();if(ch){toast(`Drive: ${ch} novidade(s) de outro aparelho`);route()}}
  catch(e){GD.st=/login|popup|cancel|access_denied|interaction/i.test(String(e.message||e))?'precisa':'erro';GD.err=String(e.message||e);if(GD.st==='precisa')GD.armed=1}
  GD.busy=false;gdPaint()}
-function gdQueue(){if(!GD.on||!gdCan()||S._noGd)return;GD.dirty=1;gdTokSave();clearTimeout(GD.t);GD.t=setTimeout(()=>{if(GD.tok&&Date.now()<GD.exp-60e3)gdSync(false);else{GD.st='precisa';GD.armed=1;gdPaint()}},6000)}
+function gdQueue(){if(!GD.on||!gdCan()||S._noGd)return;clearTimeout(GD.t);GD.t=setTimeout(()=>{const h=gdHash();if(GD.h&&h===GD.h){GD.dirty=0;gdTokSave();return}GD.dirty=1;gdTokSave();if(GD.tok&&Date.now()<GD.exp-60e3)gdSync(false);else{GD.st='precisa';GD.armed=1;gdPaint()}},6000)}
 function gdLine(){if(inClaude())return 'Aqui dentro do claude.ai o Drive não é usado (o claude.ai bloqueia outros sites); a nuvem desta versão é a da sua conta Claude.';
  if(!gdCan())return 'Aberto como arquivo: o login do Google só funciona com o app aberto como site (https). Veja o passo a passo abaixo.';
  if(!GD.cid)return 'Ainda não configurado.';
@@ -5407,7 +5423,7 @@ function gdPaint(){const e=$('#gdLine');if(e)e.innerHTML=gdLine();const b=$('#gd
  b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${st==='sync'||st==='sincronizando'?'style="animation:spin 1.2s linear infinite"':''}><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.3 9.1 4.5 4.5 0 0 0 7 18z"/>${mark}</svg>`;
  b.title=st==='ok'?'Drive: sincronizado':st==='erro'?'Drive: erro (toque para tentar)':'Drive: toque para salvar agora';b.style.color=col}
 function gdCard(){return `<section class="card" id="gdCard"><h3>Sincronizar pelo Google Drive</h3><p class="small" style="margin:6px 0" id="gdLine">${gdLine()}</p>
- ${gdCan()?`<label class="field">Client ID do Google<input id="gdCid" value="${esc(GD.cid||'')}" placeholder="xxxx.apps.googleusercontent.com"></label><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="gdGo">${GD.on?'Sincronizar agora':'Conectar ao Drive'}</button>${GD.on?'<button class="btn ghost" id="gdOff">Desligar neste aparelho</button>':''}</div>${GD.on?`<label class="row" style="gap:8px;margin-top:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="gdAuto" ${GD.auto!==false?'checked':''} style="width:20px;height:20px;margin-top:2px"><span class="small"><b>Salvar automaticamente</b> (recomendado). Desligado, só salva quando você tocar na nuvem ☁️ no canto de cima.</span></label>`:''}`:''}
+ ${gdCan()?`<label class="field">Client ID do Google<input id="gdCid" value="${esc(GD.cid||'')}" placeholder="xxxx.apps.googleusercontent.com"></label><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="gdGo">${GD.on?'Sincronizar agora':'Conectar ao Drive'}</button>${GD.on?'<button class="btn ghost" id="gdOff">Desligar neste aparelho</button>':''}</div>${GD.on?`<label class="row" style="gap:8px;margin-top:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="gdAuto" ${GD.auto!==false?'checked':''} style="width:20px;height:20px;margin-top:2px"><span class="small"><b>Salvar automaticamente</b> (recomendado). Desligado, só salva quando você tocar na nuvem ☁️ no canto de cima.</span></label><label class="row" style="gap:8px;margin-top:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="gdRedir" ${GD.redir?'checked':''} style="width:20px;height:20px;margin-top:2px"><span class="small"><b>Entrar sem janela de conta</b>. Ao abrir o app, ele passa rapidinho pela página do Google e volta já com acesso, sem perguntar a conta. Antes de ligar, cadastre este endereço no Client ID (Google Cloud → Credenciais → seu ID → <i>URIs de redirecionamento autorizados</i>):<br><code style="user-select:all;word-break:break-all">${esc(gdRedirUri())}</code> <button class="chip" id="gdRuCp" type="button">Copiar</button></span></label>`:''}`:''}
  <details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:700;min-height:30px">Como funciona e como configurar (uma vez só)</summary><div class="small">
  <p><b>Como funciona:</b> o app guarda um arquivo <code>${GDNAME}</code> no seu Drive. Ao abrir, ele baixa esse arquivo e <b>junta</b> com o que tem no aparelho (soma, sem duplicar; tentativas apagadas continuam apagadas). Depois de cada treino, sobe a versão juntada. Em qualquer celular com o mesmo Client ID e a mesma conta Google, os dados ficam iguais. Dados de demonstração não vão para o Drive.</p>
  <p><b>Configurar (10 minutos, uma vez):</b></p><ol style="padding-left:18px;margin:0">
@@ -5417,7 +5433,7 @@ function gdCard(){return `<section class="card" id="gdCard"><h3>Sincronizar pelo
  <li>Em "Credenciais" → Criar ID do cliente OAuth → Aplicativo da Web → em "Origens JavaScript autorizadas" coloque o endereço do site (ex.: https://seunome.github.io).</li>
  <li>Copie o Client ID, cole acima e toque em Conectar. Repita só o passo 5 nos outros celulares.</li></ol>
  <p class="mute">O app só enxerga os arquivos que ele mesmo criou no seu Drive (permissão "drive.file").</p></div></details></section>`}
-function wireGd(){const au=$('#gdAuto');if(au)au.onchange=()=>{GD.auto=au.checked;gdSave();toast(au.checked?'Drive: salvando sozinho':'Drive: só quando tocar na nuvem')};const g=$('#gdGo');if(g)g.onclick=()=>{GD.cid=($('#gdCid').value||'').trim();if(!GD.cid){toast('Cole o Client ID');return}gdSave();gdSync(true)};const o=$('#gdOff');if(o)o.onclick=()=>{GD.on=false;GD.tok=null;gdSave();route()}}
+function wireGd(){const rr=$('#gdRedir');if(rr)rr.onchange=()=>{GD.redir=rr.checked;GD.silentAt=0;gdSave();gdTokSave();toast(rr.checked?'Pronto: na próxima abertura entra sem janela':'Voltou para a janela de login')};const rc=$('#gdRuCp');if(rc)rc.onclick=e=>{e.preventDefault();try{navigator.clipboard.writeText(gdRedirUri());toast('Endereço copiado')}catch(_){}};const au=$('#gdAuto');if(au)au.onchange=()=>{GD.auto=au.checked;gdSave();toast(au.checked?'Drive: salvando sozinho':'Drive: só quando tocar na nuvem')};const g=$('#gdGo');if(g)g.onclick=()=>{GD.cid=($('#gdCid').value||'').trim();if(!GD.cid){toast('Cole o Client ID');return}gdSave();gdSync(true)};const o=$('#gdOff');if(o)o.onclick=()=>{GD.on=false;GD.tok=null;gdSave();route()}}
 
 function askHead(){const p=aiProv(),h=$('#askTitle');if(h)h.textContent='Perguntar à IA · '+(p==='claude'?'Claude':AIP[p].n.split(' (')[0])}
 
@@ -5510,13 +5526,16 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.2';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.3';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);
 if(0){const f=document.createElement('button');f.id='gdFab';f.className='chip';f.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:85;background:#2fa3ff;color:#fff;border:0;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);display:none';f.textContent='☁️ Toque para sincronizar com o Drive';f.onclick=()=>gdSync(false);document.body.appendChild(f)}
 /* ao abrir: se o acesso de 1 hora ainda vale, sincroniza calado; se venceu, NÃO abre a janela do Google no primeiro toque. Ela só aparece quando você toca na nuvem ou quando há medida nova ainda não salva */
-if(GD.on&&gdCan()){if(GD.tok&&Date.now()<GD.exp-60e3)setTimeout(()=>gdSync(false),1500);else{GD.st='precisa';GD.armed=GD.dirty?1:0;gdPaint()}}
+if(GD.on&&gdCan()){if(GD.redirErr){toast(GD.redirErr==='redirect_uri_mismatch'?'Drive: falta cadastrar o endereço do app no Google (veja Perfil → Drive)':'Drive: toque na nuvem ☁️ para entrar')}
+ if(GD.tok&&Date.now()<GD.exp-60e3)setTimeout(()=>gdSync(false),1500);
+ else if(GD.redir&&GD.email&&GD.auto!==false&&!GD.redirErr&&Date.now()-(GD.silentAt||0)>3*60e3){gdRedirect(true)}
+ else{GD.st='precisa';GD.armed=GD.dirty?1:0;gdPaint()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&GD.on&&GD.tok&&Date.now()<GD.exp-60e3){clearTimeout(GD.t);gdSync(false)}});
 route();
 }

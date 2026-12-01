@@ -195,6 +195,7 @@ svg[data-fid]{cursor:zoom-in}svg.mini,svg.imini{-webkit-touch-callout:none;user-
 @keyframes hlp{50%{opacity:.45}}
 body:has(.live) #askFab,body:has(.sheet.on) #askFab{bottom:auto;top:calc(112px + env(safe-area-inset-top));right:10px;width:42px;height:42px}
 body:has(.sheet.on) #askFab{display:none}
+.figask{position:absolute;top:8px;right:8px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:18px;line-height:38px;padding:0;box-shadow:0 4px 12px -4px rgba(0,0,0,.45);cursor:pointer}
 .askin{color:#fff;background:var(--acc);border:0;font-weight:700;min-height:30px;padding:3px 12px;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
@@ -1594,6 +1595,12 @@ addEventListener('popstate',()=>{
  const top=OV.pop();if(top==='sheet')sheetRaw();else if(top==='live')liveRaw();
 });
 function sheetRaw(){hideGloss&&hideGloss();$('#sheet').classList.remove('on')}
+/* 💬 no canto de cada boneco: pergunta para a IA como fazer aquele exercício/teste */
+function figAskName(id){try{return (T[id]&&T[id].n)||(EXLIB[id]&&EXLIB[id].n)||(IMUT[id]&&IMUT[id].n)||id}catch(e){return id}}
+function figAskDeco(root){(root||document).querySelectorAll('.figbox').forEach(fb=>{if(fb.querySelector(':scope>.figask'))return;const sv=fb.querySelector('svg[data-fid]');if(!sv)return;const b=document.createElement('button');b.className='figask';b.type='button';b.title='Perguntar para a IA como fazer';b.setAttribute('aria-label','Perguntar para a IA como fazer');b.textContent='💬';fb.appendChild(b)})}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.figask');if(!b)return;e.preventDefault();e.stopPropagation();const sv=b.parentElement.querySelector('svg[data-fid]'),id=sv&&sv.dataset.fid;const n=figAskName(id);askOpen();const i=$('#askIn');if(i){i.value=`Como faço "${n}" do jeito certo? Posição, onde vai a cinta e a corrente, para que lado faço força, erros comuns e cuidados com o meu joelho.`;i.focus();try{i.dispatchEvent(new Event('input'))}catch(_){}}},true);
+window.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.figask'))e.stopPropagation()},true);
+try{let qd=0;new MutationObserver(()=>{if(qd)return;qd=1;requestAnimationFrame(()=>{qd=0;figAskDeco()})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 function sheet(html){const s=$('#sheet');if(!s.classList.contains('on'))ovPush('sheet');$('#sheetPn').innerHTML=`<div class="grab"></div><div style="display:flex;justify-content:flex-end;margin:-6px 0 2px"><button class="chip askin">💬 Perguntar sobre isto</button></div>`+html;s.classList.add('on');hydrateMini($('#sheetPn'));countUp($('#sheetPn'))}
 function closeSheet(){if(!$('#sheet').classList.contains('on'))return;sheetRaw();const i=OV.lastIndexOf('sheet');if(i>=0){const n=OV.length-i;OV.length=i;ovBack(n)}}
 
@@ -3451,10 +3458,15 @@ function doseTxt(d){if(!d)return '';let m;
  if((m=d.match(/^(\d+)(?:[–-](\d+))?\s*×\s*(\d+)(?:[–-](\d+))?/)))return `${m[1]}${m[2]?' a '+m[2]:''} séries de ${m[3]}${m[4]?' a '+m[4]:''} repetições${/cada/.test(d)?' em cada lado':''}. Uma "série" é um bloco de repetições seguidas; entre um bloco e outro você descansa.`;
  if((m=d.match(/^(\d+)×\s*de\s*(\d+)\s*min/)))return `${m[1]} vezes por dia, ${m[2]} minutos cada vez.`;
  return d}
-function exSheet(id,dose){const E=EXLIB[id];if(!E)return;const pre=melhPre();
+/* exercícios feitos NO ArduLab: o boneco é o do teste em que você vai treinar (puxar ou empurrar, onde fica a cinta e a corrente), não sempre a extensão do joelho */
+const EXARDU=['isomax','pulsos','isolonga','alvo','reacard'];
+function exTidOf(txt){txt=String(txt||'').toLowerCase();const R=[[/flex[aã]o de joelho|posterior|isquio/,'kflex'],[/quadr[ií]ceps|extens[aã]o de joelho/,'kext'],[/adutor|adu[cç][aã]o/,'hadd'],[/abdutor|abdu[cç][aã]o|gl[uú]teo m[eé]dio/,'habd'],[/rota[cç][aã]o externa do ombro|manguito/,'sher'],[/remada|puxar/,'row'],[/panturrilha/,'pflex']];const r=R.find(([re])=>re.test(txt));return r?r[1]:null}
+function exCtxTid(){const m=/^#t-([a-z0-9]+)/.exec(location.hash||'');if(m&&T[m[1]])return m[1];try{if(typeof LV!=='undefined'&&LV&&LV.t&&T[LV.t.id])return LV.t.id}catch(e){}return null}
+function exSheet(id,dose,ctx){const E=EXLIB[id];if(!E)return;const pre=melhPre();
+ const ftid=EXARDU.includes(id)?(ctx&&T[ctx]?ctx:exCtxTid()):null,fid=ftid&&typeof FIG2!=='undefined'&&FIG2.has(ftid)?ftid:id;
  const box=(t,b,c)=>b&&b!=='—'?`<div style="background:${c||'var(--card2)'};border-radius:12px;padding:10px;margin-bottom:8px"><b>${t}</b><div style="margin-top:4px">${b}</div></div>`:'';
  const mus=(E.mu||[]).filter((x,i,a)=>a.indexOf(x)===i);
- sheet(`<span class="tag" style="color:var(--acc)">Exercício</span><h2 style="margin:4px 0 6px">${E.n}</h2>${typeof FIG2!=='undefined'&&FIG2.has(id)?`<div class="figbox" style="margin-bottom:8px"><svg class="fig" id="exFig" data-fid="${id}" viewBox="0 0 360 240"></svg><button class="chip" id="exSlow" style="position:absolute;right:8px;bottom:8px;min-height:28px">câmera lenta</button></div>`:''}
+ sheet(`<span class="tag" style="color:var(--acc)">Exercício</span><h2 style="margin:4px 0 6px">${E.n}</h2>${typeof FIG2!=='undefined'&&FIG2.has(fid)?`${fid!==id?`<p class="small" style="margin:0 0 6px">No ArduLab, na mesma posição do teste <b>${T[fid].n}</b> (${T[fid].m.toLowerCase()}): a cinta, a corrente e a direção da força são as do desenho.</p>`:EXARDU.includes(id)?`<p class="small mute" style="margin:0 0 6px">O desenho mostra a extensão de joelho como exemplo. Abra o exercício pela tela do teste que você vai treinar para ver a posição dele.</p>`:''}<div class="figbox" style="margin-bottom:6px"><svg class="fig" id="exFig" data-fid="${fid}" viewBox="0 0 360 240"></svg></div><div class="row" style="justify-content:flex-end;margin:-2px 0 8px"><button class="chip" id="exSlow" style="min-height:28px">🐢 câmera lenta</button></div>`:''}
  ${E.x&&pre?`<div style="border:2px solid var(--bad);border-radius:12px;padding:10px;margin-bottom:8px;color:var(--bad)"><b>⚠️ Com o LCA rompido:</b> só faça com liberação do ortopedista ou do fisioterapeuta.</div>`:''}
  ${dose?box('📋 Quanto fazer',`<b style="font-size:18px">${dose}</b><div class="small" style="margin-top:4px">${doseTxt(dose)}</div>${E.des?`<div class="small" style="margin-top:4px"><b>Descanso:</b> ${E.des}</div>`:''}`):E.des?box('⏸️ Descanso',E.des):''}
  ${box('🎯 Para que serve',E.o)}
@@ -3470,8 +3482,8 @@ function exSheet(id,dose){const E=EXLIB[id];if(!E)return;const pre=melhPre();
  ${box('🛑 Quando parar',XPARA,'color-mix(in srgb,var(--bad) 12%,var(--card))')}
  <a class="btn ghost w" href="https://www.youtube.com/results?search_query=${encodeURIComponent(E.n.split(' (')[0]+' exercício como fazer')}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:4px">🎬 Ver vídeos do exercício (YouTube)</a>
  <button class="btn w" data-close style="margin-top:8px">Fechar</button>`);
- exAnim(id)}
-function exAnim(id){const svg=$('#exFig');if(!svg)return;let sp=1,tt=0,last=performance.now();const b=$('#exSlow');if(b)b.onclick=()=>{sp=sp===1?.35:1;b.textContent=sp===1?'câmera lenta':'velocidade normal'};
+ exAnim(fid)}
+function exAnim(id){const svg=$('#exFig');if(!svg)return;let sp=1,tt=0,last=performance.now();const b=$('#exSlow');if(b)b.onclick=()=>{sp=sp===1?.35:1;b.textContent=sp===1?'🐢 câmera lenta':'velocidade normal'};
  const f=now=>{if(!document.body.contains(svg))return;tt+=Math.min(.05,(now-last)/1000)*sp;last=now;svg.innerHTML=FIG2.svg(id,{t:tt},[360,240]);requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---------- BONECO EM TELA CHEIA: toque em qualquer parte para ver o que é ---------- */
@@ -5157,7 +5169,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.askin')){e.stopPropa
 const fq=e.target.closest('[data-frq]');if(fq){e.stopPropagation();e.preventDefault();frqGo(fq.dataset.frq);return}
 const fe=e.target.closest('[data-frqed]');if(fe){e.stopPropagation();e.preventDefault();frqEdit();return}
 const fo=e.target.closest('[data-frqok]');if(fo){e.stopPropagation();e.preventDefault();const F=frqCfg();F.items=frqSuggest();F.upd=Date.now();save();toast('Frequentes definidos');frqRefresh();return}
-const xq=e.target.closest('[data-exid]');if(xq){e.stopPropagation();e.preventDefault();exSheet(xq.dataset.exid,xq.dataset.dose||'');return}const mlq=e.target.closest('[data-melh]');if(mlq){e.stopPropagation();e.preventDefault();if($('#sheet').classList.contains('on'))closeSheet();setTimeout(()=>navTo('#melhorar-'+mlq.dataset.melh),40);return}const mq=e.target.closest('[data-mus]');if(mq){e.stopPropagation();e.preventDefault();openMus(mq.dataset.mus);return}const gq=e.target.closest('[data-gid]');if(gq){e.stopPropagation();e.preventDefault();showGuide(T[gq.dataset.gid]);return}},true);
+const xq=e.target.closest('[data-exid]');if(xq){e.stopPropagation();e.preventDefault();exSheet(xq.dataset.exid,xq.dataset.dose||'',xq.dataset.ext||exTidOf(xq.textContent));return}const mlq=e.target.closest('[data-melh]');if(mlq){e.stopPropagation();e.preventDefault();if($('#sheet').classList.contains('on'))closeSheet();setTimeout(()=>navTo('#melhorar-'+mlq.dataset.melh),40);return}const mq=e.target.closest('[data-mus]');if(mq){e.stopPropagation();e.preventDefault();openMus(mq.dataset.mus);return}const gq=e.target.closest('[data-gid]');if(gq){e.stopPropagation();e.preventDefault();showGuide(T[gq.dataset.gid]);return}},true);
 document.addEventListener('click',e=>{
  const bk=e.target.closest('[data-back]');if(bk){goBack(bk.dataset.back);return}
  const go=e.target.closest('[data-go]');if(go){navTo(go.dataset.go);return}
@@ -5526,7 +5538,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.3';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.4';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

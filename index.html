@@ -1606,7 +1606,7 @@ const T3D=['kflex','row','hadd'];
 function open3D(id){if(!T3D.includes(id))return;if(document.getElementById('v3d'))return;const w=document.createElement('div');w.id='v3d';w.innerHTML=`<iframe src="3d.html?t=${encodeURIComponent(id)}" title="Modelo 3D" allow="fullscreen"></iframe>`;document.body.appendChild(w);try{ovPush('v3d')}catch(e){}}
 function close3D(){const w=document.getElementById('v3d');if(w)w.remove()}
 window.addEventListener('message',e=>{if(e.data&&e.data.ardu3d==='close'){if(OV[OV.length-1]==='v3d')history.back();else close3D()}});
-window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fig3d');if(!b)return;e.preventDefault();e.stopPropagation();const fb=b.closest('.fig3dr').previousElementSibling,sv=fb&&fb.querySelector('svg[data-fid]');open3D(sv&&sv.dataset.fid)},true);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fig3d');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset['3d']){open3D(b.dataset['3d']);return}const fb=b.closest('.fig3dr').previousElementSibling,sv=fb&&fb.querySelector('svg[data-fid]');open3D(sv&&sv.dataset.fid)},true);
 window.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.fig3d'))e.stopPropagation()},true);
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.figask');if(!b)return;e.preventDefault();e.stopPropagation();const sv=b.parentElement.querySelector('svg[data-fid]'),id=sv&&sv.dataset.fid;const n=figAskName(id);askOpen();const i=$('#askIn');if(i){i.value=`Como faço "${n}" do jeito certo? Posição, onde vai a cinta e a corrente, para que lado faço força, erros comuns e cuidados com o meu joelho.`;i.focus();try{i.dispatchEvent(new Event('input'))}catch(_){}}},true);
 window.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.figask'))e.stopPropagation()},true);
@@ -2219,7 +2219,7 @@ function viewTest(v,t,fc,tab){
  const L=lsi(t.id),pr=proj(t.id,ss.includes(opSide())?opSide():ss[0]);
  const lev=lever(t,p);
  const mainS=ss.includes(opSide())?opSide():ss[0],ml=last(t.id,mainS),mb=best(t.id,mainS);
- const head=`<div class="row"><button class="ib" data-back="${fc?'#cap-'+fc:'#reg-'+t.g}" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button><div style="flex:1"><h1 style="font-size:30px">${t.n}</h1><span class="mute">${t.m} · <a href="#reg-${t.g}" style="color:var(--acc)">${GROUPS[t.g]}</a></span></div></div>
+ const head=`<div class="row"><button class="ib" data-back="${fc?'#cap-'+fc:'#reg-'+t.g}" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button><div style="flex:1"><h1 style="font-size:30px">${t.n}</h1><span class="mute">${t.m} · <a href="#reg-${t.g}" style="color:var(--acc)">${GROUPS[t.g]}</a></span></div>${T3D.includes(t.id)?`<button class="fig3d" type="button" data-3d="${t.id}" style="flex:none">🧊 3D</button>`:''}</div>
  <div class="seg sc" id="eTabs" style="position:sticky;top:64px;z-index:5;margin:8px 0 4px;background:var(--bg)">${ETABS.map(([k,l])=>`<button data-etab="${k}" class="${ETAB===k?'on':''}">${l}</button>`).join('')}</div>`;
  let body='';
  if(ETAB==='res')body=`${fc?focusCard(t,fc):''}

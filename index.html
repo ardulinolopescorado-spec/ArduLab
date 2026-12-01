@@ -5062,7 +5062,7 @@ setTimeout(cloudInit,300);
 const AIP={
  claude:{n:'Claude (dentro do claude.ai)',key:0,note:'Funciona quando o app é aberto pelo link do Claude, com a sua conta. Não precisa de chave.'},
  openrouter:{n:'OpenRouter (Claude, GPT, Gemini, Llama…)',key:1,login:1,base:'https://openrouter.ai/api/v1',def:'openrouter/auto',note:'Uma conta só dá acesso a centenas de modelos, inclusive alguns gratuitos (os que terminam em ":free"). Dá para entrar com login, sem copiar chave.',get:'https://openrouter.ai/keys'},
- gemini:{n:'Google Gemini',key:1,def:'gemini-flash-latest',note:'Crie a chave grátis no Google AI Studio (aistudio.google.com → Get API key). Tem cota gratuita.',get:'https://aistudio.google.com/apikey'},
+ gemini:{n:'Google Gemini',key:1,def:'gemini-2.5-flash',note:'Crie a chave grátis no Google AI Studio (aistudio.google.com → Get API key). Tem cota gratuita.',get:'https://aistudio.google.com/apikey'},
  openai:{n:'OpenAI (ChatGPT)',key:1,base:'https://api.openai.com/v1',def:'',note:'Precisa de chave da plataforma da OpenAI (platform.openai.com), que é paga à parte do ChatGPT Plus.',get:'https://platform.openai.com/api-keys'},
  anthropic:{n:'Anthropic API (Claude por chave)',key:1,def:'',note:'Chave do console da Anthropic (console.anthropic.com), paga por uso.',get:'https://console.anthropic.com/'},
  xai:{n:'xAI Grok',key:1,base:'https://api.x.ai/v1',def:'grok-3-mini',note:'Chave em console.x.ai (API Keys). Paga por uso, com crédito inicial em algumas contas.',get:'https://console.x.ai/'},
@@ -5087,19 +5087,22 @@ function aiProv(){return AIOV.p||AIC.p||(inClaude()?'claude':'gemini')}
 const AIOV={p:null,m:null};
 function aiReady(){const p=aiProv();if(p==='claude')return !!ASK.sample;if(p==='custom')return !!(AIC.base.custom&&AIC.models.custom);return !!AIC.keys[p]||aiProvs().length>0}
 function aiModel(p){return (AIOV.p===p&&AIOV.m)||AIC.models[p]||AIP[p].def||''}
-async function aiFetchJSON(url,opt){let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);try{r=await fetch(url,{...(opt||{}),signal:ac.signal})}catch(e){clearTimeout(to);if(e&&e.name==='AbortError'){const er=new Error('O serviço demorou demais para responder (mais de 1 minuto). Tente de novo ou troque o modelo.');er.code='timeout';throw er}const er=new Error(inClaude()?'Dentro do claude.ai o app não pode acessar outros sites (regra de segurança). Para usar outra IA, abra o app como arquivo ou site no navegador.':'Sem conexão com o serviço (internet, endereço ou bloqueio do navegador).');er.code='network';throw er}clearTimeout(to);
+async function aiFetchJSON(url,opt){let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);try{r=await fetch(url,{...(opt||{}),signal:ac.signal})}catch(e){clearTimeout(to);if(e&&e.name==='AbortError'){const er=new Error('O serviço demorou mais de 30 s para responder.');er.code='timeout';throw er}const er=new Error(inClaude()?'Dentro do claude.ai o app não pode acessar outros sites (regra de segurança). Para usar outra IA, abra o app como arquivo ou site no navegador.':'Sem conexão com o serviço (internet, endereço ou bloqueio do navegador).');er.code='network';throw er}clearTimeout(to);
  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
  if(!r.ok){const m=j&&(j.error&&(j.error.message||j.error)||j.message)||t.slice(0,200);const er=new Error(`${r.status}: ${typeof m==='string'?m:JSON.stringify(m)}`);er.code=r.status===401||r.status===403?'auth':r.status===429?'rate_limited':'http';throw er}
  return j}
 /* conversa: msgs = [{role:'user'|'assistant',content}] ; sys = instruções */
+/* Gemini: modelos 2.5 "pensam" antes de responder; com pouco limite de saída o pensamento gasta tudo e a resposta sai vazia. Desligo o pensamento no Flash (fica rápido) e aumento o limite. */
+function gemCfg(m,n){const c={temperature:.4,maxOutputTokens:n||3000};if(/2\.5-flash/.test(m))c.thinkingConfig={thinkingBudget:0};return c}
+function aiEmpty(t){if(!t||!String(t).trim()||t==='(sem resposta)'){const e=new Error('resposta vazia');e.code='empty';throw e}return t}
 async function aiChat(p,sys,msgs){const m=aiModel(p),k=AIC.keys[p]||'';
- if(p==='gemini'){const j=await aiFetchJSON(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),generationConfig:{temperature:.4,maxOutputTokens:1200}})});
-  return (j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(x=>x.text||'').join('')||'(sem resposta)'}
+ if(p==='gemini'){const j=await aiFetchJSON(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),generationConfig:gemCfg(m)})});
+  return aiEmpty((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join(''))}
  if(p==='anthropic'){const j=await aiFetchJSON('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:m,max_tokens:1200,system:sys,messages:msgs})});
   return (j.content||[]).map(x=>x.text||'').join('')}
  const base=(p==='custom'?AIC.base.custom:AIP[p].base).replace(/\/+$/,''),h={'Content-Type':'application/json'};if(k)h.Authorization='Bearer '+k;if(p==='openrouter'){h['X-Title']='ArduLab'}
  const j=await aiFetchJSON(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:m,messages:[{role:'system',content:sys}].concat(msgs),temperature:.4,max_tokens:1200})});
- return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'(sem resposta)'}
+ return aiEmpty((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'')}
 async function aiModels(p){const k=AIC.keys[p]||'';
  if(p==='gemini'){const j=await aiFetchJSON(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}&pageSize=200`);return (j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/',''))}
  if(p==='anthropic'){const j=await aiFetchJSON('https://api.anthropic.com/v1/models',{headers:{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});return (j.data||[]).map(x=>x.id)}
@@ -5120,21 +5123,21 @@ const gemSchema=s=>{if(!s||typeof s!=='object')return s;const o={};for(const[k,v
 async function aiChatTools(p,sys,msgs,onStep){const m=aiModel(p),k=AIC.keys[p]||'',J=x=>JSON.stringify(x).slice(0,12000);
  if(p==='gemini'){const decl=ASK_TOOLS.map(t=>{const d={name:t.name,description:t.description};if(t.inputSchema&&t.inputSchema.properties&&Object.keys(t.inputSchema.properties).length)d.parameters=gemSchema(t.inputSchema);return d});
   const contents=msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]}));
-  for(let i=0;i<6;i++){const j=await aiFetchJSON(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,tools:[{functionDeclarations:decl}],generationConfig:{temperature:.4,maxOutputTokens:1400}})});
+  for(let i=0;i<6;i++){const j=await aiFetchJSON(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,tools:[{functionDeclarations:decl}],generationConfig:gemCfg(m)})});
    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[],calls=parts.filter(x=>x.functionCall);
-   if(!calls.length)return parts.map(x=>x.text||'').join('')||'(sem resposta)';
+   if(!calls.length)return aiEmpty(parts.filter(x=>!x.thought).map(x=>x.text||'').join(''));
    contents.push({role:'model',parts});contents.push({role:'user',parts:calls.map(c=>({functionResponse:{name:c.functionCall.name,response:{resultado:JSON.parse(J(aiRunTool(c.functionCall.name,c.functionCall.args,onStep)))}}}))})}
   return 'Fiz consultas demais sem chegar a uma resposta. Pergunte de forma mais específica.'}
  if(p==='anthropic'){const tools=ASK_TOOLS.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema}));const M=msgs.map(x=>({role:x.role,content:x.content}));
   for(let i=0;i<6;i++){const j=await aiFetchJSON('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:m,max_tokens:1400,system:sys,messages:M,tools})});
-   const uses=(j.content||[]).filter(x=>x.type==='tool_use');if(!uses.length)return (j.content||[]).map(x=>x.text||'').join('');
+   const uses=(j.content||[]).filter(x=>x.type==='tool_use');if(!uses.length)return aiEmpty((j.content||[]).map(x=>x.text||'').join(''));
    M.push({role:'assistant',content:j.content});M.push({role:'user',content:uses.map(u=>({type:'tool_result',tool_use_id:u.id,content:J(aiRunTool(u.name,u.input,onStep))}))})}
   return 'Fiz consultas demais sem chegar a uma resposta. Pergunte de forma mais específica.'}
  const base=(p==='custom'?AIC.base.custom:AIP[p].base).replace(/\/+$/,''),h={'Content-Type':'application/json'};if(k)h.Authorization='Bearer '+k;if(p==='openrouter')h['X-Title']='ArduLab';
  const tools=ASK_TOOLS.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.inputSchema}}));const M=[{role:'system',content:sys}].concat(msgs);
  for(let i=0;i<6;i++){const j=await aiFetchJSON(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:m,messages:M,tools,temperature:.4,max_tokens:1400})});
-  const msg=j.choices&&j.choices[0]&&j.choices[0].message;if(!msg)return '(sem resposta)';const calls=msg.tool_calls||[];
-  if(!calls.length)return msg.content||'';
+  const msg=j.choices&&j.choices[0]&&j.choices[0].message;if(!msg)aiEmpty('');const calls=msg.tool_calls||[];
+  if(!calls.length)return aiEmpty(msg.content||'');
   M.push({role:'assistant',content:msg.content||'',tool_calls:calls});
   calls.forEach(c=>{let a={};try{a=JSON.parse(c.function.arguments||'{}')}catch(e){}M.push({role:'tool',tool_call_id:c.id,content:J(aiRunTool(c.function.name,a,onStep))})})}
  return 'Fiz consultas demais sem chegar a uma resposta. Pergunte de forma mais específica.'}
@@ -5144,7 +5147,7 @@ async function aiFixModel(p,e){ // modelo padrão saiu do ar: escolhe outro sozi
  if(!pick){try{const L=await aiModels(p);const ok=L.filter(x=>!/lite|image|tts|live|embed|vision|audio|preview-tts|aqa/i.test(x));const fl=ok.filter(x=>/flash|mini|haiku|small/i.test(x));const num=x=>{const m=x.match(/(\d+(?:\.\d+)?)/);return m?+m[1]:0};pick=(fl.length?fl:ok).sort((a,b)=>num(b)-num(a))[0]}catch(_){}}
  if(!pick||pick===aiModel(p))return false;AIC.models[p]=pick;AIC.noTools={};aiSave();toast('Modelo atualizado para '+pick);return true}
 /* troca automática: tenta o modelo salvo; se falhar (fora do ar, cota, sobrecarga, modelo inexistente), pula para o próximo modelo e depois para outro serviço que tenha chave. O que funcionar fica salvo. */
-const AIFAV={gemini:['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-flash-lite-latest','gemini-pro-latest','gemini-2.5-pro'],xai:['grok-3-mini','grok-4-fast-non-reasoning','grok-4-fast','grok-3','grok-4'],openrouter:['openrouter/auto'],groq:['llama-3.3-70b-versatile','llama-3.1-8b-instant'],anthropic:['claude-haiku-4-5','claude-sonnet-4-5'],openai:['gpt-4o-mini','gpt-4.1-mini']};
+const AIFAV={gemini:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-2.0-flash','gemini-flash-lite-latest','gemini-pro-latest','gemini-2.5-pro'],xai:['grok-3-mini','grok-4-fast-non-reasoning','grok-4-fast','grok-3','grok-4'],openrouter:['openrouter/auto'],groq:['llama-3.3-70b-versatile','llama-3.1-8b-instant'],anthropic:['claude-haiku-4-5','claude-sonnet-4-5'],openai:['gpt-4o-mini','gpt-4.1-mini']};
 function aiProvs(){return Object.keys(AIP).filter(p=>p!=='claude'&&(p==='custom'?!!(AIC.base.custom&&AIC.models.custom):!!AIC.keys[p]))}
 async function aiCands(p){const L=[AIC.models[p],...(AIFAV[p]||[]),AIP[p].def].filter(Boolean);
  AIC.mlist=AIC.mlist||{};let ml=AIC.mlist[p];if(!ml||Date.now()-ml.t>3*864e5){try{const all=await aiModels(p);ml={t:Date.now(),l:all.filter(x=>!/image|tts|live|embed|vision|audio|aqa|whisper|guard|moderation|transcribe|search|realtime|veo|imagen|learnlm|gemma-3n/i.test(x))};AIC.mlist[p]=ml}catch(e){ml=null}}
@@ -5154,22 +5157,22 @@ async function aiCands(p){const L=[AIC.models[p],...(AIFAV[p]||[]),AIP[p].def].f
 const aiSkip=e=>e&&e.code!=='auth'; // chave recusada: não adianta trocar de modelo nesse serviço
 async function aiAsk(sys,conv,onStep){const first=aiProv();if(first==='claude')return aiAsk0(sys,conv,onStep);
  const provs=[first,...aiProvs().filter(p=>p!==first)].filter(p=>p==='custom'||AIC.keys[p]);if(!provs.length){const e=new Error('Nenhuma chave salva');e.code='auth';throw e}
- const errs=[];let lastE=null;
- for(const p of provs){let cands=[AIC.models[p]||AIP[p].def].filter(Boolean);let tried=new Set(),more=false;
+ const errs=[];let lastE=null;const t0=Date.now();const why=e=>{const m=String(e&&e.message||e);return e&&e.code==='rate_limited'||/^429/.test(m)?'cota/limite':e&&e.code==='timeout'?'demorou':e&&e.code==='empty'?'resposta vazia':e&&e.code==='network'?'sem conexão':/^404/.test(m)?'modelo não existe':/^5\d\d/.test(m)?'serviço sobrecarregado':m.slice(0,40)};
+ for(const p of provs){if(Date.now()-t0>95e3)break;let cands=[AIC.models[p]||AIP[p].def].filter(Boolean);let tried=new Set(),more=false;
   for(let i=0;i<cands.length||!more;i++){if(i>=cands.length){more=true;cands=cands.concat((await aiCands(p)).filter(x=>!cands.includes(x)));if(i>=cands.length)break}
-   const m=cands[i];if(tried.has(m))continue;tried.add(m);if(tried.size>6)break;
-   AIOV.p=p;AIOV.m=m;if(onStep&&(p!==first||i>0))onStep(`${AIP[p].n.split(' (')[0]} · ${m}`);
+   const m=cands[i];if(tried.has(m))continue;tried.add(m);if(tried.size>6||Date.now()-t0>95e3)break;
+   AIOV.p=p;AIOV.m=m;if(onStep)onStep(`${AIP[p].n.split(' (')[0]} · ${m}`+(lastE?` (o anterior falhou: ${why(lastE)})`:''));
    try{const out=await aiAsk0(sys,conv,onStep);AIOV.p=AIOV.m=null;
     if(AIC.models[p]!==m||p!==first){AIC.models[p]=m;aiSave();toast(p!==first?`${AIP[first].n.split(' (')[0]} falhou: respondi com ${AIP[p].n.split(' (')[0]} (${m})`:`Modelo trocado para ${m}`)}
     return out}
-   catch(e){AIOV.p=AIOV.m=null;lastE=e;errs.push(`${p}/${m}: ${String(e.message||e).slice(0,80)}`);if(!aiSkip(e))break}}}
- AIOV.p=AIOV.m=null;aiSave();const E=new Error((errs.slice(-4).join(' · '))||'falhou');E.code=lastE&&lastE.code;throw E}
+   catch(e){AIOV.p=AIOV.m=null;lastE=e;errs.push(`${m}: ${why(e)}`);if(!aiSkip(e))break}}}
+ AIOV.p=AIOV.m=null;aiSave();const E=new Error((errs.join(' · '))||'falhou');E.code=lastE&&lastE.code;throw E}
 async function aiAsk0(sys,conv,onStep){const p=aiProv();
  const extra=`\n\n### Dados do atleta (resumo das últimas medidas)\n${aiData()}\n\n### Conhecimento científico do app\n${askKB()}`;
  const msgs=conv.map((m,i)=>i===conv.length-1?{role:'user',content:m.content+extra}:{role:m.role,content:m.content});
  const nt=AIC.noTools&&AIC.noTools[p+'|'+aiModel(p)];
  if(!nt){try{return await aiChatTools(p,sys+' Você TEM ferramentas para buscar dados do app (historico, dia, simetria, referencias, conhecimento, musculo, estudo): use-as sempre que o resumo não bastar, por exemplo para datas antigas, comparações e valores normais. Não diga que não tem um dado sem antes procurar.',msgs,onStep)}
-  catch(e){if(e.code!=='http')throw e;AIC.noTools=AIC.noTools||{};AIC.noTools[p+'|'+aiModel(p)]=1;aiSave()}}
+  catch(e){if(e.code!=='http'||!/^400/.test(String(e.message)))throw e;AIC.noTools=AIC.noTools||{};AIC.noTools[p+'|'+aiModel(p)]=1;aiSave()}}
  if(onStep)onStep('este modelo não aceita ferramentas; usando o resumo');
  return aiChat(p,sys+' Você não tem ferramentas: use somente os dados e o conhecimento enviados junto da pergunta; se algo não estiver lá, diga isso.',msgs)}
 /* login OpenRouter (OAuth PKCE) */
@@ -5316,7 +5319,7 @@ async function askSend0(q){
  if(prov==='claude'&&!ASK.sample||prov!=='claude'&&!aiReady()){ASK.msgs.push({role:'user',content:q},{role:'assistant',content:prov==='claude'?'Neste aparelho o Claude não está disponível (o app não foi aberto pelo claude.ai). Toque em ⚙️ e escolha outra IA: o Gemini tem chave grátis, e o OpenRouter dá acesso a vários modelos.':'Falta configurar '+AIP[prov].n+'. Toque em ⚙️ e cole a chave: o modelo o app escolhe sozinho.'});askRender();return}
  if(prov!=='claude'){ASK.msgs.push({role:'user',content:q});const a2={role:'assistant',content:'…'};ASK.msgs.push(a2);askRender();
   const conv=ASK.msgs.slice(0,-1).slice(-10).map((m,i,arr)=>({role:m.role,content:i===arr.length-1?`### Contexto do app agora\n${askContext()}\n\n### Pergunta\n${m.content}`:m.content}));
-  try{a2.content=await aiAsk(ASK_SYS,conv,t=>{a2.content='🔎 '+t+'…';askRender()});if(ASK.spk)say(a2.content.replace(/\*\*/g,'').slice(0,600))}catch(e){a2.content=(e.code==='auth'?'A chave foi recusada. Confira em ⚙️.':'Tentei todos os modelos disponíveis com as suas chaves e nenhum respondeu agora (cota, sobrecarga ou internet). Tente de novo em alguns minutos, ou cole a chave de outro serviço em ⚙️ que o app usa como reserva.')+'\n(detalhe: '+String(e.message||e).slice(0,200)+')'}
+  try{a2.content=await aiAsk(ASK_SYS,conv,t=>{a2.content='🔎 '+t+'…';askRender()});if(ASK.spk)say(a2.content.replace(/\*\*/g,'').slice(0,600))}catch(e){a2.content=(e.code==='auth'?'A chave foi recusada. Confira em ⚙️.':'Tentei todos os modelos disponíveis com as suas chaves e nenhum respondeu agora (cota, sobrecarga ou internet). Tente de novo em alguns minutos, ou cole a chave de outro serviço em ⚙️ que o app usa como reserva.')+'\n\nO que aconteceu em cada tentativa: '+String(e.message||e).slice(0,300)}
   return}
  ASK.msgs.push({role:'user',content:q});const a={role:'assistant',content:''};ASK.msgs.push(a);askRender();
  const conv=ASK.msgs.slice(0,-1).slice(-10).map((m,i,arr)=>({role:m.role,content:i===arr.length-1?`${ASK_SYS}\n\n### Contexto do app agora\n${askContext()}\n\n### Pergunta\n${m.content}`:m.content}));

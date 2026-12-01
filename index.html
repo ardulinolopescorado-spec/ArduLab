@@ -1010,12 +1010,46 @@ function finish(t,p,s,day,prm,samples,list){
  const hist=(list||[]).filter(x=>x.t===t.id&&x.s===s&&(x.pt||'max')===pt).sort((x,y)=>y.d-x.d);
  const rel=reliability(m,prm,hist);
  const rec={t:t.id,s,d:day,m,rel:rel.r,why:rel.why,peso:p.peso};if(pt!=='max'){rec.pt=pt;rec.dur=dur}
- if(samples){const sm=[];for(let i=0;i<a.length;i+=10)sm.push(+a[i].toFixed(2));rec.sm=sm}else rec.prm=prm;
+ if(samples){const sm=[];for(let i=0;i<a.length;i+=10)sm.push(+a[i].toFixed(2));rec.sm=sm;cvPut(rec,a)}else rec.prm=prm;
  return rec;
 }
+/* ---------- CURVAS COMPLETAS NO INDEXEDDB (o resumo de cada tentativa fica no armazenamento rápido; a curva inteira, 1000 pontos/s, fica no banco de dados do navegador) ---------- */
+const CVK=r=>'cv:'+r.d+'|'+r.t+'|'+r.s+'|'+(r.pt||'max'),CVC=new Map(),CVI=new Set(),CVD=new Set(),CVW=new Set();
+const monthK=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
+function cvPut(r,a){try{const k=CVK(r),arr=a instanceof Float32Array?a:Float32Array.from(a);CVC.set(k,arr);r.cv=1;if(typeof IDB==='undefined')return;IDB.set(k,{a:arr,hz:HZ}).then(ok=>{if(ok){CVI.add(k);CVD.add(monthK(r.d));cvIdxSave()}})}catch(e){}}
+let cvIdxT=null;function cvIdxSave(){clearTimeout(cvIdxT);cvIdxT=setTimeout(()=>{try{IDB.set('cv:index',{k:[...CVI],dirty:[...CVD]})}catch(e){}},400)}
+function cvLoad(r){const k=CVK(r);if(CVC.has(k)||CVW.has(k)||typeof IDB==='undefined')return;CVW.add(k);IDB.get(k).then(v=>{CVW.delete(k);if(v&&v.a){CVC.set(k,v.a);clearTimeout(cvLoad.t);cvLoad.t=setTimeout(()=>{try{route()}catch(e){}},120)}})}
+/* deixa no armazenamento rápido só uma prévia das 60 tentativas mais recentes; as antigas ficam só no IndexedDB (conferido antes de apagar) */
+function cvSlim(){try{if(typeof IDB==='undefined')return;Object.values(S.tr).forEach(L=>{const sorted=L.filter(r=>r.sm&&!r.demo).sort((a,b)=>b.d-a.d);sorted.slice(60).forEach(r=>{const k=CVK(r);if(CVI.has(k))delete r.sm;else{const a=curveOf(r);if(a)cvPut(r,a)}})})}catch(e){}}
+function cvBoot(){if(typeof IDB==='undefined')return;IDB.get('cv:index').then(x=>{if(x){(x.k||[]).forEach(k=>CVI.add(k));(x.dirty||[]).forEach(m=>CVD.add(m))}
+ // migração: curvas que só existem no armazenamento antigo vão para o IndexedDB
+ Object.values(S.tr).forEach(L=>L.forEach(r=>{if(r.sm&&!r.demo&&!CVI.has(CVK(r)))cvPut(r,curveOf(r))}));
+ // pré-carrega as curvas recentes que não têm prévia
+ Object.values(S.tr).forEach(L=>L.filter(r=>r.cv&&!r.sm&&!r.prm).sort((a,b)=>b.d-a.d).slice(0,80).forEach(cvLoad));setTimeout(()=>{cvSlim();save()},3000)})}
+/* Drive: curvas num arquivo por mês (ArduLab-curvas-AAAA-MM.json) */
+const b64f=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const f64b=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Float32Array(u.buffer)};
+async function gdCurves(){if(typeof IDB==='undefined')return 0;let n=0;const name=m=>'ArduLab-curvas-'+m+'.json';
+ const list=async()=>{const r=await gdApi(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("name contains 'ArduLab-curvas-' and trashed=false")}&fields=files(id,name)&pageSize=200`);return ((await r.json()).files)||[]};
+ let files=null;
+ // envia os meses que mudaram
+ for(const m of [...CVD]){const ks=[...CVI].filter(k=>{const d=+k.slice(3).split('|')[0];return monthK(d)===m});const out={app:'ArduLab',mes:m,hz:HZ,c:{}};
+  for(const k of ks){const v=CVC.get(k)||((await IDB.get(k))||{}).a;if(v)out.c[k]=b64f(v)}
+  files=files||await list();const f=files.find(x=>x.name===name(m));const body=JSON.stringify(out);
+  if(f)await gdApi(`https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+  else{const bd='cv'+Math.random().toString(36).slice(2),meta={name:name(m),mimeType:'application/json',description:'Curvas do ArduLab (não edite à mão)'};const r=await gdApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`});files.push(await r.json())}
+  CVD.delete(m);n++}
+ // baixa os meses com curvas que este aparelho ainda não tem
+ const need=new Set();Object.values(S.tr).forEach(L=>L.forEach(r=>{if(r.cv&&!r.sm&&!r.prm&&!CVI.has(CVK(r)))need.add(monthK(r.d))}));
+ if(need.size){files=files||await list();for(const m of need){const f=files.find(x=>x.name===name(m));if(!f)continue;const r=await gdApi(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`);let D=null;try{D=await r.json()}catch(e){}
+  if(D&&D.c)for(const [k,s] of Object.entries(D.c)){if(CVI.has(k))continue;const a=f64b(s);await IDB.set(k,{a,hz:D.hz||HZ});CVI.add(k);CVC.set(k,a);n++}}}
+ cvIdxSave();return n}
+
 function curveOf(rec){
  if(!rec)return null;
  if(rec.prm)return synth(rec.prm,rec.dur||DUR);
+ {const c=CVC.get(CVK(rec));if(c)return c}
+ if(!rec.sm){cvLoad(rec);return new Float32Array(HZ*(rec.dur||DUR))}
  const a=new Float32Array(HZ*(rec.dur||DUR));for(let i=0;i<a.length;i++){const k=i/10,j=Math.floor(k),f=k-j;const x=rec.sm[j]||0,y=rec.sm[j+1]??x;a[i]=x+(y-x)*f}return a;
 }
 
@@ -1901,6 +1935,7 @@ Object.assign(REFS,{
  alat17:['Al Attar WSA, Soomro N, Sinclair PJ, Pappas E, Sanders RH','Effect of injury prevention programs that include the Nordic hamstring exercise on hamstring injury rates in soccer players: a systematic review and meta-analysis','Sports Med',2017,'Programas com o exercício nórdico reduziram as lesões dos posteriores da coxa em cerca de 51%.'],
  bos07:['Bosquet L, Montpetit J, Arvisais D, Mujika I.','Effects of tapering on performance: a meta-analysis','Med Sci Sports Exerc',2007,'Polimento de 2 semanas cortando 41–60% do volume, mantendo carga e frequência, deu o maior ganho de desempenho.'],
  muj03:['Mujika I, Padilla S.','Scientific bases for precompetition tapering strategies','Med Sci Sports Exerc',2003,'Reduzir volume e manter a intensidade preserva as adaptações e tira o cansaço antes da competição.'],
+ wel17:['Wellsandt E, Failla MJ, Snyder-Mackler L.','Limb Symmetry Indexes Can Overestimate Knee Function After Anterior Cruciate Ligament Injury','J Orthop Sports Phys Ther',2017,'A simetria com a perna boa de depois da lesão superestimou a função: comparar com a força de antes da lesão previu melhor a relesão.'],
  har19p:['Harrison PW, James LP, McGuigan MR, Jenkins DG, Kelly VG.','Resistance priming to enhance neuromuscular performance in sport: evidence, potential mechanisms and directions for future research','Sports Med',2019,'Poucas repetições de força ou potência até 48 h antes podem melhorar salto, sprint e força; os melhores resultados ficaram entre 6 e 33 h antes.'],
  har20p:['Harrison PW, James LP, McGuigan MR, Jenkins DG, Kelly VG.','Prevalence and application of priming exercise in high performance sport','J Sci Med Sport',2020,'Pesquisa com preparadores: muitos já usam a ativação antes de competir, em geral com 2–3 exercícios e volume baixo.'],
  mor17:['Morán-Navarro R, Pérez CE, Mora-Rodríguez R et al.','Time course of recovery following resistance training leading or not to failure','Eur J Appl Physiol',2017,'Séries até a falha atrasaram a volta do salto e da velocidade; sem chegar à falha a recuperação foi bem mais rápida entre 24 e 48 h.'],
@@ -2020,6 +2055,7 @@ const STUDY={
  alat17:{a:'pago',o:'Ver se programas com o exercício nórdico previnem lesões de posterior.',q:'Meta-análise com jogadores de futebol.',c:'Comparou equipes com e sem o exercício nórdico.',r:['Redução de cerca de 51% nas lesões de posterior da coxa.'],l:'Estudos só com futebol.'},
  bos07:{a:'pago',o:'Descobrir qual jeito de polimento antes da competição dá mais resultado.',q:'27 estudos com atletas de vários esportes.',c:'Comparou quanto e por quanto tempo reduzir volume, intensidade e frequência.',r:['Melhor: 2 semanas cortando 41–60% do volume.','Manter a intensidade e a frequência; cortá-las não ajudou.','Ganho médio pequeno, mas que decide competição (~3%).'],l:'Mais estudos de nadadores, corredores e ciclistas do que de esportes coletivos.'},
  muj03:{a:'pago',o:'Resumir as bases científicas do polimento.',q:'Revisão de estudos com atletas.',c:'Analisou os resultados de diferentes reduções de treino.',r:['Cortar volume e manter carga preserva as adaptações.','O cansaço acumulado some em 1–4 semanas, dependendo do treino anterior.'],l:'Revisão narrativa.'},
+ wel17:{a:'pago',o:'Ver se a simetria entre as pernas engana depois do LCA.',q:'Pessoas com lesão do LCA medidas antes da cirurgia e 6 meses depois, acompanhadas por pelo menos 2 anos.',c:'Compararam a perna operada aos 6 meses com a perna boa aos 6 meses (simetria comum) e com a perna boa antes da cirurgia (capacidade estimada de antes da lesão, EPIC).',r:['A simetria comum superestimou a função do joelho.','A comparação com a perna boa de antes da cirurgia foi bem mais sensível para prever uma nova lesão do LCA.'],l:'Estudo de um único centro; precisa ter a medida de antes da cirurgia.'},
  har19p:{a:'pago',o:'Ver se um treino curto de força nas horas antes melhora o desempenho.',q:'Estudos com atletas de vários esportes.',c:'Revisou sessões de ativação feitas de 1 a 48 h antes dos testes.',r:['Salto, sprint e força melhoraram em muitos estudos.','Melhores resultados entre 6 e 33 h antes.','Volume baixo e sem cansar.'],l:'Estudos pequenos e com protocolos diferentes.'},
  har20p:{a:'aberto',o:'Saber como os preparadores usam a ativação na prática.',q:'Preparadores físicos de atletas de alto nível.',c:'Questionário sobre quando e como prescrevem a ativação.',r:['Muitos prescrevem ativação antes da competição.','Em geral 2–3 exercícios e volume baixo.'],l:'Mostra o que se faz, não o que funciona melhor.'},
  mor17:{a:'pago',o:'Medir quanto tempo leva para recuperar de treinos com e sem falha.',q:'10 homens treinados em força.',c:'Supino e agachamento em 3 formatos; testes até 72 h depois.',r:['Até a falha: salto e velocidade demoraram mais para voltar.','Sem falha, mesmo com o dobro de séries, voltou mais rápido entre 24 e 48 h.'],l:'Poucos participantes, só homens.'},
@@ -3004,6 +3040,7 @@ function viewLCA(v){
  v.innerHTML=`<h1>${lcaStage().k==='pre'?'LCA · antes da cirurgia':'Reabilitação do LCA'}</h1>
  ${rec0?`<section class="savedok" style="margin:0"><span style="font-size:22px;color:var(--good)">✓</span><div style="flex:1"><b>Medida salva às ${new Date(rec0.d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}:</b> ${rec0.imu?IMUT[rec0.t].n:T[rec0.t].n}${rec0.s&&rec0.s!=='-'?' · lado '+sideName(rec0.s).toLowerCase():''}.${C0?` <br>Critério "${C0.n}": ${C0.v==null?'<b>falta medir o outro lado</b> para calcular.':C0.ok?'<b style="color:var(--good)">cumprido ✓</b>':`<b style="color:var(--warn)">${fmt(C0.v,C0.d)}${C0.u}</b>, meta ${C0.down?'≤':'≥'} ${fmt(C0.t,C0.d)}${C0.u} (por isso ainda não fica verde).`}${C0.when?`<br><span class="small mute">🕒 ${C0.when}</span>`:''}`:''}</div></section>`:''}
  ${lcaCoach()}
+ ${baseCard()}
  ${!p.op?`<section class="card" style="border:2px solid var(--warn)"><b>Sem cirurgia cadastrada.</b><p class="small" style="margin:4px 0 8px">Coloque o lado operado e a data da cirurgia no Perfil para o app calcular a fase e os critérios.</p><button class="btn ghost w" data-go="#perfil">Ir para o Perfil</button></section>`:''}
  <section class="card"><div class="row" style="gap:14px;align-items:center">${ringP(ok/C.length*100,'var(--good)',110,`${ok}/${C.length}`,'critérios')}<div style="flex:1"><div class="small mute">Joelho ${sideName(op).toLowerCase()} · semana</div><div style="font:700 48px/1 'Barlow Condensed',sans-serif">${w!=null?Math.floor(w):'—'}</div><b>${ph?ph[0]:''}</b><p class="small" style="margin:4px 0 0">${ph?ph[1]:''}</p></div></div>
   <div class="phbar">${phases.map(x=>{const on=w!=null&&w>=x[1]&&w<x[2],done=w!=null&&w>=x[2];return `<div class="${on?'on':done?'done':''}"><i></i><span>${x[0]}</span></div>`}).join('')}</div>
@@ -4645,6 +4682,23 @@ function viewTrain(v){
  v.querySelectorAll('[data-proto]').forEach(b=>b.onclick=()=>pickTest(b.dataset.proto));
  v.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{const [id,pt,sd]=b.dataset.start.split('|');const t=T[id];openLive(t,sd||(t.uni?'-':goodSide()),pt)});
 }
+/* ---------- ERRO DE MEDIDA PESSOAL (MDC): com as repetições do mesmo dia, o app calcula quanto o SEU número varia sem você mudar ---------- */
+function errOf(tid,s,pt='max'){try{const H=hist(tid,s).filter(r=>(r.pt||'max')===pt&&r.m&&r.m.pk>0);const by={};H.forEach(r=>{const k=dayN(r.d);(by[k]=by[k]||[]).push(r.m.pk)});
+ const v=Object.values(by).filter(a=>a.length>=2).map(a=>{const m=a.reduce((x,y)=>x+y,0)/a.length,va=a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1);return va/(m*m)});
+ if(v.length<3)return {mdc:10,cv:null,n:v.length,est:true};const cv=Math.sqrt(v.reduce((x,y)=>x+y,0)/v.length);return {cv:cv*100,mdc:Math.max(3,1.96*Math.SQRT2*cv*100),n:v.length,est:false}}catch(e){return {mdc:10,cv:null,n:0,est:true}}}
+/* ---------- REFERÊNCIA PRÉ-CIRURGIA: a perna boa também enfraquece depois do LCA; comparar com a força de ANTES evita a "simetria enganosa" ---------- */
+function baseCapture(){const p=prof(),v={};Object.values(T).forEach(t=>sidesOf(t).forEach(s=>{const H=hist(t.id,s).filter(r=>(r.pt||'max')==='max'&&r.m&&Date.now()-r.d<21*DAY);if(H.length)v[t.id+'|'+s]=Math.max(...H.map(r=>r.m.pk))}));
+ if(!Object.keys(v).length){toast('Meça primeiro (força máxima) para guardar a referência');return}p.base={d:Date.now(),v};p.upd=Date.now();save();toast(`Referência pré-cirurgia guardada (${Object.keys(v).length} medidas)`)}
+function baseOf(tid,s){const p=prof();return p.base&&p.base.v?p.base.v[tid+'|'+s]:null}
+function baseLine(t){const p=prof();if(!p.op||!p.base)return null;const os=opSide(),gs=goodSide(),bg=baseOf(t.id,gs),lo=last(t.id,os),lg=last(t.id,gs);if(!bg||!lo)return null;
+ return {op:lo.m.pk/bg*100,good:lg?lg.m.pk/bg*100:null,bg,d:p.base.d}}
+function baseCard(){const p=prof();if(!p.op)return '';const st=lcaStage();const has=p.base&&p.base.v;
+ const rows=has?['kext','kflex','habd','hext','pflex'].filter(id=>T[id]).map(id=>{const b=baseLine(T[id]);return b?`<div class="row sb" style="gap:8px"><span>${esc(T[id].n)}</span><span><b style="color:${b.op>=90?'var(--good)':b.op>=80?'var(--warn)':'var(--bad)'}">${fmt(b.op,0)}%</b>${b.good!=null?` <span class="mute small">· boa ${fmt(b.good,0)}%</span>`:''}</span></div>`:''}).join(''):'';
+ return `<section class="card" data-nofold><span class="tag" style="color:var(--acc)">Referência pré-cirurgia</span><div class="small" style="margin-top:6px">
+  <p style="margin:0 0 6px">Depois do LCA a perna boa também perde força, porque você treina e se mexe menos. Aí a simetria pode dar 90% e mesmo assim as duas pernas estarem fracas. Comparar a perna operada com a força que a <b>perna boa tinha antes da cirurgia</b> mostra a verdade, e prevê melhor quem se machuca de novo.</p>
+  ${has?`<p style="margin:0 0 6px">Guardada em ${new Date(p.base.d).toLocaleDateString('pt-BR')}. Perna operada hoje ÷ perna boa antes da cirurgia (meta 90% ou mais):</p>${rows||'<p class="mute">Meça depois da cirurgia para comparar.</p>'}`:`<p style="margin:0 0 6px"><b>${st.k==='pre'?'Você ainda não operou: este é o momento.':'Guarde assim que puder.'}</b> Meça força máxima dos dois lados (extensão e flexão de joelho, abdução e extensão de quadril, panturrilha) e toque abaixo.</p>`}
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn ${has?'ghost':''}" data-basecap>${has?'Atualizar com as medidas de agora':'Guardar minhas medidas como referência'}</button>${refChip('wel17')}</div></div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-basecap]');if(!b)return;const p=prof();if(p.base&&!confirm('Trocar a referência guardada pelas medidas das últimas 3 semanas?'))return;baseCapture();route()});
 /* ---------- SOBRE ESTA MEDIÇÃO: explicação mais longa de cada teste ---------- */
 const ABOUT={
  kext:'O quadríceps é o principal músculo para saltar, frear, aterrissar e mudar de direção: é ele que segura o joelho quando você chega no chão. Depois de lesão ou cirurgia do LCA é o músculo que mais enfraquece (por dor, inchaço e pela "inibição" do sistema nervoso, que desliga parte das fibras) e o que mais demora a voltar. Por isso a força da extensão do joelho e a simetria entre as pernas são os principais critérios para voltar ao esporte.',
@@ -4700,13 +4754,14 @@ function aboutCard(t){try{const G=GUIDE[t.id]||{},A=ABOUT[t.id]||'',o=OPP[t.id],
   ${A?`<p style="margin:0 0 8px">${A}</p>`:''}
   <h4 style="margin:12px 0 4px">Como o ArduLab mede</h4><p style="margin:0">É um teste <b>isométrico</b>: a ${LOWER.includes(t.g)?'perna':'parte do corpo testada'} quase não se mexe, porque a corrente segura, e você faz força máxima por 3–5 s. A célula de carga mede a força centenas de vezes por segundo. Daí saem: a <b>força máxima</b> (kgf, o pico), a <b>explosão</b> (quanto de força você chega em 100–200 ms, que é o tempo de uma aterrissagem ou arrancada), quanto você <b>mantém</b> a força e, com a distância até a cinta, o <b>torque</b> (N·m) e a força por quilo do seu corpo.</p>
   ${ss.length===2?`<h4 style="margin:12px 0 4px">Os dois lados</h4><p style="margin:0">O app compara direita e esquerda (simetria, ou LSI). Até 10% de diferença é normal; acima disso o lado mais fraco tende a ser poupado sem você perceber, e o outro lado e as articulações vizinhas trabalham mais. Depois de lesão, o critério para voltar ao esporte costuma ser <b>simetria de 90% ou mais</b>.</p>`:''}
-  ${opp}
-  <h4 style="margin:12px 0 4px">Como ler o seu número</h4><p style="margin:0">O mais importante é <b>você contra você mesmo</b>: a lista mostra a última medida e quanto variou em relação à anterior. Diferenças menores que 5–10% podem ser só erro de medida (posição, aquecimento, sono). O percentil compara com pessoas do seu sexo e peso nos estudos, mas serve só como referência geral.</p>
+  ${(()=>{const b=baseLine(t);return b?`<h4 style="margin:12px 0 4px">Comparado com antes da cirurgia</h4><p style="margin:0">A perna operada hoje tem <b style="color:${b.op>=90?'var(--good)':b.op>=80?'var(--warn)':'var(--bad)'}">${fmt(b.op,0)}%</b> da força que a perna boa tinha antes da cirurgia (${fmt(b.bg,1)} kgf).${b.good!=null?` A perna boa está em ${fmt(b.good,0)}% do que era.`:''} A meta para voltar a jogar é 90% ou mais.</p>`:''})()}
+ ${opp}
+  <h4 style="margin:12px 0 4px">Como ler o seu número</h4><p style="margin:0">O mais importante é <b>você contra você mesmo</b>: a lista mostra a última medida e quanto variou em relação à anterior. ${(()=>{const L2=ss.map(x=>{const E=errOf(t.id,x);return {x,E}});const own=L2.filter(o=>!o.E.est);return own.length?`<b>Seu erro de medida neste teste:</b> ${own.map(o=>`${o.x!=='-'?sideName(o.x)+' ':''}±${fmt(o.E.mdc,0)}%`).join(' · ')} (calculado de ${own[0].E.n} dias em que você repetiu o teste). Mudança maior que isso é real; menor pode ser só posição, aquecimento ou sono.`:`Enquanto você não tiver pelo menos 3 dias com 2 tentativas ou mais, o app usa ±10% como erro de medida. Repita o teste 2–3 vezes no mesmo dia para ele calcular o <b>seu</b> erro (MDC).`})()} O percentil compara com pessoas do seu sexo e peso nos estudos, mas serve só como referência geral.</p>
   ${G.bb?`<p style="margin:8px 0 0"><b>No basquete:</b> ${esc(G.bb)}</p>`:''}</div></section>`}catch(e){return ''}}
 
 function prevVal(t,s,pt){
  const r=last(t.id,s,pt),m=last(t.id,s);
- if(pt==='max'){if(!m)return null;const v=pcOf(m);const H=hist(t.id,s),pr=H.filter(x=>dayN(x.d)<dayN(m.d)).pop();let sub='primeira medida';if(pr){const d=(m.m.pk-pr.m.pk)/pr.m.pk*100,dd=dayN(m.d)-dayN(pr.d);sub=`${d>=0?'+':'−'}${fmt(Math.abs(d),0)}% vs ${dd===1?'ontem':dd<7?dd+' dias antes':new Date(pr.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} (${fmt(pr.m.pk,1)} kgf)`}return {v,txt:fmt(m.m.pk,1)+' kgf',sub:sub+` · percentil ${fmt(v,0)}`,st:v>=70?2:v>=40?1:0,sc:v}}
+ if(pt==='max'){if(!m)return null;const v=pcOf(m);const H=hist(t.id,s),pr=H.filter(x=>dayN(x.d)<dayN(m.d)).pop();let sub='primeira medida';if(pr){const d=(m.m.pk-pr.m.pk)/pr.m.pk*100,dd=dayN(m.d)-dayN(pr.d);const E=errOf(t.id,s);sub=`${d>=0?'+':'−'}${fmt(Math.abs(d),0)}% vs ${dd===1?'ontem':dd<7?dd+' dias antes':new Date(pr.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} (${fmt(pr.m.pk,1)} kgf) · ${Math.abs(d)>E.mdc?(d>0?'<b style="color:var(--good)">melhora real</b>':'<b style="color:var(--bad)">queda real</b>'):`dentro do erro (±${fmt(E.mdc,0)}%)`}`}return {v,txt:fmt(m.m.pk,1)+' kgf',sub:sub+` · percentil ${fmt(v,0)}`,st:v>=70?2:v>=40?1:0,sc:v}}
  if(pt==='pot'){const v=r?mval(r,'exp'):m?mval(m,'exp'):null;if(v==null)return null;return {v,txt:fmt(v,0)+'% em 100 ms',est:!r,st:v>=55?2:v>=45?1:0,sc:v}}
  if(pt==='res'){if(r&&r.x){const v=r.x.fi;return {v,txt:'queda de '+fmt(v,0)+'%',st:v<=25?2:v<=40?1:0,sc:100-v}}if(!m)return null;const v=m.m.pm/m.m.pk*100;return {v,txt:'mantém '+fmt(v,0)+'%',est:true,st:v>=95?2:v>=90?1:0,sc:v}}
  if(pt==='int'){if(!r||!r.x||r.x.fiInt==null)return null;const v=r.x.fiInt;return {v,txt:'queda de '+fmt(v,0)+'%',st:v<=10?2:v<=20?1:0,sc:100-v}}
@@ -5078,6 +5133,7 @@ const IDB={db:null,open(){if(this.p)return this.p;this.p=new Promise(res=>{try{c
  async del(k){const d=await this.open();if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}},
  async keys(){const d=await this.open();if(!d)return [];return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})}};
 const aiSave=()=>{AIC.upd=Date.now();let ok=true;try{localStorage.setItem(AIK,JSON.stringify(AIC))}catch(e){ok=false}IDB.set(AIK,JSON.parse(JSON.stringify(AIC))).then(b=>{if(!ok&&!b)toast('Não consegui salvar a chave neste aparelho (memória cheia)')});if(typeof gdQueue==='function')try{gdQueue()}catch(e){}};
+setTimeout(cvBoot,800);
 IDB.get(AIK).then(B=>{if(!B)return;let ch=0;AIC.keys=AIC.keys||{};AIC.models=AIC.models||{};AIC.base=AIC.base||{};
  Object.entries(B.keys||{}).forEach(([k,v])=>{if(v&&!AIC.keys[k]){AIC.keys[k]=v;ch=1}});Object.entries(B.models||{}).forEach(([k,v])=>{if(v&&!AIC.models[k]){AIC.models[k]=v;ch=1}});if(!AIC.p&&B.p){AIC.p=B.p;ch=1}if(B.base&&B.base.custom&&!AIC.base.custom){AIC.base.custom=B.base.custom;ch=1}
  if(ch){try{localStorage.setItem(AIK,JSON.stringify(AIC))}catch(e){}try{askHead()}catch(e){}}else if(!B.upd||(AIC.upd||0)>B.upd)IDB.set(AIK,JSON.parse(JSON.stringify(AIC)))});
@@ -5225,7 +5281,7 @@ async function gdToken(interactive){if(GD.tok&&Date.now()<GD.exp-60e3)return GD.
 /* lembra qual conta do Google você usa: o Google escolhe ela sozinho nas próximas vezes, sem mostrar a lista de contas */
 async function gdWho(){try{const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+GD.tok}});if(!r.ok)return;const j=await r.json();const em=j&&j.user&&j.user.emailAddress;if(em){GD.email=em;gdSave();gdPaint()}}catch(e){}}
 async function gdApi(url,opt={}){const t=await gdToken(false);opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});const r=await fetch(url,opt);if(r.status===401){GD.tok=null;throw new Error('Login do Google expirou: toque em Sincronizar')}if(!r.ok)throw new Error('Drive '+r.status+': '+(await r.text()).slice(0,140));return r}
-function gdPayload(){const tr={};Object.keys(S.tr).forEach(id=>tr[id]=S.tr[id].filter(r=>!r.demo));return {app:'ArduLab',v:VER,at:Date.now(),profiles:S.profiles,tr,sess:S.sess||{},knee:S.knee||{},tomb:S.tomb||[],...(AIC.drive!==false?{ai:{p:AIC.p,keys:AIC.keys,models:AIC.models,base:AIC.base,upd:AIC.upd||0}}:{})}}
+function gdPayload(){const tr={};Object.keys(S.tr).forEach(id=>tr[id]=S.tr[id].filter(r=>!r.demo).map(r=>r.sm&&r.cv&&CVI.has(CVK(r))?Object.assign({},r,{sm:undefined}):r));return {app:'ArduLab',v:VER,at:Date.now(),profiles:S.profiles,tr,sess:S.sess||{},knee:S.knee||{},tomb:S.tomb||[],...(AIC.drive!==false?{ai:{p:AIC.p,keys:AIC.keys,models:AIC.models,base:AIC.base,upd:AIC.upd||0}}:{})}}
 function gdMerge(D){let n=0;if(D&&D.ai&&AIC.drive!==false){const R=D.ai;
   let fill=0;Object.entries(R.keys||{}).forEach(([k,v])=>{if(v&&!AIC.keys[k]){AIC.keys[k]=v;fill=1}});if(fill){try{localStorage.setItem(AIK,JSON.stringify(AIC))}catch(e){}IDB.set(AIK,JSON.parse(JSON.stringify(AIC)))}
   if((R.upd||0)>(AIC.upd||0)){AIC.p=R.p||AIC.p;AIC.keys={...AIC.keys,...(R.keys||{})};AIC.models={...AIC.models,...(R.models||{})};AIC.base={...AIC.base,...(R.base||{})};AIC.upd=R.upd||Date.now();try{localStorage.setItem(AIK,JSON.stringify(AIC))}catch(e){};try{askHead()}catch(e){}}}
@@ -5246,6 +5302,7 @@ async function gdSync(interactive){if(!gdCan()||!GD.cid||GD.busy)return;GD.busy=
   if(GD.fid)await gdApi(`https://www.googleapis.com/upload/drive/v3/files/${GD.fid}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
   else{const bd='fl'+Math.random().toString(36).slice(2),meta={name:GDNAME,mimeType:'application/json',description:'Dados do app ArduLab (não edite à mão)'};
    const r=await gdApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`});GD.fid=(await r.json()).id}
+  try{await gdCurves()}catch(e){console.warn('curvas',e)}
   GD.on=true;GD.at=Date.now();GD.st='ok';GD.err='';GD.dirty=0;gdSave();if(ch){toast(`Drive: ${ch} novidade(s) de outro aparelho`);route()}}
  catch(e){GD.st=/login|popup|cancel|access_denied|interaction/i.test(String(e.message||e))?'precisa':'erro';GD.err=String(e.message||e);if(GD.st==='precisa')GD.armed=1}
  GD.busy=false;gdPaint()}

@@ -26,7 +26,6 @@
 #splash .shine{position:absolute;inset:-20% auto -20% -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08) 35%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 65%,transparent);transform:skewX(-20deg);opacity:0;pointer-events:none;mix-blend-mode:screen}
 #splash.wait .shine{animation:spShine 1.6s ease-in-out infinite}
 @keyframes spShine{0%{left:-60%;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:120%;opacity:0}}
-#splash.quick .ardu i,#splash.quick .lab,#splash.quick .lab .st,#splash.quick .lab .fl,#splash.quick .lab .bx,#splash.quick .cv,#splash.quick .tg{animation-delay:0s!important;animation-duration:.3s!important}
 #splash.hold *,#splash.hold::before{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
@@ -50,7 +49,9 @@
  if(!full)s.classList.add('quick');
  /* começa exatamente onde o Android mostra o ícone (centro da tela, mesmo tamanho) e só depois sobe: a troca fica sem pulo */
  var sw=s.querySelector('.sw'),bw=s.querySelector('.bw');try{sw.classList.add('st');sw.style.transform='none';var r=bw.getBoundingClientRect(),dy=innerHeight/2-12-(r.top+r.height/2);sw.style.transform='translateY('+dy+'px)';void sw.offsetHeight;sw.classList.remove('st')}catch(e){}
- var MIN=full?4700:1600,F0=full?[.8,2.0,3.5,4.1]:[.15,.5,.95,1.3];
+ var MIN=full?6900:2900,F0=full?[1.04,2.6,4.55,5.33]:[.15,.6,1.5,2.0];
+ /* ritmo: a completa é 30% mais lenta que antes; a curta é a mesma sequência em metade do tempo (nada mais aparece "de uma vez") */
+ try{var K=full?1.3:.5;s.querySelectorAll('.ardu i,.lab,.lab .st,.lab .fl,.lab .bx,.cv,.tg').forEach(function(e){var cs=getComputedStyle(e),d=parseFloat(cs.animationDelay)||0,u=parseFloat(cs.animationDuration)||0;e.style.animationDelay=(d*K).toFixed(2)+'s';e.style.animationDuration=(u*(full?K:.7)).toFixed(2)+'s'})}catch(e){}
  function ease(a){return a<0?0:a>1?1:a*a*(3-2*a)}
  /* aperto: [começa, apertou, começa a soltar, soltou]; se o app ainda não abriu, repete o aperto a cada 2,2 s */
  function press(t){var c=F0;if(!loaded&&t>c[3]+.4){var k=(t-(c[3]+.4))%2.2;c=[0,.45,1.3,1.75];t=k}
@@ -66,7 +67,7 @@
  /* o relógio da animação só começa quando ela fica VISÍVEL. No app instalado (Android), a tela estática do sistema cobre tudo até a página terminar de carregar;
     antes o tempo corria por baixo dela e, quando ela saía, só sobrava um frame. Agora, no app instalado, a bola fica parada (igual ao ícone do sistema) até carregar e aí começa. */
  var run=false,app=false;try{app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){}
- function start(){if(run)return;run=true;t0=Date.now();s.classList.remove('hold');setTimeout(function(){try{sw.classList.add('mv');sw.style.transform=''}catch(e){}},full?650:150)}
+ function start(){if(run)return;run=true;t0=Date.now();s.classList.remove('hold');setTimeout(function(){try{sw.classList.add('mv');sw.style.transform=''}catch(e){}},full?850:250)}
  function go(){loaded=true;s.classList.remove('wait');var fin=function(){setTimeout(close,Math.max(0,MIN-(Date.now()-t0)))};
   if(!run){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){start();fin()},app?120:0)})})}else fin()}
  if(!app)start();else setTimeout(function(){if(!run)start()},9000);

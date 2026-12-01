@@ -2653,15 +2653,36 @@ function sessStep(rec){
  $('#sNext').onclick=()=>{SESS=S2;if(last1){sessReport(S2)}else{S2.i++;runStep()}};
 }
 function sessSave(S2,val){if(AV.on){AV.log.push({k:S2.k,t:S2.t0.id,d:Date.now(),v:val,who:AV.guest?'outra pessoa':'você',sess:1});return [{d:Date.now(),v:val}]}const p=prof();S.sess=S.sess||{};const L=(S.sess[p.id]=S.sess[p.id]||[]);L.push({k:S2.k,t:S2.t0.id,d:Date.now(),v:val,r:S2.recs.map(r=>trials().indexOf(r))});save();return L.filter(x=>x.k===S2.k&&x.t===S2.t0.id)}
+/* faixa da relação entre opostos: a mesma tabela (OPPR) da tela de cada teste, para não haver dois números diferentes */
+function ratioRG(nu,de){const a=OPPR[nu+'/'+de];if(a&&a[0]!=null)return [a[0],a[1]];const b=OPPR[de+'/'+nu];if(b&&b[0]!=null)return [1/b[1],1/b[0]];return [.6,1.4]}
+/* faixa esperada (kgf) de cada curva da sessão:
+   lado operado depois da cirurgia → força do lado bom × % esperado para a semana (LSI_EXP);
+   relação entre músculos → o outro músculo × faixa da relação;
+   simetria sem cirurgia → 90–110% do outro lado;
+   resto → média ±20% para idade, sexo e peso (normOf, estimativa) */
+function sessBands(S2){const p=prof(),R=S2.recs,w=postOpWeek();
+ return R.map((r,j)=>{const t=T[r.t];if(!t)return null;
+  if(S2.k==='eq'&&j===1){const RG=ratioRG(r.t,R[0].t),b=R[0].m.pk;return {lo:b*RG[0],hi:b*RG[1],why:`pela relação com ${T[R[0].t].m.toLowerCase()} (${fmt(RG[0],2)}–${fmt(RG[1],2)} × ${fmt(b,1)} kgf)`}}
+  if(w!=null&&LOWER.includes(t.g)&&p.op&&r.s===p.op){const gs=goodSide(),o=R.find(x=>x.t===r.t&&x.s===gs);let ref=o?o.m.pk:null,src='do lado bom hoje';
+   if(ref==null){const bs=baseOf(r.t,gs);if(bs){ref=bs;src='do lado bom antes da cirurgia'}}
+   if(ref==null){const l=last(r.t,gs);if(l){ref=l.m.pk;src='da última medida do lado bom'}}
+   if(ref!=null){const ex=lsiExp(w);return {lo:ref*ex[0]/100,hi:ref*ex[1]/100,why:`semana ${Math.floor(w)} da cirurgia: ${fmt(ex[0],0)}–${fmt(ex[1],0)}% ${src} (${fmt(ref,1)} kgf)`}}}
+  if(S2.k==='sim'&&j===1){const b=R[0].m.pk;return {lo:b*.9,hi:b*1.1,why:`simetria: 90–110% do lado ${sideName(R[0].s).toLowerCase()}`}}
+  const n=normOf(t,p);if(n&&Number.isFinite(n.lo)&&n.lo>0)return {lo:n.lo,hi:n.hi,why:'média de pessoas da sua idade, sexo e peso (±20%, estimativa)'};
+  return null})}
 function overlaySVG(S2){
- const C=S2.recs.map(r=>curveOf(r)),W=340,H=170,pl=32,pr=8,pt=18,pb=22,len=Math.max(...C.map(c=>c.length));let mx=0;C.forEach(c=>{for(let i=0;i<c.length;i+=10)mx=Math.max(mx,c[i])});mx*=1.1;
+ const C=S2.recs.map(r=>curveOf(r)),W=340,H=170,pl=32,pr=8,pt=18,pb=22,len=Math.max(...C.map(c=>c.length));let mx=0;C.forEach(c=>{for(let i=0;i<c.length;i+=10)mx=Math.max(mx,c[i])});
+ const BD=sessBands(S2);BD.forEach((b,j)=>{if(b)mx=Math.max(mx,b.hi+(S2.recs[j].m.bm||0))});mx*=1.1;
  const X=i=>pl+i/len*(W-pl-pr),Y=v=>pt+(1-v/mx)*(H-pt-pb);let o='';o+=gridY(0,mx,pl,W-pr,Y,0,'força (kgf)');
  const cols=S2.k==='eq'?['#a77bff','var(--acc)']:S2.recs.map((r,i)=>r.s==='E'?'var(--sideE)':r.s==='D'?'var(--sideD)':i?'var(--acc)':'#a77bff');
+ BD.forEach((b,j)=>{if(!b)return;const bm=S2.recs[j].m.bm||0,y1=Y(b.hi+bm),y2=Y(b.lo+bm);o+=`<rect x="${pl}" y="${y1.toFixed(1)}" width="${W-pl-pr}" height="${Math.max(1,y2-y1).toFixed(1)}" fill="${cols[j]}" opacity=".14"/><line x1="${pl}" x2="${W-pr}" y1="${y1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${cols[j]}" stroke-dasharray="4 3" opacity=".7"/><line x1="${pl}" x2="${W-pr}" y1="${y2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${cols[j]}" stroke-dasharray="4 3" opacity=".7"/><text x="${W-pr-3}" y="${(y2-3).toFixed(1)}" text-anchor="end" font-size="9" fill="${cols[j]}">esperado ${fmt(b.lo,0)}–${fmt(b.hi,0)}</text>`});
  C.forEach((c,j)=>{let d='';for(let i=0;i<c.length;i+=8)d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(c[i]).toFixed(1);o+=`<path class="dr" d="${d}" fill="none" stroke="${cols[j]}" stroke-width="2.4"/>`});
  const nm=j=>S2.k==='eq'?T[S2.recs[j].t].n:sideName(S2.recs[j].s);for(let i=0;i<len;i+=100){const vs=C.map(c=>c[Math.min(c.length-1,i)]);o+=tipPt(X(i),Y(Math.max(...vs)),`${fmt(i/HZ,1)} s\n`+vs.map((v,j)=>`${nm(j)}: ${fmt(v,1)} kgf`).join('\n'))}
  S2.recs.forEach((r,j)=>{const ip=Math.round((r.m.on+r.m.ttp/1000)*HZ);o+=vlab(X(ip),Y(r.m.pk+r.m.bm),fmt(r.m.pk,1),cols[j])});
  o+=gridT(len/HZ,s=>X(s*HZ),pt,H-pb);
- return svgWrap(o,W,H)+`<div class="legend small">${S2.recs.map((r,j)=>`<span><i style="background:${cols[j]}"></i>${S2.k==='eq'?T[r.t].n:sideName(r.s)}</span>`).join('')}</div>`;
+ const nm2=j=>S2.k==='eq'?T[S2.recs[j].t].n:sideName(S2.recs[j].s);
+ const bl=BD.map((b,j)=>{if(!b)return '';const v=S2.recs[j].m.pk,st=v<b.lo?['abaixo','var(--bad)']:v>b.hi?(S2.k==='eq'&&j===1?['acima (o outro músculo está fraco)','var(--warn)']:['acima','var(--good)']):['dentro','var(--good)'];return `<div style="margin-top:4px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${cols[j]};opacity:.5;margin-right:5px"></i><b>${nm2(j)}</b>: fez <b>${fmt(v,1)} kgf</b>, faixa esperada <b>${fmt(b.lo,1)}–${fmt(b.hi,1)} kgf</b> → <b style="color:${st[1]}">${st[0]} do esperado</b><br><span class="mute">${b.why}</span></div>`}).join('');
+ return svgWrap(o,W,H)+`<div class="legend small">${S2.recs.map((r,j)=>`<span><i style="background:${cols[j]}"></i>${nm2(j)}</span>`).join('')}<span><i style="background:var(--mute);opacity:.35"></i>faixa esperada</span></div>`+(bl?`<div class="small" style="padding:2px 4px 4px">${bl}</div>`:'');
 }
 function sessHistChart(L,k,unit,good){
  if(L.length<2)return '<p class="small mute">As próximas sessões aparecem aqui num gráfico de evolução.</p>';
@@ -2680,7 +2701,7 @@ function sessReport(S2){
   const w=postOpWeek(),isL=w!=null&&LOWER.includes(t.g)&&a.s===p.op,ex=isL?lsiExp(w):null;
   txt=`Hoje o lado ${sideName(a.s).toLowerCase()} fez <b>${fmt(a.m.pk,1)} kgf</b> e o ${sideName(b.s).toLowerCase()} <b>${fmt(b.m.pk,1)} kgf</b>: diferença de <b>${fmt(b.m.pk-a.m.pk,1)} kgf</b>. ${val>=90?'Dentro do critério de 90%.':val>=85?'Perto do limite de 90%.':'Diferença acima de 15%, o lado forte está compensando.'}${isL?` Na semana ${Math.floor(w)} pós-cirurgia o esperado é ${fmt(ex[0],0)}–${fmt(ex[1],0)}%: você está <b>${val>ex[1]?'à frente':val>=ex[0]?'dentro do esperado':'atrás do esperado'}</b>.`:''}`;
   extra=`<div class="mgrid"><div class="gi" data-g="r100"><b>${fmt(a.m.r100/b.m.r100*100,0)}%</b><span>Simetria da explosão</span></div><div class="gi" data-g="ttp"><b>${fmt(a.m.ttp,0)} / ${fmt(b.m.ttp,0)}</b><span>Tempo até o pico (ms)</span></div><div class="gi" data-g="cv"><b>${fmt(a.m.cv,1)} / ${fmt(b.m.cv,1)}</b><span>Tremor (CV %)</span></div></div>`}
- else if(k==='eq'){const de=R[0],nu=R[1];val=nu.m.pk/de.m.pk;big=fmt(val,2);unit=`${T[nu.t].n} ÷ ${T[de.t].n}`;const RG={kflex:[.5,.75],sher:[.66,.8],hadd:[.8,1.3],text:[1.1,2]}[nu.t]||[.6,1.4];good=RG[0];const ok=val>=RG[0]&&val<=RG[1];verd=[ok?'Equilibrado':val<RG[0]?`${T[nu.t].m} fraco`:`${T[de.t].m} fraco`,ok?col(2):col(0)];
+ else if(k==='eq'){const de=R[0],nu=R[1];val=nu.m.pk/de.m.pk;big=fmt(val,2);unit=`${T[nu.t].n} ÷ ${T[de.t].n}`;const RG=ratioRG(nu.t,de.t);good=RG[0];const ok=val>=RG[0]&&val<=RG[1];verd=[ok?'Equilibrado':val<RG[0]?`${T[nu.t].m} fraco`:`${T[de.t].m} fraco`,ok?col(2):col(0)];
   txt=`${nu.s!=='-'?'Lado '+sideName(nu.s).toLowerCase()+(nu.s===p.op?' (operado)':'')+'. ':''}${T[nu.t].n}: <b>${fmt(nu.m.pk,1)} kgf</b>. ${T[de.t].n}: <b>${fmt(de.m.pk,1)} kgf</b>. A faixa comum da relação é ${fmt(RG[0],2)}–${fmt(RG[1],2)}. ${ok?'Os dois lados da articulação estão equilibrados.':'Reforce o músculo que está baixo na relação.'}`}
  else{const f=k==='forca'?r=>pcOf(r):k==='expl'?r=>mval(r,'exp'):k==='sust'?r=>100-r.x.fi:r=>r.x.zone;const vs=R.map(f);val=avg(vs);big=fmt(val,0)+(k==='forca'?'':'%');unit={forca:'percentil médio de hoje',expl:'da força em 100 ms (média dos lados)',sust:'da força mantida em 30 s',ctrl:'do tempo dentro da faixa'}[k];
   const [lo,hi]={forca:[40,70],expl:[45,55],sust:[60,75],ctrl:[60,80]}[k];good=hi;const st=val>=hi?2:val>=lo?1:0;verd=[['Abaixo do ideal','Na média','Bom'][st],col(st)];
@@ -5489,7 +5510,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.1';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.2';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

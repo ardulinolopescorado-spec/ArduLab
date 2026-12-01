@@ -2,31 +2,37 @@
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 42%,#2a2f3a,#111318 70%);transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash .sw{display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-4vh)}
-#splash .bw{width:min(52vw,240px);aspect-ratio:1;position:relative;animation:spPop .5s cubic-bezier(.2,1.5,.4,1) both}
+#splash .bw{width:min(52vw,240px);aspect-ratio:1;position:relative;animation:spPop .8s cubic-bezier(.2,1.5,.4,1) both}
 #splash .bw svg{width:100%;height:100%;overflow:visible}
 #splash .nm{display:flex;align-items:center;gap:6px;height:72px}
 #splash .ardu{display:flex;font:800 clamp(42px,12vw,62px)/1 'Barlow Condensed',system-ui,sans-serif;color:#f4f5f7;letter-spacing:.5px}
-#splash .ardu i{font-style:normal;display:inline-block;opacity:0;transform:translateX(-40px) skewX(-18deg);filter:blur(6px);animation:spSlide .42s cubic-bezier(.2,1,.3,1) forwards}
-#splash .lab{width:clamp(78px,22vw,112px);height:auto;overflow:visible;opacity:0;transform:translateY(-60px) scale(.6) rotate(-8deg);animation:spDrop .7s 1.35s cubic-bezier(.3,1.7,.45,1) forwards}
+#splash .ardu i{font-style:normal;display:inline-block;opacity:0;transform:translateX(-40px) skewX(-18deg);filter:blur(6px);animation:spSlide .55s cubic-bezier(.2,1,.3,1) forwards}
+#splash .lab{width:clamp(78px,22vw,112px);height:auto;overflow:visible;opacity:0;transform:translateY(-60px) scale(.6) rotate(-8deg);animation:spDrop .9s 2.2s cubic-bezier(.3,1.7,.45,1) forwards}
 #splash .lab text{font:800 italic 58px 'Barlow Condensed',system-ui,sans-serif}
-#splash .lab .st{fill:none;stroke:#ff6b1a;stroke-width:2;stroke-dasharray:240;stroke-dashoffset:240;animation:spDraw .9s 1.4s ease-out forwards}
-#splash .lab .fl{fill:#ff6b1a;opacity:0;animation:spFill .4s 2.0s forwards}
-#splash .lab .bx{fill:rgba(255,107,26,.12);stroke:rgba(255,107,26,.6);stroke-width:2;stroke-dasharray:300;stroke-dashoffset:300;animation:spDraw .7s 1.5s ease-out forwards}
+#splash .lab .st{fill:none;stroke:#ff6b1a;stroke-width:2;stroke-dasharray:240;stroke-dashoffset:240;animation:spDraw 1.1s 2.3s ease-out forwards}
+#splash .lab .fl{fill:#ff6b1a;opacity:0;animation:spFill .5s 3.2s forwards}
+#splash .lab .bx{fill:rgba(255,107,26,.12);stroke:rgba(255,107,26,.6);stroke-width:2;stroke-dasharray:300;stroke-dashoffset:300;animation:spDraw .9s 2.4s ease-out forwards}
 #splash svg.curve{width:min(62vw,300px);height:40px}
-#splash .cv{fill:none;stroke:#ff6b1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:spDraw 1.6s .5s ease-out forwards}
+#splash .cv{fill:none;stroke:#ff6b1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:spDraw 2.4s .9s ease-out forwards}
 #splash .cvb{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1}
-#splash .tg{color:#9aa0ab;font:600 13px 'Barlow',system-ui,sans-serif;letter-spacing:2px;opacity:0;animation:spFill .5s 2.1s forwards}
+#splash .tg{color:#9aa0ab;font:600 13px 'Barlow',system-ui,sans-serif;letter-spacing:2px;opacity:0;animation:spFill .6s 3.5s forwards}
 @keyframes spPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes spSlide{to{opacity:1;transform:none;filter:none}}
 @keyframes spDrop{60%{opacity:1}to{opacity:1;transform:none}}
 @keyframes spDraw{to{stroke-dashoffset:0}}
 @keyframes spFill{to{opacity:1}}
+#splash .nm{position:relative;overflow:hidden;padding:0 6px;border-radius:12px}
+#splash .shine{position:absolute;inset:-20% auto -20% -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08) 35%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 65%,transparent);transform:skewX(-20deg);opacity:0;pointer-events:none;mix-blend-mode:screen}
+#splash.wait .shine{animation:spShine 1.6s ease-in-out infinite}
+@keyframes spShine{0%{left:-60%;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:120%;opacity:0}}
+#splash.quick .ardu i,#splash.quick .lab,#splash.quick .lab .st,#splash.quick .lab .fl,#splash.quick .lab .bx,#splash.quick .cv,#splash.quick .tg{animation-delay:0s!important;animation-duration:.3s!important}
+#splash.quick .bw{animation-duration:.25s}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 <div class="sw">
- <div class="bw"><svg viewBox="0 0 512 512"><defs><filter id="spPinch" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feImage id="spMap" x="0" y="0" width="512" height="512" preserveAspectRatio="none" result="m"/><feDisplacementMap id="spDisp" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+ <div class="bw"><svg viewBox="0 0 512 512"><defs><filter id="spPinch" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feImage id="spMap" x="0" y="0" width="512" height="512" preserveAspectRatio="none" result="m"/><feDisplacementMap id="spDisp" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
  <g id="spBall" style="transform-origin:256px 256px"><image href="icon-512.png" width="512" height="512" filter="url(#spPinch)"/></g></svg></div>
- <div class="nm"><span class="ardu"><i style="animation-delay:.6s">A</i><i style="animation-delay:.68s">r</i><i style="animation-delay:.76s">d</i><i style="animation-delay:.84s">u</i></span>
+ <div class="nm"><i class="shine"></i><span class="ardu"><i style="animation-delay:1.0s">A</i><i style="animation-delay:1.14s">r</i><i style="animation-delay:1.28s">d</i><i style="animation-delay:1.42s">u</i></span>
  <svg class="lab" viewBox="0 0 112 74"><rect class="bx" x="2" y="4" width="108" height="66" rx="14"/><text class="fl" x="56" y="58" text-anchor="middle">Lab</text><text class="st" x="56" y="58" text-anchor="middle">Lab</text></svg></div>
  <svg class="curve" viewBox="0 0 300 40"><path class="cvb" d="M0 36 H300"/><path class="cv" d="M2 36 L40 36 Q58 36 66 12 L70 8 L78 10 L86 7 L94 10 L102 6 L110 9 L118 5 L126 9 L134 6 L142 10 L150 7 L158 11 L166 8 L174 12 L182 9 L190 13 L198 11 Q206 13 214 36 L298 36"/></svg>
  <div class="tg">FORÇA · CIÊNCIA · BASQUETE</div>
@@ -37,17 +43,23 @@
   for(var j=0;j<N;j++)for(var i=0;i<N;i++){var px=i*2,py=j*2,dx=0,dy=0;for(var k=0;k<5;k++){var fx=F[k][0],fy=F[k][1],ux=fx-C,uy=fy-C,ul=Math.hypot(ux,uy);ux/=ul;uy/=ul;var d=Math.hypot(px-fx,py-fy),w=Math.exp(-(d*d)/(2*70*70));dx+=ux*w;dy+=uy*w}
    var o=(j*N+i)*4;im.data[o]=Math.max(0,Math.min(255,128+dx*127));im.data[o+1]=Math.max(0,Math.min(255,128+dy*127));im.data[o+2]=128;im.data[o+3]=255}
   x.putImageData(im,0,0);document.getElementById('spMap').setAttribute('href',c.toDataURL())}catch(e){}
- var disp=document.getElementById('spDisp'),ball=document.getElementById('spBall');
+ var disp=document.getElementById('spDisp'),ball=document.getElementById('spBall'),loaded=false;
+ /* 1ª abertura do dia = animação completa; nas outras, versão curta */
+ var day=new Date().toISOString().slice(0,10),full=true;try{full=localStorage.getItem('ardulab_splash_day')!==day;localStorage.setItem('ardulab_splash_day',day)}catch(e){}
+ if(!full)s.classList.add('quick');
+ var MIN=full?4700:900,F0=full?[.8,2.0,3.5,4.1]:[.12,.35,.6,.82];
  function ease(a){return a<0?0:a>1?1:a*a*(3-2*a)}
- function tick(){if(!s.isConnected)return;var t=(Date.now()-t0)/1000,p;
-  /* aperta (0,5–1,2 s), segura tremendo no limite (1,2–2,2 s), solta (2,2–2,6 s) */
-  if(t<.5)p=0;else if(t<1.2)p=ease((t-.5)/.7);else if(t<2.2)p=1;else p=1-ease((t-2.2)/.4);
-  var tr=(t>1.15&&t<2.25)?(Math.sin(t*95)*.12+Math.sin(t*61)*.08):0,sc=46*p*(1+tr);
-  disp.setAttribute('scale',sc.toFixed(1));
-  var j=(t>1.15&&t<2.25)?[Math.sin(t*83)*1.6,Math.cos(t*71)*1.4]:[0,0];
+ /* aperto: [começa, apertou, começa a soltar, soltou]; se o app ainda não abriu, repete o aperto a cada 2,2 s */
+ function press(t){var c=F0;if(t>c[3]+.4){var k=(t-(c[3]+.4))%2.2;c=[0,.45,1.3,1.75];t=k}
+  var p=t<c[0]?0:t<c[1]?ease((t-c[0])/(c[1]-c[0])):t<c[2]?1:1-ease((t-c[2])/(c[3]-c[2])),hold=t>c[1]-.05&&t<c[2]+.05;return [p,hold]}
+ function tick(){if(!s.isConnected)return;var t=(Date.now()-t0)/1000,r=press(t),p=r[0],h=r[1];
+  var tr=h?(Math.sin(t*95)*.12+Math.sin(t*61)*.08):0;disp.setAttribute('scale',(46*p*(1+tr)).toFixed(1));
+  var j=h?[Math.sin(t*83)*1.6,Math.cos(t*71)*1.4]:[0,0];
   ball.style.transform='translate('+j[0]+'px,'+j[1]+'px) scale('+(1+.035*p)+','+(1-.045*p)+')';
-  if(t<3)requestAnimationFrame(tick)}
+  if(!loaded&&t*1000>MIN-200)s.classList.add('wait');
+  requestAnimationFrame(tick)}
  requestAnimationFrame(tick);
- function go(){var w=Math.max(0,2900-(Date.now()-t0));setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove()},500)},w)}
- if(document.readyState==='complete')go();else addEventListener('load',go);s.addEventListener('click',function(){s.classList.add('out');setTimeout(function(){s.remove()},450)})})();</script>
+ function close(){s.classList.add('out');setTimeout(function(){s.remove()},500)}
+ function go(){loaded=true;s.classList.remove('wait');setTimeout(close,Math.max(0,MIN-(Date.now()-t0)))}
+ if(document.readyState==='complete')go();else addEventListener('load',go);s.addEventListener('click',close)})();</script>
 </div>

@@ -5538,16 +5538,17 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.4';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.5';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);
 if(0){const f=document.createElement('button');f.id='gdFab';f.className='chip';f.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:85;background:#2fa3ff;color:#fff;border:0;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);display:none';f.textContent='☁️ Toque para sincronizar com o Drive';f.onclick=()=>gdSync(false);document.body.appendChild(f)}
 /* ao abrir: se o acesso de 1 hora ainda vale, sincroniza calado; se venceu, NÃO abre a janela do Google no primeiro toque. Ela só aparece quando você toca na nuvem ou quando há medida nova ainda não salva */
+if(GD.on&&gdCan()&&!GD.h){GD.h=gdHash();gdTokSave()}
 if(GD.on&&gdCan()){if(GD.redirErr){toast(GD.redirErr==='redirect_uri_mismatch'?'Drive: falta cadastrar o endereço do app no Google (veja Perfil → Drive)':'Drive: toque na nuvem ☁️ para entrar')}
  if(GD.tok&&Date.now()<GD.exp-60e3)setTimeout(()=>gdSync(false),1500);
  else if(GD.redir&&GD.email&&GD.auto!==false&&!GD.redirErr&&Date.now()-(GD.silentAt||0)>3*60e3){gdRedirect(true)}
- else{GD.st='precisa';GD.armed=GD.dirty?1:0;gdPaint()}}
+ else{GD.st='precisa';GD.armed=0;gdPaint()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&GD.on&&GD.tok&&Date.now()<GD.exp-60e3){clearTimeout(GD.t);gdSync(false)}});
 route();
 }

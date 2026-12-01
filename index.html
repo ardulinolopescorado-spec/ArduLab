@@ -3478,7 +3478,7 @@ function exSheet(id,dose,ctx){const E=EXLIB[id];if(!E)return;const pre=melhPre()
  const ftid=EXARDU.includes(id)?(ctx&&T[ctx]?ctx:exCtxTid()):null,fid=ftid&&typeof FIG2!=='undefined'&&FIG2.has(ftid)?ftid:id;
  const box=(t,b,c)=>b&&b!=='—'?`<div style="background:${c||'var(--card2)'};border-radius:12px;padding:10px;margin-bottom:8px"><b>${t}</b><div style="margin-top:4px">${b}</div></div>`:'';
  const mus=(E.mu||[]).filter((x,i,a)=>a.indexOf(x)===i);
- sheet(`<span class="tag" style="color:var(--acc)">Exercício</span><h2 style="margin:4px 0 6px">${E.n}</h2>${typeof FIG2!=='undefined'&&FIG2.has(fid)?`${fid!==id?`<p class="small" style="margin:0 0 6px">No ArduLab, na mesma posição do teste <b>${T[fid].n}</b> (${T[fid].m.toLowerCase()}): a cinta, a corrente e a direção da força são as do desenho.</p>`:EXARDU.includes(id)?`<p class="small mute" style="margin:0 0 6px">O desenho mostra a extensão de joelho como exemplo. Abra o exercício pela tela do teste que você vai treinar para ver a posição dele.</p>`:''}<div class="figbox" style="margin-bottom:6px"><svg class="fig" id="exFig" data-fid="${fid}" viewBox="0 0 360 240"></svg></div><div class="row" style="justify-content:flex-end;margin:-2px 0 8px"><button class="chip" id="exSlow" style="min-height:28px">🐢 câmera lenta</button></div>`:''}
+ sheet(`<span class="tag" style="color:var(--acc)">Exercício</span><h2 style="margin:4px 0 6px">${E.n}</h2>${typeof FIG2!=='undefined'&&FIG2.has(fid)?`${fid!==id?`<p class="small" style="margin:0 0 6px">No ArduLab, na mesma posição do teste <b>${T[fid].n}</b> (${T[fid].m.toLowerCase()}): a cinta, a corrente e a direção da força são as do desenho.</p>`:EXARDU.includes(id)?`<p class="small mute" style="margin:0 0 6px">O desenho mostra a extensão de joelho como exemplo. Abra o exercício pela tela do teste que você vai treinar para ver a posição dele.</p>`:''}<div class="figbox" style="margin-bottom:6px"><svg class="fig" id="exFig" data-fid="${fid}" viewBox="0 0 360 240"></svg></div>`:''}
  ${E.x&&pre?`<div style="border:2px solid var(--bad);border-radius:12px;padding:10px;margin-bottom:8px;color:var(--bad)"><b>⚠️ Com o LCA rompido:</b> só faça com liberação do ortopedista ou do fisioterapeuta.</div>`:''}
  ${dose?box('📋 Quanto fazer',`<b style="font-size:18px">${dose}</b><div class="small" style="margin-top:4px">${doseTxt(dose)}</div>${E.des?`<div class="small" style="margin-top:4px"><b>Descanso:</b> ${E.des}</div>`:''}`):E.des?box('⏸️ Descanso',E.des):''}
  ${box('🎯 Para que serve',E.o)}
@@ -3528,15 +3528,14 @@ function fvInfo(key,id,cap){const c=fvCtx(id),[k,extra]=key.split(':');let [t,d]
 const FV={on:false};
 function figView(id){if(typeof FIG2==='undefined'||!FIG2.has(id))return;if(FV.on)figClose();const c=fvCtx(id);
  const el=document.createElement('div');el.id='figV';el.innerHTML=`<div class="fvIn"><div class="fvTop"><b>${esc(c.n||'Como fazer')}</b><button class="chip" id="fvX">Fechar ✕</button></div><svg id="fvS" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet"></svg>
- <div class="fvBar"><button class="chip" id="fvP">⏸ Pausar</button><button class="chip" id="fvSl">🐢 Câmera lenta</button><button class="chip" id="fvR">↻ Deitar</button>${T3D.includes(id)?`<button class="chip" data-3d="${id}" style="background:var(--acc);color:#fff;border-color:var(--acc)">🧊 Ver em 3D</button>`:''}<span class="small mute">Toque em qualquer parte do desenho</span></div><div id="fvI" class="fvInfo" style="display:none"></div></div>`;
+ <div class="fvBar"><button class="chip" id="fvR">↻ Deitar</button>${T3D.includes(id)?`<button class="chip" data-3d="${id}" style="background:var(--acc);color:#fff;border-color:var(--acc)">🧊 Ver em 3D</button>`:''}<span class="small mute">Toque em qualquer parte do desenho</span></div><div id="fvI" class="fvInfo" style="display:none"></div></div>`;
  document.body.appendChild(el);Object.assign(FV,{on:true,id,el,t:0,sp:1,pause:false,last:performance.now()});
  try{history.pushState({figv:1},'')}catch(e){}
  try{const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
  const svg=$('#fvS'),pb=$('#fvP'),sl=$('#fvSl');FV.rot=false;
  const inn=el.querySelector('.fvIn');const applyRot=()=>{if(!FV.on)return;const W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,land=W>H,on=FV.rot===null?!land:(FV.rot&&!land);el.classList.toggle('rot',on);Object.assign(inn.style,on?{left:W+'px',top:'0',width:H+'px',height:W+'px',transformOrigin:'top left',transform:'rotate(90deg)'}:{left:'0',top:'0',width:'100%',height:'100%',transformOrigin:'',transform:''})};setTimeout(applyRot,350);FV.onR=applyRot;addEventListener('resize',applyRot);
  $('#fvR').onclick=()=>{FV.rot=!el.classList.contains('rot');applyRot();$('#fvR').textContent=FV.rot?'↺ Em pé':'↻ Deitar'};
- const setP=p=>{FV.pause=p;pb.textContent=p?'▶ Continuar':'⏸ Pausar'};pb.onclick=()=>setP(!FV.pause);
- sl.onclick=()=>{FV.sp=FV.sp===1?.35:1;sl.textContent=FV.sp===1?'🐢 Câmera lenta':'Velocidade normal'};$('#fvX').onclick=()=>figClose(1);
+ const setP=p=>{FV.pause=p};$('#fvX').onclick=()=>figClose(1);
  svg.addEventListener('pointerdown',e=>{let hit=null;const tries=[[0,0],[8,0],[-8,0],[0,8],[0,-8],[12,12],[-12,12],[12,-12],[-12,-12],[16,0],[-16,0],[0,16],[0,-16]];
   for(const [dx,dy] of tries){const x=document.elementFromPoint(e.clientX+dx,e.clientY+dy);const g=x&&svg.contains(x)&&x.closest('[data-i]');if(g){hit=g.dataset.i;break}}
   const box=$('#fvI');if(!hit){box.style.display='none';return}
@@ -5550,7 +5549,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.8';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.9';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

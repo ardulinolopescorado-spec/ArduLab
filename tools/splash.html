@@ -1,8 +1,9 @@
 <div id="splash" aria-hidden="true"><style>
-#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 42%,#2a2f3a,#111318 70%);transition:opacity .45s ease}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#111318;transition:opacity .45s ease}#splash::before{content:'';position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 42%,#2a2f3a,#111318 70%);opacity:0;animation:spFill 1s .5s forwards}#splash .sw{position:relative}
 #splash.out{opacity:0;pointer-events:none}
 #splash .sw{display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-4vh)}
-#splash .bw{width:min(52vw,240px);aspect-ratio:1;position:relative;animation:spPop .8s cubic-bezier(.2,1.5,.4,1) both}
+#splash .sw.st{transition:none}#splash .sw.mv{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+#splash .bw{width:230px;max-width:62vw;aspect-ratio:1;position:relative}
 #splash .bw svg{width:100%;height:100%;overflow:visible}
 #splash .nm{display:flex;align-items:center;gap:6px;height:72px}
 #splash .ardu{display:flex;font:800 clamp(42px,12vw,62px)/1 'Barlow Condensed',system-ui,sans-serif;color:#f4f5f7;letter-spacing:.5px}
@@ -26,7 +27,6 @@
 #splash.wait .shine{animation:spShine 1.6s ease-in-out infinite}
 @keyframes spShine{0%{left:-60%;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:120%;opacity:0}}
 #splash.quick .ardu i,#splash.quick .lab,#splash.quick .lab .st,#splash.quick .lab .fl,#splash.quick .lab .bx,#splash.quick .cv,#splash.quick .tg{animation-delay:0s!important;animation-duration:.3s!important}
-#splash.quick .bw{animation-duration:.25s}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 <div class="sw">
@@ -47,6 +47,8 @@
  /* 1ª abertura do dia = animação completa; nas outras, versão curta */
  var day=new Date().toISOString().slice(0,10),full=true;try{full=localStorage.getItem('ardulab_splash_day')!==day;localStorage.setItem('ardulab_splash_day',day)}catch(e){}
  if(!full)s.classList.add('quick');
+ /* começa exatamente onde o Android mostra o ícone (centro da tela, mesmo tamanho) e só depois sobe: a troca fica sem pulo */
+ var sw=s.querySelector('.sw'),bw=s.querySelector('.bw');try{sw.classList.add('st');sw.style.transform='none';var r=bw.getBoundingClientRect(),dy=innerHeight/2-12-(r.top+r.height/2);sw.style.transform='translateY('+dy+'px)';void sw.offsetHeight;sw.classList.remove('st');setTimeout(function(){sw.classList.add('mv');sw.style.transform=''},full?650:150)}catch(e){}
  var MIN=full?4700:900,F0=full?[.8,2.0,3.5,4.1]:[.12,.35,.6,.82];
  function ease(a){return a<0?0:a>1?1:a*a*(3-2*a)}
  /* aperto: [começa, apertou, começa a soltar, soltou]; se o app ainda não abriu, repete o aperto a cada 2,2 s */

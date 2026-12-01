@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArduLab 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* VOICE: guia de academia, direto, em português simples
+   IDEA: um personagem num palco giratório, iluminado, mostrando o exercício como um treinador
+   PICTURE: o personagem 3D com cinta, corrente de elos, célula de carga, músculo aceso e o "fantasma" azul da direção da força
+   COLOUR and TYPE: palco grafite, laranja ArduLab para esforço, azul para direção, vermelho para músculo; Barlow
+   LAYOUT: palco no topo, controles logo abaixo, explicação do exercício em seguida */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe8,#111318);--card:light-dark(#fff,#1b1e25);--ink:light-dark(#191b20,#eef0f4);--mute:light-dark(#5d626d,#9aa0ab);--line:light-dark(#e2ddd3,#2a2e37);--acc:#ff6b1a;--blue:#2fa3ff;--mus:#ff4d5e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow',system-ui,sans-serif;overflow-x:clip}
+h1{font:700 28px/1.05 'Barlow Condensed',sans-serif;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 15px 'Barlow',sans-serif;min-height:44px;cursor:pointer}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.stage{position:relative;height:min(72vh,580px);min-height:380px;border-radius:18px;overflow:hidden;background:radial-gradient(110% 80% at 50% 100%,#3d4452,#1b1e26 55%,#111318);touch-action:none;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-50%);background:rgba(14,16,21,.86);color:#fff;font:600 12px 'Barlow',sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;border:1px solid rgba(255,255,255,.12)}
+.lb.m{color:#ff9aa4;border-color:rgba(255,77,94,.5)}
+.cap{position:absolute;left:12px;top:12px;z-index:2;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.cap b{background:var(--acc);color:#fff;font:700 17px 'Barlow Condensed',sans-serif;padding:6px 12px;border-radius:999px}
+.cap.rest b{background:#3a3f4b}
+.cap span{background:rgba(47,163,255,.18);color:#bfe2ff;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(47,163,255,.45)}
+.hint{position:absolute;right:12px;bottom:10px;color:#cfd3da;font-size:13px;opacity:.85;pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#cfd3da}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.b{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:600 14px 'Barlow',sans-serif;min-height:44px;cursor:pointer}
+.b.on{outline:2px solid var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.card h2{font:700 20px 'Barlow Condensed',sans-serif;margin:0 0 6px}
+ol,ul{margin:0;padding-left:20px}li{margin-bottom:4px}
+.dir{display:flex;gap:10px;align-items:flex-start;font-size:17px}.dir b{color:var(--blue)}
+.mus{color:var(--mus);font-weight:700}
+.small{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="display:flex;gap:10px;align-items:center;justify-content:space-between"><h1 id="ttl">Boneco 3D</h1><button class="b" id="x3d" aria-label="Fechar">✕ Fechar</button></div>
+<div class="small">Arraste para girar; dois dedos (ou a roda do mouse) para aproximar.</div>
+<div class="tabs" id="tabs"></div>
+<div class="stage" id="stage"><div class="load" id="load">Carregando o personagem 3D…</div><svg id="ln"></svg><div id="lbs"></div><div class="cap" id="cap"><b>PREPARE</b></div><div class="hint">↔ arraste para girar</div></div>
+<div class="ctl">
+ <button class="b" id="play">⏸ Pausar</button>
+ <button class="b" id="slow">🐢 Câmera lenta</button>
+ <button class="b" data-v="frente">Frente</button>
+ <button class="b" data-v="lado">Lado</button>
+ <button class="b" data-v="costas">Costas</button>
+ <button class="b" data-v="cima">De cima</button>
+ <button class="b on" id="lbl">Etiquetas</button>
+ <button class="b on" id="gho">Fantasma da direção</button>
+</div>
+<div class="card"><h2>O que puxar e para onde</h2><div class="dir" id="dir"></div><p class="small" style="margin:8px 0 0">No teste a corrente segura o movimento: o corpo quase não se mexe. O personagem azul transparente mostra para onde a força vai, como se não tivesse corrente.</p></div>
+<div class="card"><h2>Músculo trabalhado</h2><div id="mus"></div></div>
+<div class="card"><h2>Passo a passo</h2><ol id="steps"></ol></div>
+<div class="card"><h2>Erros comuns</h2><ul id="errs"></ul></div>
+<p class="small">Personagem: humano MakeHuman (CC0), montado com HumanForge.</p>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as SU from 'three/addons/utils/SkeletonUtils.js';
+const $=id=>document.getElementById(id),stage=$('stage');
+const v=(x,y,z)=>new THREE.Vector3(x,y,z),D=(x,y,z)=>v(x,y,z).normalize(),rad=Math.PI/180;
+/* ---------- exercícios: direções de cada parte do corpo (x = frente, y = cima, z = lado direito; esquerdo = -z) ---------- */
+const S={
+ kflex:{n:'Flexão de joelho',ground:'R',cam:[58,14,330],tgt:[40,55,-6],
+  dir:'Puxe o <b>calcanhar esquerdo para trás</b>, como se fosse dobrar o joelho, contra a corrente presa na frente.',
+  mus:'<span class="mus">Isquiotibiais</span> (bíceps femoral, semitendíneo e semimembranoso), atrás da coxa. A panturrilha ajuda um pouco.',
+  steps:['Sente no banco com o joelho a 90° e a coxa apoiada.','Prenda a cinta logo acima do tornozelo.','A corrente vai da cinta até a argola na frente, esticada e na altura do tornozelo.','Segure na borda do banco e mantenha o tronco parado.','Puxe o calcanhar para trás com tudo por 3 s e solte.'],
+  errs:['Levantar o quadril do banco.','Corrente frouxa ou torta.','Jogar o tronco para trás para ajudar.'],
+  musc:['hamL','calfL'],mus3:[{a:'LeftUpLeg',b:'LeftLeg',t:[.12,.88],side:'back',r:5.2,w:1.35,d:5},{a:'LeftLeg',b:'LeftFoot',t:[.1,.55],side:'back',r:3.6,w:1.2,d:4,k:.6}],
+  pose(mv,e,t){const a=62*mv*rad,br=Math.sin(t*1.7)*.012;return {spine:D(-.1+.05*e,1,0),head:D(.08,1,0),
+   L:{up:D(1,.03,-.06),leg:D(-Math.sin(a),-Math.cos(a),0),foot:D(Math.cos(a),-Math.sin(a)-.05,0),arm:D(.28,-1,-.18),fore:D(.7,-1,.02)},
+   R:{up:D(1,.03,.06),leg:D(.02,-1,0),foot:D(1,-.05,0),arm:D(.28,-1,.18),fore:D(.7,-1,-.02)},breath:br}},
+  props(K){const st=K.ankleL.clone().add(v(5,1,0)),ring=v(K.ankleL.x+88,K.ankleL.y+1,K.ankleL.z),top=K.hips.y-9;
+   return {boxes:[[K.hips.x-28,K.hips.x+24,top-5,top,-24,24,'pad'],[K.hips.x-28,K.hips.x+24,top-9,top-5,-24,24,'wood'],[K.hips.x-26,K.hips.x-21,0,top-9,-22,-17,'wood'],[K.hips.x-26,K.hips.x-21,0,top-9,17,22,'wood'],[K.hips.x+19,K.hips.x+24,0,top-9,-22,-17,'wood'],[K.hips.x+19,K.hips.x+24,0,top-9,17,22,'wood'],[ring.x+2,ring.x+8,0,ring.y+20,ring.z-3,ring.z+3,'post'],[ring.x-6,ring.x+16,0,1.5,ring.z-11,ring.z+11,'post']],
+    strap:[K.ankleL,K.kneeL],chain:[st,ring],ring,arrow:[K.ankleL.clone().add(v(-8,6,-9)),v(-1,0,0)],
+    labels:[[st,'cinta no tornozelo',[-80,36]],['cell','célula de carga',[0,-42]],[st.clone().lerp(ring,.84),'corrente esticada',[0,34]],[ring,'argola presa',[30,-36]],[K.hipL.clone().lerp(K.kneeL,.55).add(v(0,-7,0)),'isquiotibiais',[-30,-70],1]]}}},
+ row:{n:'Remada (puxar para trás)',ground:'LR',cam:[128,12,400],tgt:[50,105,0],
+  dir:'Puxe a <b>alça na direção do peito</b>, levando os cotovelos para trás e juntando as escápulas. A corrente vai reta até o poste na frente.',
+  mus:'<span class="mus">Latíssimo do dorso</span> e <span class="mus">romboides</span> (costas), com <span class="mus">bíceps</span> e deltoide posterior ajudando.',
+  steps:['Fique de pé de frente para o poste, um pé um pouco à frente do outro.','Segure a alça com as duas mãos, braços quase esticados, na altura do peito.','A corrente sai do meio da alça até a argola, reta e na horizontal.','Tronco firme, sem inclinar para trás.','Puxe com tudo por 3 s, juntando as escápulas, e solte.'],
+  errs:['Inclinar o corpo para trás em vez de puxar com as costas.','Subir os ombros perto das orelhas.','Corrente apontando para cima ou para baixo.'],
+  musc:['lats','rhom','bicL','bicR'],mus3:[{f:K=>[K.spine2.clone().add(v(-9,2,-8)),K.spine0.clone().add(v(-6,0,-6))],r:4.8,w:1.7},{f:K=>[K.spine2.clone().add(v(-9,2,8)),K.spine0.clone().add(v(-6,0,6))],r:4.8,w:1.7},{f:K=>[K.spine2.clone().add(v(-11,6,-7)),K.spine2.clone().add(v(-11,6,7))],r:3,w:1},{a:'LeftArm',b:'LeftForeArm',t:[.2,.85],side:'front',r:2.6,w:1,d:3.2,k:.7},{a:'RightArm',b:'RightForeArm',t:[.2,.85],side:'front',r:2.6,w:1,d:3.2,k:.7}],
+  pose(mv,e,t){const k=mv,br=Math.sin(t*1.7)*.012;const arm=s=>D(1-1.75*k,-.18-.4*k,s*(.16+.22*k)),fore=s=>D(1,.02+.22*k,-s*(.42-.12*k));
+   return {spine:D(-.02,1,0),head:D(.04,1,0),L:{up:D(.14,-1,-.05),leg:D(-.03,-1,-.02),foot:D(1,-.02,-.04),arm:arm(-1),fore:fore(-1)},R:{up:D(-.12,-1,.05),leg:D(-.06,-1,.02),foot:D(1,-.02,.06),arm:arm(1),fore:fore(1)},breath:br}},
+  props(K){const h=K.handL.clone().lerp(K.handR,.5).add(v(4,0,0)),ring=v(h.x+92,h.y,0);return {boxes:[[ring.x+2,ring.x+9,0,ring.y+38,-3.5,3.5,'post'],[ring.x-8,ring.x+18,0,1.5,-13,13,'post']],handle:[K.handL.clone().add(v(3,0,-3)),K.handR.clone().add(v(3,0,3))],chain:[h,ring],ring,arrow:[K.elbowR.clone().add(v(-8,8,8)),v(-1,0,0)],
+   labels:[[h,'alça nas duas mãos',[-10,-60]],['cell','célula de carga',[0,-42]],[h.clone().lerp(ring,.84),'corrente reta',[0,34]],[ring,'argola no poste',[24,40]],[K.spine.clone().add(v(-12,6,9)),'costas (latíssimo)',[40,70],1]]}}},
+ hadd:{n:'Adução de quadril (perna para dentro)',ground:'R',cam:[-28,12,400],tgt:[4,80,-30],
+  dir:'Puxe a <b>perna esquerda para dentro</b>, na direção da outra perna. A corrente fica presa do lado de fora (esquerdo) e estica quando você puxa para dentro.',
+  mus:'<span class="mus">Adutores</span> (adutor longo, curto e magno) e grácil, na parte de dentro da coxa.',
+  steps:['Fique de pé com o poste do lado esquerdo, segurando o apoio com a mão direita.','Prenda a cinta logo acima do tornozelo esquerdo.','A corrente sai do lado de fora do tornozelo até a argola baixa do poste, na horizontal.','Perna esquerda um pouco aberta, joelho esticado, quadril reto.','Puxe a perna para dentro com tudo por 3 s e solte.'],
+  errs:['Inclinar o tronco para o lado.','Girar o pé para fora.','Corrente presa alta demais.'],
+  musc:['addL'],mus3:[{a:'LeftUpLeg',b:'LeftLeg',t:[.05,.75],side:'inner',r:4.8,w:1.25,d:4.5}],
+  pose(mv,e,t){const b=(14-20*mv)*rad,br=Math.sin(t*1.7)*.012;return {spine:D(0,1,.03),head:D(.04,1,0),
+   L:{up:D(.02,-1,-Math.tan(b)),leg:D(.0,-1,-Math.tan(b)),foot:D(1,-.03,-.05),arm:D(.04,-1,-.14),fore:D(.15,-1,-.06)},
+   R:{up:D(-.02,-1,.02),leg:D(-.02,-1,.01),foot:D(1,-.03,.06),arm:D(.2,-.55,.75),fore:D(.35,.05,.6)},breath:br}},
+  props(K){const st=K.ankleL.clone().add(v(2,1,-6)),ring=v(st.x,st.y,K.ankleL.z-92),hb=K.handR.clone(),sup=v(hb.x,0,hb.z+16);return {boxes:[[ring.x-3.5,ring.x+3.5,0,ring.y+16,ring.z-9,ring.z-2,'post'],[ring.x-12,ring.x+12,0,1.5,ring.z-16,ring.z+6,'post'],[sup.x-3,sup.x+3,0,hb.y+2,sup.z-3,sup.z+3,'post'],[sup.x-10,sup.x+10,0,1.5,sup.z-10,sup.z+10,'post']],bar:[hb.clone().add(v(0,2,-6)),v(sup.x,hb.y+2,sup.z)],strap:[K.ankleL,K.kneeL],chain:[st,ring],ring,arrow:[K.ankleL.clone().add(v(-3,14,-8)),v(0,0,1)],
+   labels:[[st,'cinta no tornozelo',[50,40]],['cell','célula de carga',[0,-44]],[st.clone().lerp(ring,.8),'corrente',[0,34]],[ring,'argola baixa (lado de fora)',[0,-40]],[K.hipL.clone().lerp(K.kneeL,.4).add(v(0,0,5)),'adutores',[-80,0],1],[K.handR,'segura no apoio',[30,-34]]]}}}
+};
+/* ---------- cena ---------- */
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,1,4000);
+scene.add(new THREE.HemisphereLight(0xe8efff,0x3a3328,1.0));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(140,280,180);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:10,far:800});sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;scene.add(sun);
+const rim=new THREE.DirectionalLight(0xffc49a,1.1);rim.position.set(-220,150,-180);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(200,72),new THREE.MeshStandardMaterial({color:0x2c303a,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const edge=new THREE.Mesh(new THREE.RingGeometry(196,200,72),new THREE.MeshBasicMaterial({color:0xff6b1a,transparent:true,opacity:.35}));edge.rotation.x=-Math.PI/2;edge.position.y=.2;scene.add(edge);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));
+const MAT={wood:M(0x8a6444,{roughness:.75}),pad:M(0x2a2d33,{roughness:.7}),post:M(0x6b7480,{metalness:.6,roughness:.35}),chain:M(0xc9d0d8,{metalness:.9,roughness:.25}),chainOn:M(0xffc08a,{metalness:.7,roughness:.25,emissive:0xff6b1a,emissiveIntensity:.25}),cell:M(0xff6b1a,{metalness:.4,roughness:.35}),strap:M(0x15171c,{roughness:.9}),blue:new THREE.MeshBasicMaterial({color:0x2fa3ff})};
+const mesh=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
+const props=new THREE.Group();scene.add(props);
+const links=new THREE.InstancedMesh(new THREE.TorusGeometry(1.35,.42,8,14),MAT.chain,90);links.castShadow=true;scene.add(links);
+const cell=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(9,6.5,3),MAT.cell);b.castShadow=true;const s1=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.4,3.2),MAT.pad);s1.position.y=.9;const s2=s1.clone();s2.position.y=-.9;const w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,4,8),MAT.strap);w.position.set(-3,4.5,0);cell.add(b,s1,s2,w);scene.add(cell)}
+const ringM=mesh(new THREE.TorusGeometry(2.6,.6,10,20),MAT.chain),strap=mesh(new THREE.TorusGeometry(5.4,1.6,10,28),MAT.strap),dring=mesh(new THREE.TorusGeometry(1.8,.45,8,16),MAT.chain);
+const handle=mesh(new THREE.CylinderGeometry(1.6,1.6,1,16),MAT.strap),bar=mesh(new THREE.CylinderGeometry(1.4,1.4,1,16),MAT.post);
+const arrow=new THREE.Group();{const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,18,12),MAT.blue);sh.position.y=9;const hd=new THREE.Mesh(new THREE.ConeGeometry(3.2,8,16),MAT.blue);hd.position.y=22;arrow.add(sh,hd);scene.add(arrow)}
+/* ---------- personagem ---------- */
+const COL={skin:new THREE.Color(0xe2a984),shirt:new THREE.Color(0x2f62c9),shirt2:new THREE.Color(0x214a9e),shorts:new THREE.Color(0x1f2430),sock:new THREE.Color(0xf4f4f4),shoe:new THREE.Color(0xf7f7f7),sole:new THREE.Color(0xff6b1a),hair:new THREE.Color(0x2a1d15),red:new THREE.Color(0xff2a3d)};
+function region(bn,p,n){if(/Head|Neck/.test(bn)){if(bn!=='Neck'&&(p.y>169||(p.y>158&&n.z<-.2)))return 'hair';return 'skin'}
+ if(/Spine|Shoulder/.test(bn))return p.y<108?'shorts':'shirt';
+ if(/Arm$/.test(bn)&&!/Fore/.test(bn))return Math.abs(p.x)<29?'shirt':'skin';
+ if(/ForeArm|Hand/.test(bn))return 'skin';if(bn==='Hips')return 'shorts';
+ if(/UpLeg/.test(bn))return p.y>68?'shorts':'skin';if(/Leg$/.test(bn))return p.y<15?'sock':'skin';
+ if(/Foot|Toe/.test(bn))return p.y<1.6?'sole':'shoe';return 'skin'}
+let BP={};const yr=(a,b,t)=>BP[a].y+(BP[b].y-BP[a].y)*t;
+const MUS={hamL:(b,p,n)=>b==='LeftUpLeg'&&n.z<-.15&&p.y>yr('LeftLeg','LeftUpLeg',.12)&&p.y<yr('LeftLeg','LeftUpLeg',.85)?Math.min(1,(-n.z-.15)*2.2):0,
+ calfL:(b,p,n)=>b==='LeftLeg'&&n.z<-.15&&p.y>yr('LeftFoot','LeftLeg',.35)&&p.y<yr('LeftFoot','LeftLeg',.92)?Math.min(1,(-n.z-.15)*2)*.7:0,
+ lats:(b,p,n)=>/Spine/.test(b)&&n.z<-.1&&Math.abs(p.x)>4&&p.y>yr('Spine','Spine2',.05)&&p.y<yr('Spine2','Neck',.6)?Math.min(1,(-n.z-.1)*2)*Math.min(1,(Math.abs(p.x)-4)/6):0,
+ rhom:(b,p,n)=>b==='Spine2'&&n.z<-.45&&Math.abs(p.x)<9&&p.y>BP.Spine2.y?1:0,
+ bicL:(b,p,n)=>b==='LeftArm'&&n.z>.25?Math.min(1,(n.z-.25)*2):0,
+ bicR:(b,p,n)=>b==='RightArm'&&n.z>.25?Math.min(1,(n.z-.25)*2):0,
+ addL:(b,p,n)=>b==='LeftUpLeg'&&n.x<-.3&&p.y>yr('LeftLeg','LeftUpLeg',.15)&&p.y<yr('LeftLeg','LeftUpLeg',.95)?Math.min(1,(-n.x-.3)*2.2):0};
+let model,ghost,bones={},gbones={},skins=[],bind={},gbind={},FOOTY=8.6;
+/* músculo em "raio-x": cópia do corpo que só acende nas áreas do músculo, vista através da roupa e do banco */
+function prepXray(sm){const g=sm.geometry,P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,names=sm.skeleton.bones.map(b=>b.name.replace(/^mixamorig:?/,'')),n=P.count,p=v(0,0,0),nn=v(0,0,0),dom=new Array(n);
+ for(let i=0;i<n;i++){let bi=0,bw=-1;const ws=[SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i)],is=[SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i)];for(let k=0;k<4;k++){if(ws[k]>bw){bw=ws[k];bi=is[k]}}dom[i]=names[bi]}
+ const mask={};Object.keys(MUS).forEach(k=>{const idx=[],w=[];for(let i=0;i<n;i++){p.fromBufferAttribute(P,i).applyMatrix4(sm.matrixWorld).multiplyScalar(100);nn.fromBufferAttribute(N,i);const f=MUS[k](dom[i],p,nn);if(f>0){idx.push(i);w.push(f)}}mask[k]={idx,w}});
+ const g2=g.clone();g2.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));const xr=new THREE.SkinnedMesh(g2,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false}));xr.renderOrder=20;xr.frustumCulled=false;sm.parent.add(xr);xr.bind(sm.skeleton,sm.bindMatrix);
+ skins.push({mask,xr})}
+function boneMap(root,o,b0){root.traverse(b=>{if(b.isBone){const k=b.name.replace(/^mixamorig:?/,'');o[k]=b;b0[k]={q:b.quaternion.clone(),p:b.position.clone()}}})}
+const tq=new THREE.Quaternion(),pq=new THREE.Quaternion(),wq=new THREE.Quaternion(),A=v(0,0,0),Bv=v(0,0,0);
+function aim(b,c,dir){b.updateWorldMatrix(true,false);c.updateWorldMatrix(false,false);b.getWorldPosition(A);c.getWorldPosition(Bv);const cur=Bv.sub(A).normalize();tq.setFromUnitVectors(cur,dir);b.getWorldQuaternion(wq);b.parent.getWorldQuaternion(pq);b.quaternion.copy(pq.invert().multiply(tq.multiply(wq)));b.updateMatrixWorld(true)}
+function applyPose(root,bs,b0,P,ground,place){Object.keys(b0).forEach(k=>{bs[k].quaternion.copy(b0[k].q);bs[k].position.copy(b0[k].p)});root.position.set(0,0,0);root.updateMatrixWorld(true);
+ const sp=P.spine.clone();sp.y+=P.breath;aim(bs.Spine,bs.Neck,sp.normalize());aim(bs.Neck,bs.Head,P.head);
+ [['L','Left'],['R','Right']].forEach(([s,n])=>{const Q=P[s];aim(bs[n+'UpLeg'],bs[n+'Leg'],Q.up);aim(bs[n+'Leg'],bs[n+'Foot'],Q.leg);aim(bs[n+'Foot'],bs[n+'ToeBase'],Q.foot);aim(bs[n+'Arm'],bs[n+'ForeArm'],Q.arm);aim(bs[n+'ForeArm'],bs[n+'Hand'],Q.fore)});
+ if(place)root.position.copy(place);else{let y=1e9;ground.split('').forEach(s=>{const f=s==='L'?'Left':'Right';bs[f+'Foot'].getWorldPosition(A);y=Math.min(y,A.y)});root.position.set(0,FOOTY-y,0)}
+ root.updateMatrixWorld(true);return root.position.clone()}
+const KK=()=>{const g=k=>{const p=v(0,0,0);bones[k].getWorldPosition(p);return p};return {hips:g('Hips'),spine:g('Spine1'),spine0:g('Spine'),spine2:g('Spine2'),neck:g('Neck'),hipL:g('LeftUpLeg'),kneeL:g('LeftLeg'),ankleL:g('LeftFoot'),hipR:g('RightUpLeg'),kneeR:g('RightLeg'),ankleR:g('RightFoot'),handL:g('LeftHand'),handR:g('RightHand'),elbowL:g('LeftForeArm'),elbowR:g('RightForeArm')}};
+/* ---------- músculos em raio-x (formas anatômicas presas aos ossos) ---------- */
+const SPG=(()=>{const pts=[];const rs=[.12,.6,.95,1,.85,.45,.1];for(let i=0;i<=20;i++){const t=i/20,k=t*(rs.length-1),j=Math.min(rs.length-2,Math.floor(k)),f=k-j;pts.push(new THREE.Vector2(rs[j]+(rs[j+1]-rs[j])*f,t))}return new THREE.LatheGeometry(pts,24)})();
+const MUSM=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(SPG,new THREE.MeshBasicMaterial({color:0xff2a3d,transparent:true,opacity:.5,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=30;m.frustumCulled=false;scene.add(m);const c=new THREE.Mesh(SPG,new THREE.MeshBasicMaterial({color:0xff5566,transparent:true,opacity:.35,depthWrite:false}));c.renderOrder=29;scene.add(c);MUSM.push([m,c])}
+function musUpd(list,k){MUSM.forEach(([m,c],i)=>{const d=list&&list[i];m.visible=c.visible=!!d;if(!d)return;let A,B;
+ if(d.f){[A,B]=d.f(KK())}else{const a=v(0,0,0),b=v(0,0,0);bones[d.a].getWorldPosition(a);bones[d.b].getWorldPosition(b);const dir=b.clone().sub(a).normalize();let off=new THREE.Vector3().crossVectors(dir,v(0,0,1)).normalize();
+  if(d.side==='front')off.negate();if(d.side==='inner')off=v(0,0,/Left/.test(d.a)?1:-1);if(d.side==='outer')off=v(0,0,/Left/.test(d.a)?-1:1);A=a.clone().lerp(b,d.t[0]).addScaledVector(off,d.d);B=a.clone().lerp(b,d.t[1]).addScaledVector(off,d.d)}
+ const L=B.clone().sub(A),q2=new THREE.Quaternion().setFromUnitVectors(v(0,1,0),L.clone().normalize()),kk=(d.k||1)*(.35+.65*k);
+ [m,c].forEach(o=>{o.position.copy(A);o.quaternion.copy(q2);o.scale.set(d.r,L.length(),d.r*(d.w||1))});m.material.opacity=.25+.5*kk;c.material.opacity=.15+.35*kk})}
+/* ---------- corrente ---------- */
+const mm=new THREE.Matrix4(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),sc1=v(1,1,1),X=v(1,0,0),Y=v(0,1,0);
+function chainUpd(a,b,e){const d=v(0,0,0).subVectors(b,a),L=d.length(),n=Math.min(90,Math.floor(L/2.15)),dir=d.clone().normalize(),sag=4*(1-e);let k=0;
+ cell.position.copy(a.clone().lerp(b,.5).add(v(0,-sag,0)));cell.quaternion.setFromUnitVectors(X,dir);
+ for(let i=0;i<n;i++){const t=(i+.5)/n;if(Math.abs(t-.5)<.07)continue;const p=a.clone().lerp(b,t).add(v(0,-sag*4*t*(1-t),0));q.setFromUnitVectors(X,dir);q2.setFromAxisAngle(X,i%2?Math.PI/2:0);q.multiply(q2);mm.compose(p,q,sc1);links.setMatrixAt(k++,mm)}
+ links.count=k;links.instanceMatrix.needsUpdate=true;links.material=e>.3?MAT.chainOn:MAT.chain}
+function rod(o,a,b){const d=v(0,0,0).subVectors(b,a);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(Y,d.clone().normalize());o.scale.set(1,d.length(),1)}
+/* ---------- câmera, ciclo e desenho ---------- */
+const VIEWS={frente:[0,8],lado:[90,8],costas:[180,8],cima:[35,62]};
+let C={yaw:58,pitch:14,dist:330},key='kflex',TT=0,playing=true,speed=1,showL=true,showG=true,last=performance.now(),W=0,H=0,ready=false;
+function size(){W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
+function setCam(){const t=S[key].tgt,y=C.yaw*rad,p=C.pitch*rad,k=W<H?1.2:1;cam.position.set(t[0]+C.dist*k*Math.cos(p)*Math.cos(y),t[1]+C.dist*k*Math.sin(p),t[2]+C.dist*k*Math.cos(p)*Math.sin(y));cam.lookAt(t[0],t[1],t[2])}
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function phase(t){const u=t%8;if(u<1.6)return {e:0,g:0,txt:'PREPARE: CORRENTE ESTICADA'};if(u<2.1)return {e:ease((u-1.6)/.5),g:ease((u-1.6)/.5)*.15,txt:'PUXA COM TUDO 3 s'};
+ if(u<5.1){const w=(u-2.1)/3;return {e:1,g:Math.sin(Math.PI*Math.min(1,w*1.15)),txt:'PUXA COM TUDO 3 s',sub:1}}if(u<5.6)return {e:1-ease((u-5.1)/.5),g:0,txt:'SOLTA'};return {e:0,g:0,txt:'DESCANSA'}}
+let pr0=null;
+function frame(now){requestAnimationFrame(frame);if(!ready)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(playing)TT+=dt*speed;const s=S[key],ph=phase(TT);
+ const place=applyPose(model,bones,bind,s.pose(ph.e*.12,ph.e,TT),s.ground);const K=KK();const pr=s.props(K);
+ ghost.visible=showG&&ph.g>.02;if(ghost.visible)applyPose(ghost,gbones,gbind,s.pose(Math.max(ph.g,.12),ph.e,TT),s.ground,place);
+ props.clear();pr.boxes.forEach(([x0,x1,y0,y1,z0,z1,m])=>{const o=new THREE.Mesh(BOX,MAT[m]);o.scale.set(x1-x0,y1-y0,z1-z0);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;props.add(o)});
+ chainUpd(pr.chain[0],pr.chain[1],ph.e);ringM.position.copy(pr.ring);ringM.rotation.y=Math.PI/2;
+ strap.visible=dring.visible=!!pr.strap;if(pr.strap){const [a,b]=pr.strap,ax=b.clone().sub(a).normalize();strap.position.copy(a).addScaledVector(ax,4);strap.quaternion.setFromUnitVectors(v(0,0,1),ax);dring.position.copy(pr.chain[0]);dring.quaternion.setFromUnitVectors(v(0,0,1),v(0,1,0))}
+ handle.visible=!!pr.handle;if(pr.handle)rod(handle,...pr.handle);bar.visible=!!pr.bar;if(pr.bar)rod(bar,...pr.bar);
+ arrow.visible=ph.e>.15;if(arrow.visible){arrow.position.copy(pr.arrow[0]);arrow.quaternion.setFromUnitVectors(Y,pr.arrow[1]);arrow.scale.setScalar(.6+.4*ph.e)}
+ const k=ph.e*(.85+.15*Math.sin(TT*6));musUpd(s.mus3,k);
+ setCam();R.render(scene,cam);
+ let h='',l='';if(showL)pr.labels.forEach(([p,t,off,mu])=>{const P=(p==='cell'?cell.position:p).clone().project(cam);if(P.z>1)return;const x=(P.x*.5+.5)*W,y=(-P.y*.5+.5)*H,X2=x+off[0],Y2=y+off[1];l+=`<line x1="${x}" y1="${y}" x2="${X2}" y2="${Y2}" stroke="rgba(255,255,255,.6)" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`;h+=`<div class="lb${mu?' m':''}" style="left:${X2}px;top:${Y2}px">${t}</div>`});
+ $('lbs').innerHTML=h;$('ln').innerHTML=l;$('cap').innerHTML=`<b>${ph.txt}</b>${ph.sub&&showG?'<span>azul transparente = para onde vai a força</span>':''}`;$('cap').className='cap'+(ph.e<.05?' rest':'')}
+const BOX=new THREE.BoxGeometry(1,1,1);
+const tabs=$('tabs');tabs.innerHTML=Object.keys(S).map(k=>`<button class="tab" data-k="${k}">${S[k].n}</button>`).join('');
+function pick(k){key=k;TT=0;const c=S[k].cam;C.yaw=c[0];C.pitch=c[1];C.dist=c[2];tabs.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));const s=S[k];$('ttl').textContent=s.n;$('dir').innerHTML='<span style="font-size:24px;color:var(--blue)">➜</span><span>'+s.dir+'</span>';$('mus').innerHTML=s.mus;$('steps').innerHTML=s.steps.map(x=>`<li>${x}</li>`).join('');$('errs').innerHTML=s.errs.map(x=>`<li>${x}</li>`).join('')}
+tabs.onclick=e=>{const b=e.target.closest('.tab');if(b)pick(b.dataset.k)};
+$('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ Pausar':'▶ Continuar'};
+$('slow').onclick=e=>{speed=speed===1?.35:1;e.target.classList.toggle('on',speed<1)};
+$('lbl').onclick=e=>{showL=!showL;e.target.classList.toggle('on',showL)};
+$('gho').onclick=e=>{showG=!showG;e.target.classList.toggle('on',showG)};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const [y,p]=VIEWS[b.dataset.v];C.yaw=y;C.pitch=p});
+const pts=new Map();let pd=0;
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId);if(pts.size===1){C.yaw+=(e.clientX-o[0])*.5;C.pitch=Math.max(-5,Math.min(80,C.pitch+(e.clientY-o[1])*.35))}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)C.dist=Math.max(110,Math.min(650,C.dist*pd/d));pd=d}});
+const up_=e=>{pts.delete(e.pointerId);pd=0};stage.addEventListener('pointerup',up_);stage.addEventListener('pointercancel',up_);
+stage.addEventListener('wheel',e=>{e.preventDefault();C.dist=Math.max(110,Math.min(650,C.dist*(e.deltaY>0?1.08:.93)))},{passive:false});
+stage.prepend(R.domElement);new ResizeObserver(size).observe(stage);size();{const t=new URLSearchParams(location.search).get('t');if(t&&S[t]){pick(t);tabs.style.display='none'}else pick('kflex')}requestAnimationFrame(frame);
+$('x3d').onclick=()=>{try{parent.postMessage({ardu3d:'close'},'*')}catch(e){}if(parent===window)history.back()};
+fetch('3d/human.glb').then(r=>{if(!r.ok)throw new Error('modelo '+r.status);return r.arrayBuffer()}).then(buf=>{
+ new GLTFLoader().parse(buf,'',g=>{model=g.scene;model.scale.setScalar(100);model.rotation.y=Math.PI/2;
+  model.updateMatrixWorld(true);const bodies=[];model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(o.isSkinnedMesh&&o.geometry.attributes.position.count>1500)bodies.push(o)}});
+  ghost=SU.clone(model);ghost.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({color:0x2fa3ff,transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:6,polygonOffsetUnits:6});o.castShadow=false;o.renderOrder=5}});
+  const s0=model.scale.x;model.scale.setScalar(1);model.rotation.y=0;model.updateMatrixWorld(true);model.traverse(b=>{if(b.isBone){const p=v(0,0,0);b.getWorldPosition(p);BP[b.name.replace(/^mixamorig:?/,'')]=p.multiplyScalar(100)}});model.scale.setScalar(s0);model.rotation.y=Math.PI/2;model.updateMatrixWorld(true);
+  const wrap=new THREE.Group(),gw=new THREE.Group();wrap.add(model);gw.add(ghost);scene.add(wrap,gw);
+  boneMap(model,bones,bind);boneMap(ghost,gbones,gbind);model.rotation.y=0;model.updateMatrixWorld(true);const fp=v(0,0,0);bones.LeftFoot.getWorldPosition(fp);FOOTY=fp.y;model.rotation.y=Math.PI/2;
+  $('load').remove();ready=true},err=>{$('load').textContent='Não consegui abrir o personagem: '+err})}).catch(e=>{$('load').textContent='Não consegui baixar o personagem 3D (precisa de internet na primeira vez). '+e.message})
+</script>
+</body>
+</html>

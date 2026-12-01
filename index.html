@@ -241,6 +241,11 @@ button:active,.li:active,.gi:active{transform:scale(.96)}
 .figbox{position:relative;overflow:hidden}
 .figbox svg.fig{position:relative;z-index:1}.figbox::before{pointer-events:none;content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,107,26,.10),transparent 30%);animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+#gdIc .gdup{animation:gdUp 1.15s ease-in-out infinite}@keyframes gdUp{0%{transform:translateY(3px);opacity:0}35%{opacity:1}70%{transform:translateY(-2.5px);opacity:1}100%{transform:translateY(-4px);opacity:0}}
+#gdIc .gd-sync path:first-child{animation:gdGlow 1.15s ease-in-out infinite}@keyframes gdGlow{50%{stroke:#2fa3ff}}
+#gdIc .gdwait{animation:gdBr 2.4s ease-in-out infinite}@keyframes gdBr{50%{opacity:.35}}
+#gdIc .gdok{stroke-dasharray:12;stroke-dashoffset:12;animation:gdDraw .6s .1s ease-out forwards}@keyframes gdDraw{to{stroke-dashoffset:0}}
+#gdIc .gd-erro{animation:gdShake .45s ease-in-out 1}@keyframes gdShake{20%,60%{transform:translateX(-1.5px)}40%,80%{transform:translateX(1.5px)}}
 .li{animation:enter .35s ease backwards}
 .list .li:nth-child(2){animation-delay:.04s}.list .li:nth-child(3){animation-delay:.08s}.list .li:nth-child(4){animation-delay:.12s}.list .li:nth-child(5){animation-delay:.16s}.list .li:nth-child(n+6){animation-delay:.2s}
 .live.hot{box-shadow:inset 0 0 calc(var(--fx,0)*60px) calc(var(--fx,0)*6px) rgba(255,107,26,.45)}
@@ -311,7 +316,7 @@ body:has(.live.focus) #askFab{display:none}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 <div class="sw">
- <div class="bw"><svg viewBox="0 0 512 512"><defs><filter id="spPinch" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feImage id="spMap" x="0" y="0" width="512" height="512" preserveAspectRatio="none" result="m"/><feDisplacementMap id="spDisp" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+ <div class="bw"><svg viewBox="0 0 512 512"><defs><filter id="spPinch" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512" color-interpolation-filters="sRGB"><feImage id="spMap" x="0" y="0" width="512" height="512" preserveAspectRatio="none" result="m"/><feDisplacementMap id="spDisp" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
  <g id="spBall" style="transform-origin:256px 256px"><image href="icon-512.png" width="512" height="512" filter="url(#spPinch)"/></g></svg></div>
  <div class="nm"><i class="shine"></i><span class="ardu"><i style="animation-delay:1.0s">A</i><i style="animation-delay:1.14s">r</i><i style="animation-delay:1.28s">d</i><i style="animation-delay:1.42s">u</i></span>
  <svg class="lab" viewBox="0 0 112 74"><rect class="bx" x="2" y="4" width="108" height="66" rx="14"/><text class="fl" x="56" y="58" text-anchor="middle">Lab</text><text class="st" x="56" y="58" text-anchor="middle">Lab</text></svg></div>
@@ -5512,8 +5517,9 @@ function gdLine(){if(inClaude())return 'Aqui dentro do claude.ai o Drive não é
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-gdacc]');if(!a)return;e.preventDefault();GD.email='';GD.tok=null;gdSave();gdPaint();toast('Na próxima sincronização o Google vai perguntar qual conta usar');gdSync(true)});
 function gdPaint(){const e=$('#gdLine');if(e)e.innerHTML=gdLine();const b=$('#gdIc');if(!b)return;const on=GD.on&&gdCan();b.style.display=on?'':'none';if(!on)return;
  const st=GD.busy?'sync':GD.st,col=st==='ok'?'var(--good)':st==='erro'?'var(--bad)':st==='sync'||st==='sincronizando'?'#2fa3ff':'var(--warn)';
- const mark=st==='ok'?'<path d="M9 13.5l2 2 4-4" stroke="'+col+'"/>':st==='erro'?'<path d="M12 10v3.5M12 16v.2" stroke="'+col+'"/>':'<path d="M12 16v-5M9.8 13.2 12 11l2.2 2.2" stroke="'+col+'"/>';
- b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${st==='sync'||st==='sincronizando'?'style="animation:spin 1.2s linear infinite"':''}><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.3 9.1 4.5 4.5 0 0 0 7 18z"/>${mark}</svg>`;
+ const sy=st==='sync'||st==='sincronizando',mark=st==='ok'?'<path class="gdok" d="M9 13.5l2 2 4-4" stroke="'+col+'"/>':st==='erro'?'<path d="M12 10v3.5M12 16v.2" stroke="'+col+'"/>':sy?'<g class="gdup"><path d="M12 16v-5M9.8 13.2 12 11l2.2 2.2" stroke="'+col+'"/></g>':'<g class="gdwait"><path d="M12 16v-5M9.8 13.2 12 11l2.2 2.2" stroke="'+col+'"/></g>';
+ /* animações suaves: sincronizando = setinha subindo para a nuvem; precisa de toque = respira devagar; ok = o ✓ se desenha; erro = balança uma vez */
+ b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="gd-${sy?'sync':st}"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.3 9.1 4.5 4.5 0 0 0 7 18z"/>${mark}</svg>`;
  b.title=st==='ok'?'Drive: sincronizado':st==='erro'?'Drive: erro (toque para tentar)':'Drive: toque para salvar agora';b.style.color=col}
 function gdCard(){return `<section class="card" id="gdCard"><h3>Sincronizar pelo Google Drive</h3><p class="small" style="margin:6px 0" id="gdLine">${gdLine()}</p>
  ${gdCan()?`<label class="field">Client ID do Google<input id="gdCid" value="${esc(GD.cid||'')}" placeholder="xxxx.apps.googleusercontent.com"></label><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="gdGo">${GD.on?'Sincronizar agora':'Conectar ao Drive'}</button>${GD.on?'<button class="btn ghost" id="gdOff">Desligar neste aparelho</button>':''}</div>${GD.on?`<label class="row" style="gap:8px;margin-top:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="gdAuto" ${GD.auto!==false?'checked':''} style="width:20px;height:20px;margin-top:2px"><span class="small"><b>Salvar automaticamente</b> (recomendado). Desligado, só salva quando você tocar na nuvem ☁️ no canto de cima.</span></label><label class="row" style="gap:8px;margin-top:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="gdRedir" ${GD.redir?'checked':''} style="width:20px;height:20px;margin-top:2px"><span class="small"><b>Entrar sem janela de conta</b>. Ao abrir o app, ele passa rapidinho pela página do Google e volta já com acesso, sem perguntar a conta. Antes de ligar, cadastre este endereço no Client ID (Google Cloud → Credenciais → seu ID → <i>URIs de redirecionamento autorizados</i>):<br><code style="user-select:all;word-break:break-all">${esc(gdRedirUri())}</code> <button class="chip" id="gdRuCp" type="button">Copiar</button></span></label>`:''}`:''}
@@ -5619,7 +5625,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.11';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.12';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

@@ -5341,11 +5341,22 @@ $('#ask').onclick=e=>{if(e.target.id==='ask')$('#askX').onclick()};
 $('#askGo').onclick=()=>askSend($('#askIn').value);
 $('#askIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askSend($('#askIn').value)}};
 $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'🔊':'🔈';toast(ASK.spk?'Vou ler as respostas em voz alta':'Leitura em voz alta desligada')};
-(async()=>{if(!(window.claude&&window.claude.use))return;try{ASK.sample=await claude.use('sample')}catch(e){}try{ASK.dict=await claude.use('dictation')}catch(e){}
+(async()=>{if(window.claude&&window.claude.use){try{ASK.sample=await claude.use('sample')}catch(e){}try{ASK.dict=await claude.use('dictation')}catch(e){}}
  const mic=$('#askMic'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(ASK.dict){mic.style.display='grid';let base='';ASK.dict.onPartial(({text})=>{$('#askIn').value=base+text});ASK.dict.onFinal(({text})=>{base+=text+' ';$('#askIn').value=base});ASK.dict.onState(({state})=>mic.classList.toggle('rec',state==='listening'));
   mic.onclick=()=>{if(mic.classList.contains('rec')){ASK.dict.stop().then(()=>{if($('#askIn').value.trim())askSend($('#askIn').value)}).catch(()=>{});return}base=$('#askIn').value?$('#askIn').value+' ':'';ASK.dict.start().catch(e=>{if(e&&e.code==='not_granted')mic.style.display='none'})}}
- else if(SR){mic.style.display='grid';mic.onclick=()=>{if(ASK.rec){ASK.rec.stop();return}const r=new SR();r.lang='pt-BR';r.interimResults=true;ASK.rec=r;mic.classList.add('rec');r.onresult=e=>{$('#askIn').value=[...e.results].map(x=>x[0].transcript).join('')};r.onend=()=>{mic.classList.remove('rec');ASK.rec=null;if($('#askIn').value.trim())askSend($('#askIn').value)};try{r.start()}catch(e){mic.classList.remove('rec');ASK.rec=null}}}
+ else if(SR){mic.style.display='grid';const inp=$('#askIn'),ph0=inp.placeholder;
+  const err={'not-allowed':inClaude()?'Dentro do Claude o microfone fica bloqueado. Use o app instalado (ou o site no Chrome).':'O microfone está bloqueado para o ArduLab. No Chrome: toque no cadeado ao lado do endereço → Permissões → Microfone → Permitir. No app instalado: segure o ícone → Informações do app → Permissões → Microfone.','service-not-allowed':'O reconhecimento de voz está desligado neste aparelho. Confira se o app Google está atualizado e com permissão de microfone.','no-speech':'Não ouvi nada. Toque no microfone e fale logo em seguida.','audio-capture':'Não achei microfone neste aparelho (ou outro app está usando).','network':'O reconhecimento de voz do Chrome precisa de internet. Confira a conexão.','language-not-supported':'Português não disponível no reconhecimento de voz deste aparelho.'};
+  const askPerm=async()=>{try{if(navigator.permissions){const st=await navigator.permissions.query({name:'microphone'});if(st.state==='granted')return true;if(st.state==='denied'){toast(err['not-allowed']);return false}}}catch(_){}
+   try{const ms=await navigator.mediaDevices.getUserMedia({audio:true});ms.getTracks().forEach(t=>t.stop());return true}catch(e){toast(err[/NotFound/.test(e.name)?'audio-capture':'not-allowed']);return false}};
+  mic.onclick=async()=>{if(ASK.rec){ASK.rec.stop();return}if(ASK.busy)return;if(!(await askPerm()))return;
+   const r=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;ASK.rec=r;let fin='',got=false,errd=false;const base=inp.value?inp.value.trim()+' ':'';
+   const end=()=>{clearTimeout(ASK.recT);mic.classList.remove('rec');inp.placeholder=ph0;ASK.rec=null};
+   r.onstart=()=>{mic.classList.add('rec');inp.placeholder='Ouvindo… fale a sua pergunta';try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}ASK.recT=setTimeout(()=>{try{r.stop()}catch(_){}},15000)};
+   r.onresult=e=>{let it='';fin='';for(const x of e.results){if(x.isFinal){fin+=x[0].transcript;got=true}else it+=x[0].transcript}inp.value=base+fin+it};
+   r.onerror=e=>{errd=true;if(e.error!=='aborted')toast(err[e.error]||('Erro no microfone: '+e.error))};
+   r.onend=()=>{end();const v=inp.value.trim();if(got&&!errd&&v)askSend(v)};
+   try{r.start()}catch(e){end();toast('Não consegui ligar o microfone: '+(e.message||e))}}}
 })();
 
 orCallback().finally(()=>{askHead()});

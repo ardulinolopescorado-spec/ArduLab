@@ -1604,7 +1604,7 @@ function figAskName(id){try{return (T[id]&&T[id].n)||(EXLIB[id]&&EXLIB[id].n)||(
 function figAskDeco(root){(root||document).querySelectorAll('.figbox').forEach(fb=>{const sv=fb.querySelector('svg[data-fid]');if(!sv)return;if(!fb.querySelector(':scope>.figask')){const b=document.createElement('button');b.className='figask';b.type='button';b.title='Perguntar para a IA como fazer';b.setAttribute('aria-label','Perguntar para a IA como fazer');b.textContent='💬';fb.appendChild(b)}
  const id=sv.dataset.fid,has=T3D.includes(id),nx=fb.nextElementSibling,o=nx&&nx.classList.contains('fig3dr')?nx:null;const live=fb.closest('.livetop');if(live){const q=fb.querySelector(':scope>.fig3dm');if(has&&!q){const m=document.createElement('button');m.className='fig3d fig3dm';m.type='button';m.dataset['3d']=id;m.textContent='🧊';m.title='Ver em 3D';fb.appendChild(m)}else if(q&&!has)q.remove();return}if(has&&!o){const r=document.createElement('div');r.className='fig3dr';r.innerHTML='<button class="fig3d" type="button">🧊 Ver em 3D <span>personagem que gira, com o músculo e a direção da força</span></button>';fb.insertAdjacentElement('afterend',r)}else if(o&&!has)o.remove()})}
 /* 🧊 modelo 3D (personagem realista girável): abre por cima do app só quando a pessoa pede */
-const T3D=['kext','kflex','row','hadd'];
+const T3D=['kext','kflex','habd','hadd','hext','hflex','pflex','dflex','shabd','shflex','sher','shir','push','row','eflex','eext','grip','tflex','text','tlat','trot','ainv','aev','hir','her','nord','groin','s9er','s9ir'];
 function open3D(id){if(!T3D.includes(id))return;if(document.getElementById('v3d'))return;const w=document.createElement('div');w.id='v3d';w.innerHTML=`<iframe src="3d.html?t=${encodeURIComponent(id)}" title="Modelo 3D" allow="fullscreen"></iframe>`;document.body.appendChild(w);try{ovPush('v3d')}catch(e){}}
 function close3D(){const w=document.getElementById('v3d');if(w)w.remove()}
 window.addEventListener('message',e=>{if(e.data&&e.data.ardu3d==='close'){if(OV[OV.length-1]==='v3d')history.back();else close3D()}});
@@ -5550,7 +5550,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.6';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.7';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

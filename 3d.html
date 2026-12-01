@@ -121,6 +121,199 @@ const S={
   props(K){const st=K.ankleL.clone().add(v(2,1,-6)),ring=v(st.x,st.y,K.ankleL.z-92),hb=K.handR.clone(),sup=v(hb.x,0,hb.z+16);return {boxes:[[ring.x-3.5,ring.x+3.5,0,ring.y+16,ring.z-9,ring.z-2,'post'],[ring.x-12,ring.x+12,0,1.5,ring.z-16,ring.z+6,'post'],[sup.x-3,sup.x+3,0,hb.y+2,sup.z-3,sup.z+3,'post'],[sup.x-10,sup.x+10,0,1.5,sup.z-10,sup.z+10,'post']],bar:[hb.clone().add(v(0,2,-6)),v(sup.x,hb.y+2,sup.z)],strap:[K.ankleL,K.kneeL],chain:[st,ring],ring,arrow:[K.ankleL.clone().add(v(-3,14,-8)),v(0,0,1)],
    labels:[[st,'cinta no tornozelo',[50,40]],['cell','célula de carga',[0,-44]],[st.clone().lerp(ring,.8),'corrente',[0,34]],[ring,'argola baixa (lado de fora)',[0,-40]],[K.hipL.clone().lerp(K.kneeL,.4).add(v(0,0,5)),'adutores',[-80,0],1],[K.handR,'segura no apoio',[30,-34]]]}}}
 };
+/* ---------- os outros testes: montados por um gerador comum (base do corpo + o que muda + equipamento) ---------- */
+const MRG=(b,o)=>{const r=Object.assign({},b,o);['L','R'].forEach(s=>{r[s]=Object.assign({},b[s],o&&o[s]||{})});return r};
+const BASE={
+ stand:()=>({spine:D(0,1,0),head:D(.05,1,0),L:{up:D(0,-1,-.03),leg:D(0,-1,-.01),foot:D(1,-.03,-.04),arm:D(.02,-1,-.14),fore:D(.06,-1,-.05)},R:{up:D(0,-1,.03),leg:D(0,-1,.01),foot:D(1,-.03,.04),arm:D(.02,-1,.14),fore:D(.06,-1,.05)}}),
+ seat:()=>({spine:D(-.08,1,0),head:D(.08,1,0),L:{up:D(1,.03,-.06),leg:D(.02,-1,0),foot:D(1,-.05,0),arm:D(.28,-1,-.18),fore:D(.7,-1,.02)},R:{up:D(1,.03,.06),leg:D(.02,-1,0),foot:D(1,-.05,0),arm:D(.28,-1,.18),fore:D(.7,-1,-.02)}}),
+ kneel:()=>({spine:D(0,1,0),pelvis:D(0,1,0),head:D(.05,1,0),L:{up:D(0,-1,-.03),leg:D(-1,-.02,0),foot:D(-.35,-1,0),arm:D(.45,-.85,-.2),fore:D(1,-.15,.05)},R:{up:D(0,-1,.03),leg:D(-1,-.02,0),foot:D(-.35,-1,0),arm:D(.45,-.85,.2),fore:D(1,-.15,-.05)}}),
+ supine:()=>({pelvis:D(-1,.03,0),spine:D(-1,.03,0),head:D(-1,.12,0),L:{up:D(.5,.85,.08),leg:D(.5,-.86,0),foot:D(1,-.05,0),arm:D(1,-.25,-.35),fore:D(1,-.1,-.1)},R:{up:D(.5,.85,-.08),leg:D(.5,-.86,0),foot:D(1,-.05,0),arm:D(1,-.25,.35),fore:D(1,-.1,.1)}})};
+const CAMB={stand:[[40,10,420],[10,95,0]],seat:[[58,14,340],[30,55,-6]],kneel:[[70,14,320],[20,45,0]],supine:[[60,38,300],[25,22,0]]};
+const CROSS={L:{arm:D(.35,-.75,.45),fore:D(.25,.55,.85)},R:{arm:D(.35,-.75,-.45),fore:D(.25,.6,-.85)}};
+const TUCK={R:{up:D(.92,.03,.08),leg:D(-.3,-1,.02)}};
+const BARH={R:{arm:D(.2,-.55,.75),fore:D(.35,.05,.6)}},BOTHF={L:{arm:D(1,-.35,-.1),fore:D(1,.05,.1)},R:{arm:D(1,-.35,.1),fore:D(1,.05,-.1)}};
+const lin=(a,b,t)=>a.clone().lerp(b,t).normalize(),dg=x=>x*rad;
+function bench(K){const t=K.hips.y-9,x=K.hips.x;return [[x-28,x+24,t-5,t,-24,24,'pad'],[x-28,x+24,t-9,t-5,-24,24,'wood'],[x-26,x-21,0,t-9,-22,-17,'wood'],[x-26,x-21,0,t-9,17,22,'wood'],[x+19,x+24,0,t-9,-22,-17,'wood'],[x+19,x+24,0,t-9,17,22,'wood']]}
+function anchorBoxes(r,F,p){if(r.y<8)return [[r.x-11,r.x+11,0,1.5,r.z-11,r.z+11,'post']];if(p&&r.y>p.y+40)return [[r.x-4,r.x+4,r.y+2,r.y+8,r.z-45,r.z+45,'post'],[r.x-3,r.x+3,0,r.y+8,r.z-48,r.z-42,'post'],[r.x-3,r.x+3,0,r.y+8,r.z+42,r.z+48,'post']];
+ const o=r.clone().addScaledVector(F,-5);return [[o.x-3.5,o.x+3.5,0,r.y+16,o.z-3.5,o.z+3.5,'post'],[o.x-12,o.x+12,0,1.5,o.z-12,o.z+12,'post']]}
+function G3(o){const base=o.base,cb=CAMB[base];return {n:o.n,ground:o.ground||(base==='stand'?'LR':base==='kneel'?'K':base==='supine'?'H':'R'),cam:o.cam||cb[0],tgt:o.tgt||cb[1],dir:o.dir,mus:o.mus,steps:o.steps,errs:o.errs,musc:[],mus3:o.mus3,noGhost:o.noGhost,
+ pose(mv,e,t){let P=MRG(BASE[base](),o.fix||{});P=MRG(P,o.pose?o.pose(mv,e):{});P.breath=Math.sin(t*1.7)*.012;return P},
+ props(K){const b=base==='seat'?bench(K):[];const S0=o.st?o.st(K):null,F=o.F?o.F(K):null;let ring=null,chain=null;
+  if(S0&&F){ring=o.anc?o.anc(K,S0.p,F):S0.p.clone().addScaledVector(F,-(o.L||85));if(ring.y<8)ring.y=3;chain=[S0.p,ring];b.push(...anchorBoxes(ring,F,S0.p))}
+  const ex=o.extra?o.extra(K):{};if(ex.boxes)b.push(...ex.boxes);
+  const lab=[];if(S0){lab.push([S0.p,S0.lab||'cinta',[-70,38]]);if(chain){lab.push(['cell','célula de carga',[0,-44]]);lab.push([S0.p.clone().lerp(ring,.82),'corrente esticada',[0,34]]);lab.push([ring,ring.y<8?'argola no chão':ring.y>S0.p.y+40?'argola no alto':'argola presa',[30,-36]])}}
+  (o.lab||[]).forEach(([f,txt,off,m])=>lab.push([f(K),txt,off,m]));
+  return {boxes:b,strap:S0&&S0.ax?[S0.c||S0.p,S0.ax,S0.r,S0.off]:null,chain,ring,arrow:o.arrow?o.arrow(K,F):[S0.p.clone().add(v(0,8,0)).addScaledVector(F,8),F],arrow2:ex.arrow2,handle:ex.handle,bar:ex.bar,cellAt:ex.cellAt,labels:lab}}}}
+const AX=(a,b)=>a.clone().add(b.clone().sub(a).normalize());
+Object.assign(S,{
+ habd:G3({n:'Abdução de quadril (perna para fora)',base:'stand',ground:'R',cam:[-30,12,420],tgt:[5,80,-25],fix:BARH,
+  pose:mv=>{const b=dg(6+28*mv);return {L:{up:D(0,-1,-Math.tan(b)),leg:D(0,-1,-Math.tan(b))}}},
+  st:K=>({p:K.ankleL.clone().add(v(5,1,0)),c:K.ankleL,ax:AX(K.ankleL,K.kneeL)}),F:()=>v(0,0,-1),L:100,
+  extra:K=>{const h=K.handR,sz=h.z+14;return {boxes:[[h.x-3,h.x+3,0,h.y+2,sz-3,sz+3,'post']],bar:[h.clone().add(v(0,2,-5)),v(h.x,h.y+2,sz)]}},
+  mus3:[{f:K=>[K.hipL.clone().add(v(-3,10,-5)),K.hipL.clone().add(v(-2,-6,-11))],r:4.6,w:1.3}],lab:[[K=>K.hipL.clone().add(v(-2,4,-10)),'glúteo médio',[-70,-20],1]],
+  dir:'Empurre a <b>perna esquerda para fora</b>, para o lado, contra a corrente presa do outro lado.',mus:'<span class="mus">Glúteo médio</span> (com glúteo mínimo e tensor da fáscia lata), na lateral do quadril.',
+  steps:['Fique de pé segurando o apoio com a mão direita.','Prenda a cinta logo acima do tornozelo esquerdo.','A corrente passa na frente do pé direito até a argola do outro lado, na horizontal.','Joelho esticado, tronco reto, sem inclinar.','Empurre a perna para fora com tudo por 3 s e solte.'],errs:['Inclinar o tronco para o lado.','Girar o pé para fora (vira flexão de quadril).','Levantar o quadril em vez de afastar a perna.']}),
+ hext:G3({n:'Extensão de quadril (perna para trás)',base:'stand',ground:'R',fix:BOTHF,cam:[-70,10,420],tgt:[10,85,-5],
+  pose:mv=>{const a=dg(2+28*mv);return {spine:D(.1,1,0),L:{up:D(-Math.sin(a),-Math.cos(a),-.03),leg:D(-Math.sin(a),-Math.cos(a),-.01)}}},
+  st:K=>({p:K.ankleL.clone().add(v(5,1,0)),c:K.ankleL,ax:AX(K.ankleL,K.kneeL)}),F:()=>v(-1,0,0),L:90,
+  extra:K=>{const x=K.handL.x+2,y=K.handL.y;return {boxes:[[x-3,x+3,0,y,-38,-32,'post'],[x-3,x+3,0,y,32,38,'post']],bar:[v(x,y,-35),v(x,y,35)]}},
+  mus3:[{f:K=>[K.hipL.clone().add(v(-11,8,-3)),K.hipL.clone().add(v(-9,-8,-7))],r:5,w:1.4},{a:'LeftUpLeg',b:'LeftLeg',t:[.15,.85],side:'back',r:4,w:1.2,d:4.5,k:.6}],lab:[[K=>K.hipL.clone().add(v(-11,0,-5)),'glúteo máximo',[-80,-10],1]],
+  dir:'Empurre a <b>perna esquerda para trás</b>, joelho esticado, contra a corrente presa na frente.',mus:'<span class="mus">Glúteo máximo</span>, com os <span class="mus">isquiotibiais</span> ajudando.',
+  steps:['Fique de pé de frente para o apoio, segurando com as duas mãos.','Prenda a cinta logo acima do tornozelo esquerdo.','A corrente vai da cinta para a frente até a argola, na horizontal.','Joelho esticado, sem arquear a lombar.','Empurre a perna para trás com tudo por 3 s e solte.'],errs:['Arquear a coluna para jogar a perna.','Dobrar o joelho.','Inclinar o tronco muito para a frente.']}),
+ hflex:G3({n:'Flexão de quadril (perna para a frente)',base:'stand',ground:'R',fix:BARH,cam:[-60,10,420],tgt:[10,80,-5],
+  pose:mv=>{const a=dg(2+35*mv);return {L:{up:D(Math.sin(a),-Math.cos(a),-.03),leg:D(Math.sin(a),-Math.cos(a),-.01)}}},
+  st:K=>({p:K.ankleL.clone().add(v(-5,1,0)),c:K.ankleL,ax:AX(K.ankleL,K.kneeL)}),F:()=>v(1,0,0),L:90,
+  extra:K=>{const h=K.handR,sz=h.z+14;return {boxes:[[h.x-3,h.x+3,0,h.y+2,sz-3,sz+3,'post']],bar:[h.clone().add(v(0,2,-5)),v(h.x,h.y+2,sz)]}},
+  mus3:[{a:'LeftUpLeg',b:'LeftLeg',t:[.03,.65],side:'front',r:4.6,w:1.3,d:5}],lab:[[K=>K.hipL.clone().lerp(K.kneeL,.3).add(v(7,0,0)),'flexores do quadril',[-30,-60],1]],
+  dir:'Puxe a <b>perna esquerda para a frente</b>, joelho esticado, contra a corrente presa atrás.',mus:'<span class="mus">Iliopsoas</span> e <span class="mus">reto femoral</span> (frente do quadril e da coxa).',
+  steps:['Fique de pé segurando o apoio com a mão direita.','Prenda a cinta logo acima do tornozelo esquerdo.','A corrente vai da cinta para trás até a argola, na horizontal.','Joelho esticado, tronco reto.','Puxe a perna para a frente com tudo por 3 s e solte.'],errs:['Inclinar o tronco para trás.','Dobrar o joelho.','Corrente subindo em diagonal.']}),
+ pflex:G3({n:'Flexão plantar (panturrilha)',base:'seat',fix:TUCK,
+  pose:mv=>{const a=dg(32*mv);return {L:{foot:D(Math.cos(a),-Math.sin(a)-.05,0),leg:D(.02,-1,0)}}},
+  st:K=>{const c=K.hipL.clone().lerp(K.kneeL,.86);return {p:c.clone().add(v(0,0,-9)),c,ax:AX(K.hipL,K.kneeL),r:8.6,off:0,lab:'cinta em cima do joelho'}},F:()=>v(0,1,0),anc:(K,p)=>v(p.x,3,p.z),
+  extra:K=>({boxes:[[K.toeL.x-6,K.toeL.x+10,0,4,K.toeL.z-6,K.toeL.z+6,'post']]}),
+  mus3:[{a:'LeftLeg',b:'LeftFoot',t:[.08,.6],side:'back',r:4.2,w:1.3,d:4.5}],lab:[[K=>K.kneeL.clone().lerp(K.ankleL,.35).add(v(-6,0,0)),'panturrilha',[-60,0],1]],
+  dir:'Empurre com a <b>ponta do pé</b> para levantar o calcanhar. A cinta em cima do joelho, presa no chão, segura: o que sobe é a força.',mus:'<span class="mus">Sóleo</span> e <span class="mus">gastrocnêmio</span> (panturrilha).',
+  steps:['Sente com o joelho a 90° e a ponta do pé num calço.','Passe a cinta por cima da coxa, logo antes do joelho.','A corrente desce reta até a argola no chão.','Mantenha o tronco parado, sem empurrar com as mãos.','Empurre com a ponta do pé com tudo por 3 s e solte.'],errs:['Empurrar com as mãos na coxa.','Corrente torta.','Tirar a ponta do pé do calço.']}),
+ dflex:G3({n:'Dorsiflexão (ponta do pé para cima)',base:'seat',fix:TUCK,
+  pose:mv=>{const a=dg(25*mv);return {L:{foot:D(Math.cos(a),Math.sin(a)-.05,0)}}},
+  st:K=>{const c=K.ankleL.clone().lerp(K.toeL,.65);return {p:c.clone().add(v(0,4,0)),c,ax:AX(K.ankleL,K.toeL),r:5.2,off:0,lab:'cinta no peito do pé'}},F:()=>v(0,1,0),anc:(K,p)=>v(p.x+12,3,p.z),
+  mus3:[{a:'LeftLeg',b:'LeftFoot',t:[.1,.7],side:'front',r:3.2,w:1.2,d:4}],lab:[[K=>K.kneeL.clone().lerp(K.ankleL,.4).add(v(5,0,0)),'tibial anterior',[-20,-60],1]],
+  dir:'Puxe a <b>ponta do pé para cima</b>, com o calcanhar no chão, contra a corrente presa no chão.',mus:'<span class="mus">Tibial anterior</span> (frente da canela).',
+  steps:['Sente com o calcanhar apoiado no chão.','Passe a cinta por cima do peito do pé.','A corrente desce até a argola no chão, um pouco à frente.','Calcanhar parado no chão.','Puxe a ponta do pé para cima com tudo por 3 s e solte.'],errs:['Levantar o calcanhar.','Puxar com a perna inteira.','Corrente frouxa.']}),
+ shabd:G3({n:'Abdução de ombro (braço para o lado)',base:'stand',cam:[-15,8,400],tgt:[0,120,-20],
+  pose:mv=>{const t=dg(45+50*mv);return {L:{arm:D(0,-Math.cos(t),-Math.sin(t)),fore:D(0,-Math.cos(t),-Math.sin(t))}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.85);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(0,1,0),anc:(K,p)=>v(p.x,3,p.z),
+  arrow:K=>[K.elbowL.clone().lerp(K.handL,.85).add(v(0,6,-4)),D(0,.7,-.7)],
+  mus3:[{f:K=>[K.shL.clone().add(v(0,4,-3)),K.shL.clone().lerp(K.elbowL,.45).add(v(0,2,-2))],r:4.2,w:1.2}],lab:[[K=>K.shL.clone().add(v(0,3,-4)),'deltoide',[-60,-30],1]],
+  dir:'Levante o <b>braço esquerdo para o lado e para cima</b>, contra a corrente presa no chão.',mus:'<span class="mus">Deltoide médio</span> e supraespinhal (ombro).',
+  steps:['Fique de pé, braço aberto a 45° do corpo, cotovelo esticado.','Prenda a cinta no punho.','A corrente desce reta até a argola no chão.','Ombro baixo, sem encolher.','Levante com tudo por 3 s e solte.'],errs:['Encolher o ombro até a orelha.','Inclinar o tronco para o outro lado.','Dobrar o cotovelo.']}),
+ shflex:G3({n:'Flexão de ombro (braço para a frente)',base:'stand',cam:[-60,8,400],tgt:[15,120,-10],
+  pose:mv=>{const t=dg(60+60*mv);return {L:{arm:D(Math.sin(t),-Math.cos(t),-.08),fore:D(Math.sin(t),-Math.cos(t),-.08)}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.85);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(0,1,0),anc:(K,p)=>v(p.x,3,p.z),
+  arrow:K=>[K.elbowL.clone().lerp(K.handL,.85).add(v(4,6,0)),D(.5,.87,0)],
+  mus3:[{f:K=>[K.shL.clone().add(v(4,3,-1)),K.shL.clone().lerp(K.elbowL,.4).add(v(3,2,-1))],r:4,w:1.2}],lab:[[K=>K.shL.clone().add(v(4,2,-2)),'deltoide anterior',[-70,-30],1]],
+  dir:'Levante o <b>braço esquerdo para a frente e para cima</b>, contra a corrente presa no chão.',mus:'<span class="mus">Deltoide anterior</span> e peitoral (parte de cima).',
+  steps:['Fique de pé, braço à frente a 60°, cotovelo esticado.','Prenda a cinta no punho.','A corrente desce reta até a argola no chão.','Tronco reto, sem jogar para trás.','Levante com tudo por 3 s e solte.'],errs:['Jogar o tronco para trás.','Encolher o ombro.','Dobrar o cotovelo.']}),
+ sher:G3({n:'Rotação externa do ombro',base:'stand',cam:[-20,25,330],tgt:[15,110,-10],
+  pose:mv=>{const f=dg(60*mv);return {L:{arm:D(.02,-1,-.06),fore:D(Math.cos(f),0,-Math.sin(f))}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.85);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(0,0,-1),L:75,
+  extra:K=>({boxes:[[K.elbowL.x-4,K.elbowL.x+4,K.elbowL.y+2,K.elbowL.y+14,K.elbowL.z+2,K.elbowL.z+6,'pad']]}),
+  mus3:[{f:K=>[K.chest.clone().add(v(-11,8,-9)),K.shL.clone().add(v(-6,-2,-1))],r:4,w:1.3}],lab:[[K=>K.shL.clone().add(v(-8,0,-2)),'infraespinhal',[-70,-30],1],[K=>K.elbowL.clone().add(v(0,8,5)),'toalha',[50,-20]]],
+  dir:'Gire a <b>mão esquerda para fora</b>, com o cotovelo colado no corpo, contra a corrente presa do outro lado.',mus:'<span class="mus">Infraespinhal</span> e redondo menor (manguito rotador, atrás do ombro).',
+  steps:['Fique de pé, cotovelo colado no corpo a 90°, antebraço apontando para a frente.','Coloque uma toalha dobrada entre o cotovelo e o corpo.','Prenda a cinta no punho; a corrente vai para o outro lado, na horizontal.','Não deixe o cotovelo sair do corpo.','Gire para fora com tudo por 3 s e solte.'],errs:['Afastar o cotovelo do corpo.','Girar o tronco junto.','Corrente torta.']}),
+ shir:G3({n:'Rotação interna do ombro',base:'stand',cam:[-40,25,330],tgt:[15,110,-20],
+  pose:mv=>{const f=dg(-50*mv);return {L:{arm:D(.02,-1,-.06),fore:D(Math.cos(f),0,-Math.sin(f))}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.85);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(0,0,1),L:75,
+  extra:K=>({boxes:[[K.elbowL.x-4,K.elbowL.x+4,K.elbowL.y+2,K.elbowL.y+14,K.elbowL.z+2,K.elbowL.z+6,'pad']]}),
+  mus3:[{f:K=>[K.chest.clone().add(v(9,6,-3)),K.shL.clone().add(v(4,-2,1))],r:4.4,w:1.3}],lab:[[K=>K.shL.clone().add(v(5,-2,1)),'subescapular e peitoral',[40,-50],1]],
+  dir:'Gire a <b>mão esquerda para dentro</b>, na direção da barriga, contra a corrente presa do lado de fora.',mus:'<span class="mus">Subescapular</span>, com peitoral e grande dorsal ajudando.',
+  steps:['Fique de pé, cotovelo colado no corpo a 90°, antebraço apontando para a frente.','Toalha dobrada entre o cotovelo e o corpo.','Prenda a cinta no punho; a corrente vai para fora, na horizontal.','Cotovelo parado.','Gire para dentro com tudo por 3 s e solte.'],errs:['Afastar o cotovelo.','Girar o tronco.','Corrente torta.']}),
+ push:G3({n:'Empurrar (supino em pé)',base:'stand',cam:[-60,10,420],tgt:[10,110,-10],
+  fix:{L:{up:D(.14,-1,-.05),leg:D(-.03,-1,-.02),foot:D(1,-.02,-.04)},R:{up:D(-.12,-1,.05),leg:D(-.06,-1,.02),foot:D(1,-.02,.06)}},
+  pose:mv=>({L:{arm:lin(D(-.15,-.75,-.4),D(1,-.08,-.25),mv),fore:lin(D(1,.25,.05),D(1,-.05,-.1),mv)}}),
+  st:K=>({p:K.handL.clone(),lab:'alça na mão'}),F:()=>v(1,0,0),L:130,
+  extra:K=>({handle:[K.handL.clone().add(v(2,-5,0)),K.handL.clone().add(v(2,5,0))]}),
+  mus3:[{f:K=>[K.chest.clone().add(v(10,6,-4)),K.shL.clone().add(v(4,-3,0))],r:5,w:1.3},{a:'LeftArm',b:'LeftForeArm',t:[.15,.85],side:'back',r:2.8,w:1.1,d:3,k:.7}],lab:[[K=>K.chest.clone().add(v(11,4,-6)),'peitoral e tríceps',[50,-40],1]],
+  dir:'Empurre a <b>alça para a frente</b>, esticando o cotovelo, contra a corrente presa atrás de você.',mus:'<span class="mus">Peitoral maior</span>, <span class="mus">tríceps</span> e deltoide anterior.',
+  steps:['Fique de pé, um pé à frente do outro, de costas para o poste.','Segure a alça na altura do peito, cotovelo dobrado.','A corrente vai da alça para trás até a argola, passando do lado do corpo.','Tronco firme, sem girar.','Empurre com tudo por 3 s e solte.'],errs:['Girar o tronco para ajudar.','Corrente encostando no corpo.','Subir o ombro.']}),
+ eflex:G3({n:'Flexão de cotovelo (bíceps)',base:'stand',cam:[-60,10,330],tgt:[20,105,-15],
+  pose:mv=>{const f=dg(90+50*mv);return {L:{arm:D(.02,-1,-.06),fore:D(Math.sin(f),-Math.cos(f),0)}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.88);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(0,1,0),anc:(K,p)=>v(p.x,3,p.z),
+  mus3:[{a:'LeftArm',b:'LeftForeArm',t:[.2,.85],side:'front',r:2.9,w:1,d:3}],lab:[[K=>K.shL.clone().lerp(K.elbowL,.55).add(v(4,0,0)),'bíceps',[60,-20],1]],
+  dir:'Puxe a <b>mão esquerda para cima</b>, dobrando o cotovelo, contra a corrente presa no chão.',mus:'<span class="mus">Bíceps braquial</span>, braquial e braquiorradial.',
+  steps:['Fique de pé, braço colado no corpo, cotovelo a 90°.','Prenda a cinta no punho.','A corrente desce reta até a argola no chão.','Cotovelo parado, colado no corpo.','Puxe com tudo por 3 s e solte.'],errs:['Afastar o cotovelo do corpo.','Jogar o tronco para trás.','Corrente torta.']}),
+ eext:G3({n:'Extensão de cotovelo (tríceps)',base:'stand',cam:[-60,10,360],tgt:[20,120,-15],
+  pose:mv=>{const f=dg(90-60*mv);return {L:{arm:D(.02,-1,-.06),fore:D(Math.sin(f),-Math.cos(f),0)}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.88);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(0,-1,0),anc:(K,p)=>v(p.x,p.y+75,p.z),
+  mus3:[{a:'LeftArm',b:'LeftForeArm',t:[.15,.85],side:'back',r:3,w:1.1,d:3.2}],lab:[[K=>K.shL.clone().lerp(K.elbowL,.55).add(v(-4,0,0)),'tríceps',[-60,-20],1]],
+  dir:'Empurre a <b>mão esquerda para baixo</b>, esticando o cotovelo, contra a corrente presa no alto.',mus:'<span class="mus">Tríceps braquial</span> (atrás do braço).',
+  steps:['Fique de pé, braço colado no corpo, cotovelo a 90°.','Prenda a cinta no punho.','A corrente sobe reta até a argola no alto.','Cotovelo parado, colado no corpo.','Empurre para baixo com tudo por 3 s e solte.'],errs:['Inclinar o tronco por cima do braço.','Afastar o cotovelo.','Corrente torta.']}),
+ grip:G3({n:'Preensão manual (aperto de mão)',base:'seat',noGhost:1,cam:[-40,15,220],tgt:[25,80,-20],
+  fix:{L:{arm:D(.02,-1,-.08),fore:D(1,0,-.02)}},
+  extra:K=>{const h=K.handL.clone().add(v(3,0,0));return {handle:[h.clone().add(v(0,4,-4)),h.clone().add(v(0,4,4))],bar:[h.clone().add(v(0,-4,-4)),h.clone().add(v(0,-4,4))],cellAt:[h.clone().add(v(0,0,-9)),v(0,1,0)],arrow2:[h.clone().add(v(0,-16,0)),v(0,1,0)]}},
+  arrow:K=>[K.handL.clone().add(v(3,16,0)),v(0,-1,0)],
+  mus3:[{a:'LeftForeArm',b:'LeftHand',t:[.1,.75],side:'inner',r:2.6,w:1.1,d:2.5}],lab:[[K=>K.handL.clone().add(v(3,0,-9)),'aparelho de aperto (célula)',[40,-40]],[K=>K.elbowL.clone().lerp(K.handL,.4),'flexores do antebraço',[-60,-40],1]],
+  dir:'<b>Aperte</b> as duas alças com a mão inteira, como se fosse espremer, com o cotovelo a 90°.',mus:'<span class="mus">Flexores dos dedos</span> (flexor profundo e superficial), no antebraço.',
+  steps:['Sente com o cotovelo a 90°, colado no corpo.','Segure o aparelho com a mão inteira, punho reto.','Ajuste a pegada para a segunda falange ficar no meio da alça.','Não apoie o braço em nada.','Aperte com tudo por 3 s e solte.'],errs:['Dobrar o punho.','Afastar o cotovelo do corpo.','Apoiar o aparelho na perna.']}),
+ tflex:G3({n:'Flexão de tronco (abdômen)',base:'seat',fix:CROSS,cam:[-60,12,380],tgt:[0,80,0],
+  pose:mv=>{const a=dg(30*mv);return {spine:D(Math.sin(a)-.06,Math.cos(a),0),head:D(Math.sin(a)+.1,1,0)}},
+  st:K=>({p:K.chest.clone().add(v(-15,2,0)),c:K.chest.clone().add(v(0,2,0)),ax:K.chest.clone().add(v(0,3,0)),r:16.5,off:0,lab:'cinta no peito'}),F:()=>v(1,0,0),L:70,
+  extra:K=>({boxes:[[K.ankleL.x-6,K.ankleL.x+6,8,13,-20,20,'strap']]}),
+  mus3:[{f:K=>[K.chest.clone().add(v(12,-6,-5)),K.hips.clone().add(v(11,8,-4))],r:3.6,w:1.2},{f:K=>[K.chest.clone().add(v(12,-6,5)),K.hips.clone().add(v(11,8,4))],r:3.6,w:1.2}],lab:[[K=>K.spine.clone().add(v(12,0,0)),'abdômen',[60,-20],1]],
+  dir:'Dobre o <b>tronco para a frente</b>, contra a corrente presa atrás das costas.',mus:'<span class="mus">Reto abdominal</span> e oblíquos.',
+  steps:['Sente com os pés presos (faixa sobre os pés).','Passe a cinta em volta do peito, na altura das axilas.','A corrente sai das costas e vai para trás até a argola, na horizontal.','Braços cruzados no peito.','Dobre o tronco para a frente com tudo por 3 s e solte.'],errs:['Puxar com os braços.','Levantar o quadril do banco.','Corrente subindo em diagonal.']}),
+ text:G3({n:'Extensão de tronco (lombar)',base:'seat',fix:CROSS,cam:[-60,12,380],tgt:[0,80,0],
+  pose:mv=>{const a=dg(20*mv);return {spine:D(-.08-Math.sin(a),Math.cos(a),0)}},
+  st:K=>({p:K.chest.clone().add(v(15,2,0)),c:K.chest.clone().add(v(0,2,0)),ax:K.chest.clone().add(v(0,3,0)),r:16.5,off:0,lab:'cinta no peito'}),F:()=>v(-1,0,0),L:80,
+  extra:K=>({boxes:[[K.ankleL.x-6,K.ankleL.x+6,8,13,-20,20,'strap']]}),
+  mus3:[{f:K=>[K.chest.clone().add(v(-12,6,-4)),K.hips.clone().add(v(-11,6,-4))],r:3.4,w:1.2},{f:K=>[K.chest.clone().add(v(-12,6,4)),K.hips.clone().add(v(-11,6,4))],r:3.4,w:1.2}],lab:[[K=>K.spine.clone().add(v(-12,0,0)),'eretores da coluna',[-80,-20],1]],
+  dir:'Empurre as <b>costas para trás</b>, contra a corrente presa na sua frente.',mus:'<span class="mus">Eretores da coluna</span> (lombar), com glúteo ajudando.',
+  steps:['Sente com os pés presos.','Passe a cinta em volta do peito.','A corrente sai do peito e vai para a frente até a argola, na horizontal.','Braços cruzados no peito.','Empurre as costas para trás com tudo por 3 s e solte.'],errs:['Jogar a cabeça para trás.','Levantar o quadril.','Corrente torta.']}),
+ tlat:G3({n:'Inclinação lateral do tronco',base:'stand',fix:MRG(CROSS,{L:{up:D(0,-1,-.15),leg:D(0,-1,-.15)},R:{up:D(0,-1,.15),leg:D(0,-1,.15)}}),cam:[0,10,420],tgt:[0,110,10],
+  pose:mv=>{const a=dg(22*mv);return {spine:D(0,Math.cos(a),-Math.sin(a))}},
+  st:K=>({p:K.chest.clone().add(v(0,4,-17)),c:K.chest.clone().add(v(0,2,0)),ax:K.chest.clone().add(v(0,3,0)),r:16.5,off:0,lab:'cinta no peito'}),F:()=>v(0,0,-1),L:90,
+  mus3:[{f:K=>[K.chest.clone().add(v(2,-4,-13)),K.hips.clone().add(v(0,6,-12))],r:4.4,w:1.3}],lab:[[K=>K.spine.clone().add(v(0,0,-14)),'oblíquos e quadrado lombar',[-60,40],1]],
+  dir:'Incline o <b>tronco para a esquerda</b>, contra a corrente presa do lado direito.',mus:'<span class="mus">Oblíquos</span> e <span class="mus">quadrado lombar</span> do lado esquerdo.',
+  steps:['Fique de pé, pés afastados, braços cruzados no peito.','Passe a cinta em volta do peito.','A corrente sai do lado esquerdo e vai até a argola do lado direito, na horizontal.','Quadril parado, sem girar.','Incline com tudo por 3 s e solte.'],errs:['Girar o tronco.','Dobrar os joelhos.','Corrente torta.']}),
+ trot:G3({n:'Rotação do tronco',base:'seat',fix:CROSS,cam:[30,40,360],tgt:[0,85,0],
+  pose:mv=>({twist:dg(-35*mv)}),
+  st:K=>({p:K.chest.clone().add(v(6,4,-16)),c:K.chest.clone().add(v(0,2,0)),ax:K.chest.clone().add(v(0,3,0)),r:16.5,off:0,lab:'cinta no peito'}),F:()=>v(1,0,0),L:75,
+  mus3:[{f:K=>[K.chest.clone().add(v(9,-4,-12)),K.hips.clone().add(v(9,8,6))],r:4,w:1.3}],lab:[[K=>K.spine.clone().add(v(10,0,-8)),'oblíquos',[-60,-40],1]],
+  dir:'Gire o <b>tronco para a direita</b>, levando o ombro esquerdo para a frente, contra a corrente presa atrás.',mus:'<span class="mus">Oblíquo externo</span> esquerdo e <span class="mus">oblíquo interno</span> direito.',
+  steps:['Sente com o quadril parado e os braços cruzados.','Passe a cinta em volta do peito.','A corrente sai do ombro esquerdo e vai para trás até a argola.','O quadril não gira, só o tronco.','Gire com tudo por 3 s e solte.'],errs:['Girar o quadril junto.','Inclinar para o lado.','Puxar com os braços.']}),
+ ainv:G3({n:'Inversão do tornozelo',base:'seat',fix:TUCK,cam:[-10,25,320],tgt:[40,30,-5],
+  pose:mv=>{const a=dg(25*mv);return {L:{foot:D(Math.cos(a),-.05,Math.sin(a))}}},
+  st:K=>{const c=K.ankleL.clone().lerp(K.toeL,.6);return {p:c.clone().add(v(0,1,-5)),c,ax:AX(K.ankleL,K.toeL),r:5,off:0,lab:'cinta no pé'}},F:()=>v(0,0,1),L:70,
+  mus3:[{a:'LeftLeg',b:'LeftFoot',t:[.3,.85],side:'inner',r:3,w:1.1,d:3.5}],lab:[[K=>K.kneeL.clone().lerp(K.ankleL,.6).add(v(0,0,4)),'tibial posterior',[50,-40],1]],
+  dir:'Vire a <b>sola do pé para dentro</b> (ponta do pé indo para a outra perna), contra a corrente presa do lado de fora.',mus:'<span class="mus">Tibial posterior</span> e tibial anterior.',
+  steps:['Sente com o calcanhar apoiado.','Passe a cinta pela frente do pé.','A corrente vai para o lado de fora, na horizontal.','Joelho e perna parados: só o pé gira.','Gire com tudo por 3 s e solte.'],errs:['Girar a perna inteira.','Levantar o calcanhar.','Corrente torta.']}),
+ aev:G3({n:'Eversão do tornozelo',base:'seat',fix:TUCK,cam:[-10,25,320],tgt:[40,30,-5],
+  pose:mv=>{const a=dg(-20*mv);return {L:{foot:D(Math.cos(a),-.05,Math.sin(a))}}},
+  st:K=>{const c=K.ankleL.clone().lerp(K.toeL,.6);return {p:c.clone().add(v(0,1,5)),c,ax:AX(K.ankleL,K.toeL),r:5,off:0,lab:'cinta no pé'}},F:()=>v(0,0,-1),L:70,
+  mus3:[{a:'LeftLeg',b:'LeftFoot',t:[.3,.85],side:'outer',r:3,w:1.1,d:3.5}],lab:[[K=>K.kneeL.clone().lerp(K.ankleL,.6).add(v(0,0,-4)),'fibulares',[-50,-40],1]],
+  dir:'Vire a <b>sola do pé para fora</b>, contra a corrente presa do lado de dentro.',mus:'<span class="mus">Fibulares</span> (longo e curto), na lateral da perna.',
+  steps:['Sente com o calcanhar apoiado e a perna direita recuada.','Passe a cinta pela frente do pé.','A corrente vai para dentro, na horizontal.','Joelho e perna parados: só o pé gira.','Gire com tudo por 3 s e solte.'],errs:['Girar a perna inteira.','Levantar o calcanhar.','Corrente torta.']}),
+ hir:G3({n:'Rotação interna do quadril',base:'seat',fix:TUCK,cam:[0,15,300],tgt:[40,40,-5],
+  pose:mv=>{const a=dg(35*mv);return {L:{leg:D(0,-1,-Math.tan(a)),foot:D(1,-.05,-Math.tan(a)*.3)}}},
+  st:K=>({p:K.ankleL.clone().add(v(0,1,5)),c:K.ankleL,ax:AX(K.ankleL,K.kneeL)}),F:()=>v(0,0,-1),L:80,
+  mus3:[{f:K=>[K.hipL.clone().add(v(5,6,-10)),K.hipL.clone().lerp(K.kneeL,.35).add(v(2,3,-9))],r:4,w:1.2}],lab:[[K=>K.hipL.clone().add(v(5,4,-10)),'glúteo mínimo e tensor',[-60,-40],1]],
+  dir:'Leve o <b>pé esquerdo para fora</b>, com a coxa parada (o quadril gira para dentro), contra a corrente presa do lado de dentro.',mus:'<span class="mus">Glúteo mínimo</span>, glúteo médio (frente) e tensor da fáscia lata.',
+  steps:['Sente com o joelho a 90° e a coxa parada no banco.','Prenda a cinta logo acima do tornozelo.','A corrente vai para dentro, na horizontal.','Só a perna de baixo gira; a coxa não sai do lugar.','Gire com tudo por 3 s e solte.'],errs:['Levantar a coxa ou o quadril.','Inclinar o tronco.','Corrente torta.']}),
+ her:G3({n:'Rotação externa do quadril',base:'seat',fix:TUCK,cam:[0,15,300],tgt:[40,40,-5],
+  pose:mv=>{const a=dg(30*mv);return {L:{leg:D(0,-1,Math.tan(a)),foot:D(1,-.05,Math.tan(a)*.3)}}},
+  st:K=>({p:K.ankleL.clone().add(v(0,1,-5)),c:K.ankleL,ax:AX(K.ankleL,K.kneeL)}),F:()=>v(0,0,1),L:80,
+  mus3:[{f:K=>[K.hipL.clone().add(v(-10,4,-2)),K.hipL.clone().add(v(-8,-4,-10))],r:4.2,w:1.2}],lab:[[K=>K.hipL.clone().add(v(-10,0,-6)),'rotadores externos',[-70,-40],1]],
+  dir:'Leve o <b>pé esquerdo para dentro</b>, com a coxa parada (o quadril gira para fora), contra a corrente presa do lado de fora.',mus:'<span class="mus">Piriforme</span>, glúteo máximo e rotadores profundos.',
+  steps:['Sente com o joelho a 90° e a coxa parada.','Prenda a cinta logo acima do tornozelo.','A corrente vai para fora, na horizontal.','Só a perna de baixo gira.','Gire com tudo por 3 s e solte.'],errs:['Levantar a coxa.','Inclinar o tronco.','Corrente torta.']}),
+ nord:G3({n:'Nórdico (isquiotibiais)',base:'kneel',cam:[-80,15,340],tgt:[15,45,0],
+  pose:mv=>{const a=dg(55*mv);const sp=D(Math.sin(a),Math.cos(a),0);return {spine:sp,pelvis:sp,L:{up:D(-Math.sin(a),-Math.cos(a),-.03)},R:{up:D(-Math.sin(a),-Math.cos(a),.03)}}},
+  st:K=>({p:K.ankleL.clone().add(v(0,4,0)),c:K.ankleL,ax:AX(K.ankleL,K.kneeL),lab:'cinta nos tornozelos'}),F:()=>D(.3,1,0),anc:(K,p)=>v(p.x-14,3,p.z),
+  extra:K=>({boxes:[[K.kneeL.x-50,K.kneeL.x+20,0,2,-30,30,'pad']]}),
+  arrow:K=>[K.chest.clone().add(v(14,0,0)),D(1,-.7,0)],
+  mus3:[{a:'LeftUpLeg',b:'LeftLeg',t:[.12,.88],side:'back',r:4.6,w:1.3,d:5},{a:'RightUpLeg',b:'RightLeg',t:[.12,.88],side:'back',r:4.6,w:1.3,d:5}],lab:[[K=>K.hipL.clone().lerp(K.kneeL,.5).add(v(-6,0,0)),'isquiotibiais',[-80,-20],1]],
+  dir:'Desça o <b>tronco para a frente o mais devagar que conseguir</b>, com o corpo reto do joelho à cabeça. Os tornozelos presos puxam a cinta para cima.',mus:'<span class="mus">Isquiotibiais</span> (trabalho excêntrico: o músculo freia a descida).',
+  steps:['Ajoelhe num colchonete, tronco reto.','Prenda a cinta nos tornozelos; a corrente vai até a argola no chão logo atrás.','Cruze os braços ou deixe as mãos prontas para aparar a queda.','Desça devagar, sem dobrar o quadril.','Apare com as mãos no fim e volte.'],errs:['Dobrar o quadril (bunda para trás).','Descer rápido demais.','Corrente frouxa.']}),
+ groin:G3({n:'Adução no squeeze (virilha)',base:'supine',
+  pose:mv=>({L:{up:D(.5,.85,.08+.06*mv)},R:{up:D(.5,.85,-.08-.06*mv)}}),
+  extra:K=>{const m=K.kneeL.clone().lerp(K.kneeR,.5);return {cellAt:[m,v(0,0,1)],arrow2:[K.kneeR.clone().add(v(0,4,14)),v(0,0,-1)],boxes:[[K.hips.x-110,K.hips.x+60,0,2,-35,35,'pad']]}},
+  arrow:K=>[K.kneeL.clone().add(v(0,4,-14)),v(0,0,1)],
+  mus3:[{a:'LeftUpLeg',b:'LeftLeg',t:[.05,.75],side:'inner',r:4.4,w:1.2,d:4.5},{a:'RightUpLeg',b:'RightLeg',t:[.05,.75],side:'inner',r:4.4,w:1.2,d:4.5}],lab:[[K=>K.kneeL.clone().lerp(K.kneeR,.5),'célula entre os joelhos',[60,-50]],[K=>K.hipL.clone().lerp(K.kneeL,.5),'adutores',[-70,-30],1]],
+  dir:'<b>Aperte um joelho contra o outro</b>, com a célula entre os joelhos.',mus:'<span class="mus">Adutores</span> dos dois lados (parte de dentro das coxas).',
+  steps:['Deite de costas, joelhos dobrados e pés no chão.','Coloque a célula entre os joelhos (com almofada).','Braços ao lado do corpo, cabeça apoiada.','Não levante o quadril.','Aperte com tudo por 3 s e solte.'],errs:['Levantar o quadril.','Prender a respiração com força.','Célula torta entre os joelhos.']}),
+ s9er:G3({n:'Rotação externa do ombro a 90°',base:'stand',cam:[-30,10,380],tgt:[0,140,-30],
+  pose:mv=>{const f=dg(60*mv);return {L:{arm:D(0,-.02,-1),fore:D(-Math.sin(f),Math.cos(f),0)}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.85);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(-1,0,0),L:85,
+  mus3:[{f:K=>[K.chest.clone().add(v(-11,8,-9)),K.shL.clone().add(v(-6,-2,-1))],r:4,w:1.3}],lab:[[K=>K.shL.clone().add(v(-8,0,-2)),'infraespinhal',[-70,-30],1]],
+  dir:'Gire a <b>mão esquerda para trás</b>, com o braço aberto a 90° e o cotovelo a 90°, contra a corrente presa na frente.',mus:'<span class="mus">Infraespinhal</span> e redondo menor (posição do arremesso).',
+  steps:['Fique de pé, braço aberto na altura do ombro, cotovelo a 90° apontando para cima.','Prenda a cinta no punho.','A corrente vai para a frente até a argola, na horizontal.','Cotovelo parado na altura do ombro.','Gire para trás com tudo por 3 s e solte.'],errs:['Baixar o cotovelo.','Arquear as costas.','Corrente torta.']}),
+ s9ir:G3({n:'Rotação interna do ombro a 90°',base:'stand',cam:[-30,10,380],tgt:[0,140,-30],
+  pose:mv=>{const f=dg(60*mv);return {L:{arm:D(0,-.02,-1),fore:D(Math.sin(f),Math.cos(f),0)}}},
+  st:K=>{const c=K.elbowL.clone().lerp(K.handL,.85);return {p:c,c,ax:AX(K.elbowL,K.handL),r:3.6,off:0,lab:'cinta no punho'}},F:()=>v(1,0,0),L:85,
+  mus3:[{f:K=>[K.chest.clone().add(v(9,6,-3)),K.shL.clone().add(v(4,-2,1))],r:4.4,w:1.3}],lab:[[K=>K.shL.clone().add(v(5,-2,1)),'subescapular e peitoral',[50,-40],1]],
+  dir:'Gire a <b>mão esquerda para a frente</b>, com o braço aberto a 90° e o cotovelo a 90°, contra a corrente presa atrás.',mus:'<span class="mus">Subescapular</span>, peitoral e grande dorsal.',
+  steps:['Fique de pé, braço aberto na altura do ombro, cotovelo a 90° apontando para cima.','Prenda a cinta no punho.','A corrente vai para trás até a argola, na horizontal.','Cotovelo parado na altura do ombro.','Gire para a frente com tudo por 3 s e solte.'],errs:['Baixar o cotovelo.','Inclinar o tronco.','Corrente torta.']})
+});
+
 /* ---------- cena ---------- */
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,1,4000);
@@ -137,7 +330,8 @@ const links=new THREE.InstancedMesh(new THREE.TorusGeometry(1.35,.42,8,14),MAT.c
 const cell=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(9,6.5,3),MAT.cell);b.castShadow=true;const s1=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.4,3.2),MAT.pad);s1.position.y=.9;const s2=s1.clone();s2.position.y=-.9;const w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,4,8),MAT.strap);w.position.set(-3,4.5,0);cell.add(b,s1,s2,w);scene.add(cell)}
 const ringM=mesh(new THREE.TorusGeometry(2.6,.6,10,20),MAT.chain),strap=mesh(new THREE.TorusGeometry(5.4,1.6,10,28),MAT.strap),dring=mesh(new THREE.TorusGeometry(1.8,.45,8,16),MAT.chain);
 const handle=mesh(new THREE.CylinderGeometry(1.6,1.6,1,16),MAT.strap),bar=mesh(new THREE.CylinderGeometry(1.4,1.4,1,16),MAT.post);
-const arrow=new THREE.Group();{const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,18,12),MAT.blue);sh.position.y=9;const hd=new THREE.Mesh(new THREE.ConeGeometry(3.2,8,16),MAT.blue);hd.position.y=22;arrow.add(sh,hd);scene.add(arrow)}
+const arrow=new THREE.Group(),arrow2=new THREE.Group();{const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,18,12),MAT.blue);sh.position.y=9;const hd=new THREE.Mesh(new THREE.ConeGeometry(3.2,8,16),MAT.blue);hd.position.y=22;arrow.add(sh,hd);scene.add(arrow)}
+{const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,18,12),MAT.blue);sh.position.y=9;const hd=new THREE.Mesh(new THREE.ConeGeometry(3.2,8,16),MAT.blue);hd.position.y=22;arrow2.add(sh,hd);scene.add(arrow2)}
 /* ---------- personagem ---------- */
 const COL={skin:new THREE.Color(0xe2a984),shirt:new THREE.Color(0x2f62c9),shirt2:new THREE.Color(0x214a9e),shorts:new THREE.Color(0x1f2430),sock:new THREE.Color(0xf4f4f4),shoe:new THREE.Color(0xf7f7f7),sole:new THREE.Color(0xff6b1a),hair:new THREE.Color(0x2a1d15),red:new THREE.Color(0xff2a3d)};
 function region(bn,p,n){if(/Head|Neck/.test(bn)){if(bn!=='Neck'&&(p.y>169||(p.y>158&&n.z<-.2)))return 'hair';return 'skin'}
@@ -164,12 +358,13 @@ function prepXray(sm){const g=sm.geometry,P=g.attributes.position,N=g.attributes
 function boneMap(root,o,b0){root.traverse(b=>{if(b.isBone){const k=b.name.replace(/^mixamorig:?/,'');o[k]=b;b0[k]={q:b.quaternion.clone(),p:b.position.clone()}}})}
 const tq=new THREE.Quaternion(),pq=new THREE.Quaternion(),wq=new THREE.Quaternion(),A=v(0,0,0),Bv=v(0,0,0);
 function aim(b,c,dir){b.updateWorldMatrix(true,false);c.updateWorldMatrix(false,false);b.getWorldPosition(A);c.getWorldPosition(Bv);const cur=Bv.sub(A).normalize();tq.setFromUnitVectors(cur,dir);b.getWorldQuaternion(wq);b.parent.getWorldQuaternion(pq);b.quaternion.copy(pq.invert().multiply(tq.multiply(wq)));b.updateMatrixWorld(true)}
+function twistB(b,axis,ang){b.updateWorldMatrix(true,false);tq.setFromAxisAngle(axis.clone().normalize(),ang);b.getWorldQuaternion(wq);b.parent.getWorldQuaternion(pq);b.quaternion.copy(pq.invert().multiply(tq.multiply(wq)));b.updateMatrixWorld(true)}
 function applyPose(root,bs,b0,P,ground,place){Object.keys(b0).forEach(k=>{bs[k].quaternion.copy(b0[k].q);bs[k].position.copy(b0[k].p)});root.position.set(0,0,0);root.updateMatrixWorld(true);
- const sp=P.spine.clone();sp.y+=P.breath;aim(bs.Spine,bs.Neck,sp.normalize());aim(bs.Neck,bs.Head,P.head);
+ if(P.pelvis)aim(bs.Hips,bs.Spine,P.pelvis);const sp=P.spine.clone();sp.y+=P.breath;aim(bs.Spine,bs.Neck,sp.normalize());if(P.twist)twistB(bs.Spine1,sp,P.twist);aim(bs.Neck,bs.Head,P.head);
  [['L','Left'],['R','Right']].forEach(([s,n])=>{const Q=P[s];aim(bs[n+'UpLeg'],bs[n+'Leg'],Q.up);aim(bs[n+'Leg'],bs[n+'Foot'],Q.leg);aim(bs[n+'Foot'],bs[n+'ToeBase'],Q.foot);aim(bs[n+'Arm'],bs[n+'ForeArm'],Q.arm);aim(bs[n+'ForeArm'],bs[n+'Hand'],Q.fore)});
- if(place)root.position.copy(place);else{let y=1e9;ground.split('').forEach(s=>{const f=s==='L'?'Left':'Right';bs[f+'Foot'].getWorldPosition(A);y=Math.min(y,A.y)});root.position.set(0,FOOTY-y,0)}
+ if(place)root.position.copy(place);else if(ground==='K'){let y=1e9;['Left','Right'].forEach(f=>{bs[f+'Leg'].getWorldPosition(A);y=Math.min(y,A.y)});root.position.set(0,6-y,0)}else if(ground==='H'){bs.Hips.getWorldPosition(A);root.position.set(0,11-A.y,0)}else{let y=1e9;ground.split('').forEach(s=>{const f=s==='L'?'Left':'Right';bs[f+'Foot'].getWorldPosition(A);y=Math.min(y,A.y)});root.position.set(0,FOOTY-y,0)}
  root.updateMatrixWorld(true);return root.position.clone()}
-const KK=()=>{const g=k=>{const p=v(0,0,0);bones[k].getWorldPosition(p);return p};return {hips:g('Hips'),spine:g('Spine1'),spine0:g('Spine'),spine2:g('Spine2'),neck:g('Neck'),hipL:g('LeftUpLeg'),kneeL:g('LeftLeg'),ankleL:g('LeftFoot'),hipR:g('RightUpLeg'),kneeR:g('RightLeg'),ankleR:g('RightFoot'),handL:g('LeftHand'),handR:g('RightHand'),elbowL:g('LeftForeArm'),elbowR:g('RightForeArm')}};
+const KK=()=>{const g=k=>{const p=v(0,0,0);bones[k].getWorldPosition(p);return p};return {hips:g('Hips'),spine:g('Spine1'),spine0:g('Spine'),spine2:g('Spine2'),neck:g('Neck'),hipL:g('LeftUpLeg'),kneeL:g('LeftLeg'),ankleL:g('LeftFoot'),hipR:g('RightUpLeg'),kneeR:g('RightLeg'),ankleR:g('RightFoot'),handL:g('LeftHand'),handR:g('RightHand'),elbowL:g('LeftForeArm'),elbowR:g('RightForeArm'),shL:g('LeftArm'),shR:g('RightArm'),toeL:g('LeftToeBase'),toeR:g('RightToeBase'),chest:g('Spine2'),head:g('Head')}};
 /* ---------- músculos em raio-x (formas anatômicas presas aos ossos) ---------- */
 const SPG=(()=>{const pts=[];const rs=[.12,.6,.95,1,.85,.45,.1];for(let i=0;i<=20;i++){const t=i/20,k=t*(rs.length-1),j=Math.min(rs.length-2,Math.floor(k)),f=k-j;pts.push(new THREE.Vector2(rs[j]+(rs[j+1]-rs[j])*f,t))}return new THREE.LatheGeometry(pts,24)})();
 const MUSM=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(SPG,new THREE.MeshBasicMaterial({color:0xff2a3d,transparent:true,opacity:.5,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=30;m.frustumCulled=false;scene.add(m);const c=new THREE.Mesh(SPG,new THREE.MeshBasicMaterial({color:0xff5566,transparent:true,opacity:.35,depthWrite:false}));c.renderOrder=29;scene.add(c);MUSM.push([m,c])}
@@ -196,12 +391,12 @@ function phase(t){const u=t%8;if(u<1.6)return {e:0,g:0,txt:'PREPARE: CORRENTE ES
 let pr0=null;
 function frame(now){requestAnimationFrame(frame);if(!ready)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(playing)TT+=dt*speed;const s=S[key],ph=phase(TT);
  const place=applyPose(model,bones,bind,s.pose(ph.e*.12,ph.e,TT),s.ground);const K=KK();const pr=s.props(K);
- ghost.visible=showG&&ph.g>.02;if(ghost.visible)applyPose(ghost,gbones,gbind,s.pose(Math.max(ph.g,.12),ph.e,TT),s.ground,place);
+ ghost.visible=showG&&ph.g>.02&&!s.noGhost;if(ghost.visible)applyPose(ghost,gbones,gbind,s.pose(Math.max(ph.g,.12),ph.e,TT),s.ground,place);
  props.clear();pr.boxes.forEach(([x0,x1,y0,y1,z0,z1,m])=>{const o=new THREE.Mesh(BOX,MAT[m]);o.scale.set(x1-x0,y1-y0,z1-z0);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;props.add(o)});
- chainUpd(pr.chain[0],pr.chain[1],ph.e);ringM.position.copy(pr.ring);ringM.rotation.y=Math.PI/2;
- strap.visible=dring.visible=!!pr.strap;if(pr.strap){const [a,b]=pr.strap,ax=b.clone().sub(a).normalize();strap.position.copy(a).addScaledVector(ax,4);strap.quaternion.setFromUnitVectors(v(0,0,1),ax);dring.position.copy(pr.chain[0]);dring.quaternion.setFromUnitVectors(v(0,0,1),v(0,1,0))}
+ if(pr.chain){chainUpd(pr.chain[0],pr.chain[1],ph.e)}else{links.count=0;links.instanceMatrix.needsUpdate=true;if(pr.cellAt){cell.position.copy(pr.cellAt[0]);cell.quaternion.setFromUnitVectors(X,pr.cellAt[1])}}cell.visible=!!(pr.chain||pr.cellAt);ringM.visible=!!pr.ring;if(pr.ring){ringM.position.copy(pr.ring);ringM.rotation.y=Math.PI/2}
+ strap.visible=dring.visible=!!pr.strap;if(pr.strap){const [a,b,r,off]=pr.strap,ax=b.clone().sub(a).normalize();strap.position.copy(a).addScaledVector(ax,off==null?4:off);strap.quaternion.setFromUnitVectors(v(0,0,1),ax);const sc=(r||5.4)/5.4;strap.scale.set(sc,sc,1);dring.visible=!!pr.chain;if(pr.chain){dring.position.copy(pr.chain[0]);dring.quaternion.setFromUnitVectors(v(0,0,1),v(0,1,0))}}
  handle.visible=!!pr.handle;if(pr.handle)rod(handle,...pr.handle);bar.visible=!!pr.bar;if(pr.bar)rod(bar,...pr.bar);
- arrow.visible=ph.e>.15;if(arrow.visible){arrow.position.copy(pr.arrow[0]);arrow.quaternion.setFromUnitVectors(Y,pr.arrow[1]);arrow.scale.setScalar(.6+.4*ph.e)}
+ arrow.visible=ph.e>.15;if(arrow.visible){arrow.position.copy(pr.arrow[0]);arrow.quaternion.setFromUnitVectors(Y,pr.arrow[1].clone().normalize());arrow.scale.setScalar(.6+.4*ph.e)}arrow2.visible=ph.e>.15&&!!pr.arrow2;if(arrow2.visible){arrow2.position.copy(pr.arrow2[0]);arrow2.quaternion.setFromUnitVectors(Y,pr.arrow2[1].clone().normalize());arrow2.scale.setScalar(.6+.4*ph.e)}
  const k=ph.e*(.85+.15*Math.sin(TT*6));musUpd(s.mus3,k);
  setCam();R.render(scene,cam);
  let h='',l='';if(showL)pr.labels.forEach(([p,t,off,mu])=>{const P=(p==='cell'?cell.position:p).clone().project(cam);if(P.z>1)return;const x=(P.x*.5+.5)*W,y=(-P.y*.5+.5)*H,X2=x+off[0],Y2=y+off[1];l+=`<line x1="${x}" y1="${y}" x2="${X2}" y2="${Y2}" stroke="rgba(255,255,255,.6)" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`;h+=`<div class="lb${mu?' m':''}" style="left:${X2}px;top:${Y2}px">${t}</div>`});

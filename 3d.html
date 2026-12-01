@@ -74,6 +74,19 @@ const $=id=>document.getElementById(id),stage=$('stage');
 const v=(x,y,z)=>new THREE.Vector3(x,y,z),D=(x,y,z)=>v(x,y,z).normalize(),rad=Math.PI/180;
 /* ---------- exercícios: direções de cada parte do corpo (x = frente, y = cima, z = lado direito; esquerdo = -z) ---------- */
 const S={
+ kext:{n:'Extensão de joelho',ground:'R',cam:[58,14,330],tgt:[30,55,-6],
+  dir:'Empurre o <b>pé esquerdo para a frente</b>, como se fosse chutar, contra a corrente presa atrás (no pé do banco). O joelho fica a 90°.',
+  mus:'<span class="mus">Quadríceps</span> (reto femoral, vasto lateral, vasto medial e vasto intermédio), na frente da coxa.',
+  steps:['Sente no banco com o joelho a 90° e a coxa toda apoiada.','Prenda a cinta logo acima do tornozelo, na parte de trás da perna.','A corrente vai da cinta para trás, até a argola presa no pé do banco, esticada e na altura do tornozelo.','Segure na borda do banco e mantenha o quadril encostado.','Empurre o pé para a frente com tudo por 3 s e solte.'],
+  errs:['Levantar o quadril do banco.','Inclinar o tronco para trás.','Corrente frouxa ou subindo em diagonal.'],
+  musc:[],mus3:[{a:'LeftUpLeg',b:'LeftLeg',t:[.1,.92],side:'front',r:5.6,w:1.35,d:5}],
+  pose(mv,e,t){const a=70*mv*rad,br=Math.sin(t*1.7)*.012;return {spine:D(-.1+.05*e,1,0),head:D(.08,1,0),
+   L:{up:D(1,.03,-.06),leg:D(Math.sin(a),-Math.cos(a),0),foot:D(Math.cos(a),Math.sin(a)-.05,0),arm:D(.28,-1,-.18),fore:D(.7,-1,.02)},
+   R:{up:D(1,.03,.06),leg:D(.02,-1,0),foot:D(1,-.05,0),arm:D(.28,-1,.18),fore:D(.7,-1,-.02)},breath:br}},
+  props(K){const st=K.ankleL.clone().add(v(-5,1,0)),top=K.hips.y-9,ring=v(K.hips.x-20,K.ankleL.y+1,K.ankleL.z);
+   return {boxes:[[K.hips.x-28,K.hips.x+24,top-5,top,-24,24,'pad'],[K.hips.x-28,K.hips.x+24,top-9,top-5,-24,24,'wood'],[K.hips.x-26,K.hips.x-21,0,top-9,-22,-17,'wood'],[K.hips.x-26,K.hips.x-21,0,top-9,17,22,'wood'],[K.hips.x+19,K.hips.x+24,0,top-9,-22,-17,'wood'],[K.hips.x+19,K.hips.x+24,0,top-9,17,22,'wood']],
+    strap:[K.ankleL,K.kneeL],chain:[st,ring],ring,arrow:[K.ankleL.clone().add(v(8,6,-9)),v(1,0,0)],
+    labels:[[st,'cinta no tornozelo',[60,40]],['cell','célula de carga',[0,-42]],[st.clone().lerp(ring,.75),'corrente esticada',[-10,34]],[ring,'argola no pé do banco',[-40,-40]],[K.hipL.clone().lerp(K.kneeL,.5).add(v(0,7,0)),'quadríceps',[-20,-70],1]]}}},
  kflex:{n:'Flexão de joelho',ground:'R',cam:[58,14,330],tgt:[40,55,-6],
   dir:'Puxe o <b>calcanhar esquerdo para trás</b>, como se fosse dobrar o joelho, contra a corrente presa na frente.',
   mus:'<span class="mus">Isquiotibiais</span> (bíceps femoral, semitendíneo e semimembranoso), atrás da coxa. A panturrilha ajuda um pouco.',
@@ -217,7 +230,7 @@ Promise.resolve().then(()=>{const b64=document.getElementById('hum').textContent
   const s0=model.scale.x;model.scale.setScalar(1);model.rotation.y=0;model.updateMatrixWorld(true);model.traverse(b=>{if(b.isBone){const p=v(0,0,0);b.getWorldPosition(p);BP[b.name.replace(/^mixamorig:?/,'')]=p.multiplyScalar(100)}});model.scale.setScalar(s0);model.rotation.y=Math.PI/2;model.updateMatrixWorld(true);
   const wrap=new THREE.Group(),gw=new THREE.Group();wrap.add(model);gw.add(ghost);scene.add(wrap,gw);
   boneMap(model,bones,bind);boneMap(ghost,gbones,gbind);model.rotation.y=0;model.updateMatrixWorld(true);const fp=v(0,0,0);bones.LeftFoot.getWorldPosition(fp);FOOTY=fp.y;model.rotation.y=Math.PI/2;
-  $('load').remove();ready=true},err=>{$('load').textContent='Não consegui abrir o personagem: '+err})}).catch(e=>{$('load').textContent='Não consegui baixar o personagem 3D (precisa de internet na primeira vez). '+e.message})
+  $('load').remove();ready=true},err=>{$('load').textContent='Não consegui abrir o personagem: '+err})}).catch(e=>{$('load').textContent='Não consegui abrir o personagem 3D. '+e.message})
 </script>
 </body>
 </html>

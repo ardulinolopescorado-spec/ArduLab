@@ -326,7 +326,7 @@ body:has(.live.focus) #askFab{display:none}
  <g id="spBall" style="transform-origin:256px 256px"><image href="icon-512.png" width="512" height="512" filter="url(#spPinch)"/></g></svg></div>
  <div class="nm"><i class="shine"></i><span class="ardu"><i style="animation-delay:1.0s">A</i><i style="animation-delay:1.14s">r</i><i style="animation-delay:1.28s">d</i><i style="animation-delay:1.42s">u</i></span>
  <svg class="lab" viewBox="0 0 112 74"><rect class="bx" x="2" y="4" width="108" height="66" rx="14"/><text class="fl" x="56" y="58" text-anchor="middle">Lab</text><text class="st" x="56" y="58" text-anchor="middle">Lab</text></svg></div>
- <svg class="curve" viewBox="0 -6 300 48"><defs><clipPath id="cvClip"><rect id="cvLvl" x="-4" y="44" width="308" height="50"/></clipPath><linearGradient id="cvAG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd27a" stop-opacity=".75"/><stop offset="1" stop-color="#2fd27a" stop-opacity="0"/></linearGradient></defs><path class="cvb" d="M0 36 H300"/><path class="cv" id="cvO" d="M2 36 L40 36 Q58 36 66 12 L70 8 L78 10 L86 7 L94 10 L102 6 L110 9 L118 5 L126 9 L134 6 L142 10 L150 7 L158 11 L166 8 L174 12 L182 9 L190 13 L198 11 Q206 13 214 36 L298 36"/><g id="cvGrp" clip-path="url(#cvClip)" opacity="0"><path id="cvA" d="M2 36 L40 36 Q58 36 66 12 L70 8 L78 10 L86 7 L94 10 L102 6 L110 9 L118 5 L126 9 L134 6 L142 10 L150 7 L158 11 L166 8 L174 12 L182 9 L190 13 L198 11 Q206 13 214 36 L298 36 Z" fill="url(#cvAG)"/><path class="cvg" id="cvGn" d="M2 36 L40 36 Q58 36 66 12 L70 8 L78 10 L86 7 L94 10 L102 6 L110 9 L118 5 L126 9 L134 6 L142 10 L150 7 L158 11 L166 8 L174 12 L182 9 L190 13 L198 11 Q206 13 214 36 L298 36"/></g><path class="cve" id="cvE1" d="M2 36 L40 36 Q58 36 66 12 L70 8 L78 10 L86 7 L94 10 L102 6 L110 9 L118 5 L126 9 L134 6 L142 10 L150 7 L158 11 L166 8 L174 12 L182 9 L190 13 L198 11 Q206 13 214 36 L298 36"/><path class="cve" id="cvE2" d="M2 36 L40 36 Q58 36 66 12 L70 8 L78 10 L86 7 L94 10 L102 6 L110 9 L118 5 L126 9 L134 6 L142 10 L150 7 L158 11 L166 8 L174 12 L182 9 L190 13 L198 11 Q206 13 214 36 L298 36"/><circle id="cvDot" r="3.4" opacity="0"/></svg>
+ <svg class="curve" viewBox="0 -6 300 48"><path class="cvb" d="M0 36 H300"/><path class="cv" id="cvO" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 14 Q190 6 204 5 L212 6.5 L220 4.5 L228 6.5 L236 4 L244 6 L252 4.5 L260 6.2 L268 4 L276 5.8 L284 4.2 L292 5.5 L298 4.5"/><path class="cve" id="cvE1" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 14 Q190 6 204 5 L212 6.5 L220 4.5 L228 6.5 L236 4 L244 6 L252 4.5 L260 6.2 L268 4 L276 5.8 L284 4.2 L292 5.5 L298 4.5"/><path class="cve" id="cvE2" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 14 Q190 6 204 5 L212 6.5 L220 4.5 L228 6.5 L236 4 L244 6 L252 4.5 L260 6.2 L268 4 L276 5.8 L284 4.2 L292 5.5 L298 4.5"/><circle id="cvDot" r="3.4" opacity="0"/></svg>
  <div class="tg">FORÇA · CIÊNCIA · BASQUETE</div>
 </div>
 <script>(function(){var s=document.getElementById('splash'),t0=Date.now();
@@ -347,18 +347,21 @@ body:has(.live.focus) #askFab{display:none}
  function ease(a){return a<0?0:a>1?1:a*a*(3-2*a)}
  /* gráfico: primeiro desenha em laranja como numa medição (com a "agulha" na ponta); depois a carga sobe de baixo para cima deixando a linha verde,
     com pulsos de energia correndo por ela; no fim, um brilho de "carregado" */
- var CV={};try{['cvO','cvGrp','cvGn','cvA','cvE1','cvE2','cvDot','cvLvl'].forEach(function(k){CV[k]=document.getElementById(k)});CV.L=CV.cvO.getTotalLength();CV.cvO.style.strokeDasharray=CV.L;CV.cvO.style.strokeDashoffset=CV.L;
+ var CV={};try{['cvO','cvE1','cvE2','cvDot'].forEach(function(k){CV[k]=document.getElementById(k)});CV.L=CV.cvO.getTotalLength();CV.cvO.style.strokeDasharray=CV.L;CV.cvO.style.strokeDashoffset=CV.L;
   [CV.cvE1,CV.cvE2].forEach(function(e){e.style.strokeDasharray='22 '+(CV.L*2)})}catch(e){CV=null}
- var cK=full?1:.42,cDs=1.17*cK+(full?0:.2),cDd=3.1*(full?1:.45),cCs=cDs+cDd+(full?.25:.1),cCd=full?3.2:1.4,cFl=full?.7:.45;
- function curve(t){if(!CV)return 0;var L=CV.L,d=(t-cDs)/cDd,e=d<0?0:d>1?1:1-Math.pow(1-d,2);
-  CV.cvO.style.strokeDashoffset=(L*(1-e)).toFixed(1);
-  if(d>0&&d<1.15){var p=CV.cvO.getPointAtLength(L*e);CV.cvDot.setAttribute('cx',p.x);CV.cvDot.setAttribute('cy',p.y);CV.cvDot.setAttribute('opacity',d<1?1:Math.max(0,1-(d-1)/.15))}else CV.cvDot.setAttribute('opacity',0);
-  var c=(t-cCs)/cCd;c=c<0?0:c>1?1:c;var ce=ease(c);
-  CV.cvGrp.setAttribute('opacity',c>0?1:0);CV.cvLvl.setAttribute('y',(44-50*ce).toFixed(1));
-  var f=(t-cCs-cCd)/cFl,fl=f>0&&f<1?Math.sin(Math.PI*f):0,br=c>=1?(.5+.5*Math.sin(t*4)):0,gl=3+6*fl+2*br+2*ce;
-  CV.cvGn.style.strokeWidth=(3.4+2.6*fl).toFixed(2);CV.cvGn.style.filter='drop-shadow(0 0 '+gl.toFixed(1)+'px rgba(47,210,122,.95))';
-  CV.cvA.style.opacity=(c>0?(.55+.25*Math.sin(t*7))*(1-.3*fl)+.4*fl:0).toFixed(2);
-  var po=c>0?Math.min(1,c*4):0,sp=L/(full?1.15:.8);[[CV.cvE1,0],[CV.cvE2,.5]].forEach(function(q){var pos=((t-cCs)*sp+q[1]*(L+22))%(L+22);q[0].style.strokeDashoffset=(22-pos).toFixed(1);q[0].style.opacity=po});return fl}
+ /* gráfico de força: começa laranja, sobe rápido e estabiliza; depois a força sobe de novo (quem aperta a bola aperta mais) e, conforme sobe, a linha inteira vai ficando verde,
+    no topo dá o brilho de "carregado" e pulsos de energia correm pela linha */
+ var cDs=full?1.17:.55,cDd=full?5.2:2.3,cFl=full?.7:.45;
+ function mix(g){var a=[255,107,26],b=[47,210,122];return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*g)}).join(',')+')'}
+ function curve(t){if(!CV)return 0;var L=CV.L,d=(t-cDs)/cDd,dd=d<0?0:d>1?1:d,e=dd<.5?.5*(1-Math.pow(1-dd*2,1.6)):.5+.5*Math.pow((dd-.5)*2,1.15);
+  CV.cvO.style.strokeDashoffset=(L*(1-e)).toFixed(1);var p=CV.cvO.getPointAtLength(L*e);
+  var g=Math.max(0,Math.min(1,(21.5-p.y)/(21.5-5.5)));g=g*g*(3-2*g);if(d>=1)g=1;
+  var f=(t-cDs-cDd)/cFl,fl=f>0&&f<1?Math.sin(Math.PI*f):0,br=f>=1?(.5+.5*Math.sin(t*4)):0,col=mix(g);
+  CV.cvO.style.stroke=col;CV.cvO.style.strokeWidth=(3+.6*g+2.4*fl).toFixed(2);
+  CV.cvO.style.filter=g>0?'drop-shadow(0 0 '+(2+5*g+6*fl+2*br).toFixed(1)+'px rgba(47,210,122,'+(.35+.6*g).toFixed(2)+'))':'drop-shadow(0 0 3px rgba(255,107,26,.6))';
+  if(d>0&&d<1){CV.cvDot.setAttribute('cx',p.x);CV.cvDot.setAttribute('cy',p.y);CV.cvDot.setAttribute('opacity',1);CV.cvDot.style.filter='drop-shadow(0 0 4px '+col+') drop-shadow(0 0 9px '+col+')'}else CV.cvDot.setAttribute('opacity',0);
+  
+  var po=f>0?Math.min(1,f*2):0,sp=L/(full?1.15:.8);[[CV.cvE1,0],[CV.cvE2,.5]].forEach(function(q){var pos=((t-cDs-cDd)*sp+q[1]*(L+22))%(L+22);q[0].style.strokeDashoffset=(22-pos).toFixed(1);q[0].style.opacity=po});return fl}
  /* aperto: [começa, apertou, começa a soltar, soltou]; se o app ainda não abriu, repete o aperto a cada 2,2 s */
  function press(t){var c=F0;if(!loaded&&t>c[3]+.4){var k=(t-(c[3]+.4))%2.2;c=[0,.45,1.3,1.75];t=k}
   var p=t<c[0]?0:t<c[1]?ease((t-c[0])/(c[1]-c[0])):t<c[2]?1:1-ease((t-c[2])/(c[3]-c[2])),hold=t>c[1]-.05&&t<c[2]+.05;return [p,hold]}
@@ -5674,7 +5677,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.16';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.17';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

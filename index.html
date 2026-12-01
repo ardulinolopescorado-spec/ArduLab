@@ -304,7 +304,7 @@ body:has(.live.focus) #askFab{display:none}
 #splash svg.curve{width:min(62vw,300px);height:40px}
 #splash .cv{fill:none;stroke:#ff6b1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420}
 #splash .cvg{fill:none;stroke:#2fd27a;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-#splash .cve{fill:none;stroke:#eafff2;stroke-width:3;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 3px #2fd27a) drop-shadow(0 0 7px rgba(47,210,122,.8))}
+#splash .cve{fill:none;stroke:#d9ffe9;stroke-width:2.6;stroke-linecap:round;opacity:0;filter:blur(.6px) drop-shadow(0 0 5px #2fd27a) drop-shadow(0 0 12px rgba(47,210,122,.6))}
 #splash #cvDot{fill:#fff1e6;filter:drop-shadow(0 0 4px #ff6b1a) drop-shadow(0 0 9px rgba(255,107,26,.8))}
 #splash svg.curve{overflow:visible}
 #splash .cvb{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1}
@@ -348,7 +348,7 @@ body:has(.live.focus) #askFab{display:none}
  /* gráfico: primeiro desenha em laranja como numa medição (com a "agulha" na ponta); depois a carga sobe de baixo para cima deixando a linha verde,
     com pulsos de energia correndo por ela; no fim, um brilho de "carregado" */
  var CV={};try{['cvO','cvE1','cvE2','cvDot'].forEach(function(k){CV[k]=document.getElementById(k)});CV.L=CV.cvO.getTotalLength();CV.cvO.style.strokeDasharray=CV.L;CV.cvO.style.strokeDashoffset=CV.L;
-  [CV.cvE1,CV.cvE2].forEach(function(e){e.style.strokeDasharray='22 '+(CV.L*2)})}catch(e){CV=null}
+  [CV.cvE1,CV.cvE2].forEach(function(e){e.style.strokeDasharray='46 '+(CV.L*2)})}catch(e){CV=null}
  /* gráfico de força: começa laranja, sobe rápido e estabiliza; depois a força sobe de novo (quem aperta a bola aperta mais) e, conforme sobe, a linha inteira vai ficando verde,
     no topo dá o brilho de "carregado" e pulsos de energia correm pela linha */
  var cDs=full?1.17:.55,cDd=full?5.2:2.3,cFl=full?.7:.45;
@@ -361,7 +361,10 @@ body:has(.live.focus) #askFab{display:none}
   CV.cvO.style.filter=g>0?'drop-shadow(0 0 '+(2+5*g+6*fl+2*br).toFixed(1)+'px rgba(47,210,122,'+(.35+.6*g).toFixed(2)+'))':'drop-shadow(0 0 3px rgba(255,107,26,.6))';
   if(d>0&&d<1){CV.cvDot.setAttribute('cx',p.x);CV.cvDot.setAttribute('cy',p.y);CV.cvDot.setAttribute('opacity',1);CV.cvDot.style.filter='drop-shadow(0 0 4px '+col+') drop-shadow(0 0 9px '+col+')'}else CV.cvDot.setAttribute('opacity',0);
   
-  var po=f>0?Math.min(1,f*2):0,sp=L/(full?1.15:.8);[[CV.cvE1,0],[CV.cvE2,.5]].forEach(function(q){var pos=((t-cDs-cDd)*sp+q[1]*(L+22))%(L+22);q[0].style.strokeDashoffset=(22-pos).toFixed(1);q[0].style.opacity=po});return fl}
+  /* um brilho só, calmo: percorre a linha devagar, acelera e desacelera suave, aparece e some com fade, e descansa um pouco antes da próxima passada */
+  var tt=t-cDs-cDd,P=full?3.6:2.6,RUN=full?2.8:2,u=tt>0?(tt%P)/RUN:0,SEG=46;
+  if(tt>0&&u<1){var pos=(u*u*(3-2*u))*(L+SEG);CV.cvE1.style.strokeDashoffset=(SEG-pos).toFixed(1);CV.cvE1.style.opacity=(Math.sin(Math.PI*u)*.75*Math.min(1,tt*1.5)).toFixed(2)}else CV.cvE1.style.opacity=0;
+  CV.cvE2.style.opacity=0;return fl}
  /* aperto: [começa, apertou, começa a soltar, soltou]; se o app ainda não abriu, repete o aperto a cada 2,2 s */
  function press(t){var c=F0;if(!loaded&&t>c[3]+.4){var k=(t-(c[3]+.4))%2.2;c=[0,.45,1.3,1.75];t=k}
   var p=t<c[0]?0:t<c[1]?ease((t-c[0])/(c[1]-c[0])):t<c[2]?1:1-ease((t-c[2])/(c[3]-c[2])),hold=t>c[1]-.05&&t<c[2]+.05;return [p,hold]}
@@ -5677,7 +5680,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-01.17';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-01.18';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

@@ -246,6 +246,7 @@ html:has(.ask.on),html:has(.sheet.on),html:has(.live),html:has(#v3d),html:has(#f
 @keyframes rpDrop{0%{opacity:0;transform:translateY(-6px) scale(.6)}25%{opacity:1}90%{opacity:1;transform:translateY(34px) scale(1)}100%{opacity:0;transform:translateY(38px) scale(.4)}}
 @keyframes rpHit{0%{background:var(--card2)}40%{background:var(--good);transform:scale(1.1)}100%{background:color-mix(in srgb,var(--good) 22%,var(--card2));transform:none}}
 @keyframes rpCk{to{transform:scale(1)}}
+@keyframes rpPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:none}}
 .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 @keyframes typDot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
 .ask .bar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
@@ -350,7 +351,7 @@ body:has(.live.focus) #askFab{display:none}
  <g id="spBall" style="transform-origin:256px 256px"><image href="icon-512.png" width="512" height="512" filter="url(#spPinch)"/></g></svg></div>
  <div class="nm"><i class="shine"></i><span class="ardu"><i style="animation-delay:1.0s">A</i><i style="animation-delay:1.14s">r</i><i style="animation-delay:1.28s">d</i><i style="animation-delay:1.42s">u</i></span>
  <svg class="lab" viewBox="0 0 112 74"><rect class="bx" x="2" y="4" width="108" height="66" rx="14"/><text class="fl" x="56" y="58" text-anchor="middle">Lab</text><text class="st" x="56" y="58" text-anchor="middle">Lab</text></svg></div>
- <svg class="curve" viewBox="0 -6 300 48"><path class="cvb" d="M0 36 H300"/><path class="cv" id="cvO" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q268 12.4 278 5 Q285 -0.5 290 -6"/><path class="cve" id="cvE1" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q268 12.4 278 5 Q285 -0.5 290 -6"/><path class="cve" id="cvE2" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q268 12.4 278 5 Q285 -0.5 290 -6"/><circle id="cvDot" r="3.4" opacity="0"/><polygon id="cvTri" points="0,0 0,0 0,0" fill="#2fd27a" opacity="0"/></svg>
+ <svg class="curve" viewBox="0 -6 300 48"><path class="cvb" d="M0 36 H300"/><path class="cv" id="cvO" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q274 12.6 281 3 Q285 -4 287 -12"/><path class="cve" id="cvE1" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q274 12.6 281 3 Q285 -4 287 -12"/><path class="cve" id="cvE2" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q274 12.6 281 3 Q285 -4 287 -12"/><circle id="cvDot" r="3.4" opacity="0"/><polygon id="cvTri" points="0,0 0,0 0,0" fill="#2fd27a" opacity="0"/></svg>
  <div class="tg">FORÇA · CIÊNCIA · BASQUETE</div>
 </div>
 <script>(function(){var s=document.getElementById('splash'),t0=Date.now();
@@ -379,7 +380,7 @@ body:has(.live.focus) #askFab{display:none}
  function mix(g){var a=[255,107,26],b=[47,210,122];return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*g)}).join(',')+')'}
  function curve(t){if(!CV)return 0;var L=CV.L,d=(t-cDs)/cDd,dd=d<0?0:d>1?1:d,e=dd<.5?.5*(1-Math.pow(1-dd*2,1.6)):.5+.5*Math.pow((dd-.5)*2,1.15);
   CV.cvO.style.strokeDashoffset=(L*(1-e)).toFixed(1);var p=CV.cvO.getPointAtLength(L*e);
-  var g=Math.max(0,Math.min(1,(22-p.y)/(22+2)));g=g*g*(3-2*g);if(d>=1)g=1;
+  var g=Math.max(0,Math.min(1,(22-p.y)/(22+4)));g=g*g*(3-2*g);if(d>=1)g=1;
   var f=(t-cDs-cDd)/cFl,fl=f>0&&f<1?Math.sin(Math.PI*f):0,br=f>=1?(.5+.5*Math.sin(t*4)):0,col=mix(g);
   CV.cvO.style.stroke=col;CV.cvO.style.strokeWidth=(3+.6*g+2.4*fl).toFixed(2);
   CV.cvO.style.filter=g>0?'drop-shadow(0 0 '+(2+5*g+6*fl+2*br).toFixed(1)+'px rgba(47,210,122,'+(.35+.6*g).toFixed(2)+'))':'drop-shadow(0 0 3px rgba(255,107,26,.6))';
@@ -389,10 +390,9 @@ body:has(.live.focus) #askFab{display:none}
   var tt=t-cDs-cDd,P=full?3.6:2.6,RUN=full?2.8:2,u=tt>0?(tt%P)/RUN:0,SEG=46;
   if(tt>0&&u<1){var pos=(u*u*(3-2*u))*(L+SEG);CV.cvE1.style.strokeDashoffset=(SEG-pos).toFixed(1);CV.cvE1.style.opacity=(Math.sin(Math.PI*u)*.75*Math.min(1,tt*1.5)).toFixed(2)}else CV.cvE1.style.opacity=0;
   CV.cvE2.style.opacity=0;
-  /* setinha verde de "subindo" na ponta do gráfico: nasce quando a linha termina de desenhar */
-  var ta=(t-cDs-cDd+.15)/.4;if(ta>0){ta=Math.min(1,ta);var sc=ta<1?(1-Math.pow(1-ta,3))*(1+.25*Math.sin(Math.PI*ta)):1,E0=CV.cvO.getPointAtLength(L),E1=CV.cvO.getPointAtLength(L-4),ang=Math.atan2(E0.y-E1.y,E0.x-E1.x),ca=Math.cos(ang),sa=Math.sin(ang),k=sc,
-   pt=function(a,b){return (E0.x+(a*ca-b*sa)*k).toFixed(2)+','+(E0.y+(a*sa+b*ca)*k).toFixed(2)};
-   CV.cvTri.setAttribute('points',pt(12,0)+' '+pt(-3,-8)+' '+pt(-3,8));CV.cvTri.setAttribute('opacity',ta.toFixed(2));CV.cvTri.style.filter='drop-shadow(0 0 '+(3+3*fl+2*br).toFixed(1)+'px rgba(47,210,122,.9))'}else CV.cvTri.setAttribute('opacity',0);
+  /* setinha verde de tendência AO LADO do gráfico (não faz parte da linha): aparece quando a força começa a disparar no final e indica "subindo" */
+  var ta=(p.x-252)/30;if(ta>0||d>=1){ta=d>=1?1:Math.min(1,ta);var e2=1-Math.pow(1-ta,3),bob=d>=1?Math.sin(t*3)*0.8:0,cx=318,cy=6-6*e2+bob,k=.6+.4*e2;
+   CV.cvTri.setAttribute('points',[[cx,cy-8*k],[cx+7*k,cy+5*k],[cx-7*k,cy+5*k]].map(function(q){return q[0].toFixed(2)+','+q[1].toFixed(2)}).join(' '));CV.cvTri.setAttribute('opacity',e2.toFixed(2));CV.cvTri.style.filter='drop-shadow(0 0 '+(3+4*fl+2*br).toFixed(1)+'px rgba(47,210,122,.9))'}else CV.cvTri.setAttribute('opacity',0);
   return fl}
  /* aperto: [começa, apertou, começa a soltar, soltou]; se o app ainda não abriu, repete o aperto a cada 2,2 s */
  function press(t){var c=F0;if(!loaded&&t>c[3]+.4){var k=(t-(c[3]+.4))%2.2;c=[0,.45,1.3,1.75];t=k}
@@ -1811,7 +1811,17 @@ function regPop(d,tit,sub){if(AV.on)return;try{const old=$('#regPop');if(old)old
   <div class="wk">${cells.map(c=>`<div class="dc${c.td?' td hit':''}">${W[c.x.getDay()]}<b>${c.x.getDate()}</b>${c.td?'<span class="ck">✓</span><span class="dot" style="left:calc(50% - 6px)"></span>':''}</div>`).join('')}</div>
   <div class="small" style="line-height:1.35"><b>${esc(tit||'Medição')}</b>${sub?` · ${esc(sub)}`:''}<br><span class="mute">Fica no dia <b>${D0.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}</b> · diário, histórico e Evolução</span></div>`;
  document.body.appendChild(el);const bye=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>el.remove(),300)};el.onclick=bye;setTimeout(bye,3400)}catch(e){}}
-function regPopRec(r){try{const o=recSum(r);regPop(r.d,o.nome.replace(/ \(sensor de movimento\)/,''),(r.s&&r.s!=='-'?sideName(r.s)+' · ':'')+o.res.split(',')[0])}catch(e){regPop(r&&r.d)}}
+/* par completo: o outro lado do mesmo teste também foi medido hoje → confirmação clara de "os dois lados estão salvos" */
+function pairToday(r){if(!r||!r.s||r.s==='-'||AV.on)return null;const oth=r.s==='D'?'E':'D';let o;
+ if(r.imu){const T2=IMUT[r.t];if(!T2||T2.sides.length<2)return null;o=ilast(r.t,oth)}else{const t=T[r.t];if(!t||t.uni)return null;o=last(r.t,oth,r.pt||'max')}
+ if(!o||dKey(o.d)!==dKey(r.d))return null;const D=r.s==='D'?r:o,E=r.s==='E'?r:o;let L=null;
+ if(r.imu)L=imuLSI(r.t);else if((r.pt||'max')==='max'&&D.m&&E.m){const t=T[r.t],inv=invS(t),a=inv==='D'?D:E,b=inv==='D'?E:D;L=a.m.pk/b.m.pk*100}
+ const val=x=>{const o2=recSum(x);return o2.res.split(', ')[0].replace(/^pico /,'')};return {D,E,L,vD:val(D),vE:val(E),nome:recSum(r).nome.replace(/ \(sensor de movimento\)/,'')}}
+function pairCard(P){const hh=new Date(Math.max(P.D.d,P.E.d));return `<div class="card" style="border:2px solid var(--good);background:color-mix(in srgb,var(--good) 10%,var(--card));margin:0 0 12px;animation:foIn .4s ease both">
+ <div class="row" style="gap:10px;align-items:center"><span style="width:38px;height:38px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:22px;flex:none;animation:rpPop .45s .1s both">✓</span><div><b style="font-size:17px">Medição completa: direito e esquerdo</b><div class="small">Salvos no histórico em <b>${hh.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}</b> às ${hh.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. Já aparecem no diário desse dia e na Evolução.</div></div></div>
+ <div class="mgrid" style="margin-top:10px"><div><b>${esc(P.vD)}</b><span>Direito</span></div><div><b>${esc(P.vE)}</b><span>Esquerdo</span></div>${P.L!=null?`<div><b style="color:${lsiCol(P.L)}">${fmt(P.L,0)}%</b><span>Simetria</span></div>`:''}</div>
+ <p class="small" style="margin:8px 0 0">${P.L!=null?(P.L>=90?'Simetria dentro da meta de 90%. ':`Faltam ${fmt(90-P.L,0)} pontos para a meta de 90% de simetria. `):''}Pronto, está registrado. Pode concluir.</p></div>`}
+function regPopRec(r){const P=pairToday(r);if(P){regPop(r.d,P.nome+' · os dois lados',`D ${P.vD} · E ${P.vE}${P.L!=null?' · simetria '+fmt(P.L,0)+'%':''}`);return}try{const o=recSum(r);regPop(r.d,o.nome.replace(/ \(sensor de movimento\)/,''),(r.s&&r.s!=='-'?sideName(r.s)+' · ':'')+o.res.split(', ')[0].replace(/^pico /,''))}catch(e){regPop(r&&r.d)}}
 /* o dedo arrastando num painel aberto não pode rolar a tela de trás: só deixa o gesto seguir se ele está sobre algo que rola dentro do painel */
 document.addEventListener('touchmove',e=>{const ov=document.querySelector('.ask.on,.sheet.on');if(!ov)return;let n=e.target;while(n&&n!==ov){if(n.nodeType===1){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)return;if(n.tagName==='TEXTAREA'||n.tagName==='INPUT')return}n=n.parentNode}if(e.cancelable)e.preventDefault()},{passive:false});
 /* ---------- FOCO: quem toca numa caixinha que avisa algo cai na tela certa JÁ mostrando aquilo que ela avisou ---------- */
@@ -1984,7 +1994,7 @@ window.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest(
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.figask');if(!b)return;e.preventDefault();e.stopPropagation();const sv=b.parentElement.querySelector('svg[data-fid]'),id=sv&&sv.dataset.fid;const n=figAskName(id);askOpen();const i=$('#askIn');if(i){i.value=`Como faço "${n}" do jeito certo? Posição, onde vai a cinta e a corrente, para que lado faço força, erros comuns e cuidados com o meu joelho.`;i.focus();try{i.dispatchEvent(new Event('input'))}catch(_){}}},true);
 window.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.figask'))e.stopPropagation()},true);
 try{let qd=0;new MutationObserver(()=>{if(qd)return;qd=1;requestAnimationFrame(()=>{qd=0;figAskDeco()})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
-function sheet(html){const s=$('#sheet');if(!s.classList.contains('on'))ovPush('sheet');$('#sheetPn').innerHTML=`<div class="grab"></div><div style="display:flex;justify-content:flex-end;margin:-6px 0 2px"><button class="chip askin">💬 Perguntar sobre isto</button></div>`+html;s.classList.add('on');hydrateMini($('#sheetPn'));countUp($('#sheetPn'))}
+function sheet(html){const s=$('#sheet');if(!s.classList.contains('on'))ovPush('sheet');$('#sheetPn').innerHTML=`<div class="grab"></div><div style="display:flex;justify-content:flex-end;margin:-6px 0 2px"><button class="chip askin">💬 Perguntar sobre isto</button></div>`+html;s.classList.add('on');const pn0=$('#sheetPn');pn0.scrollTop=0;requestAnimationFrame(()=>{pn0.scrollTop=0});hydrateMini(pn0);countUp(pn0)}
 function closeSheet(){if(!$('#sheet').classList.contains('on'))return;sheetRaw();const i=OV.lastIndexOf('sheet');if(i>=0){const n=OV.length-i;OV.length=i;ovBack(n)}}
 
 /* ---------- EVOLUÇÃO ---------- */
@@ -3386,7 +3396,7 @@ function imuDone(id,S2){
  const span=Math.abs(ref[1]-ref[0])||1,mn=Math.max(0,Math.min(v,ref[0])-span*1.3),mx=Math.max(v,ref[1])+span*1.3,P=z=>clamp((z-mn)/(mx-mn)*100,0,100),zc=dn?[cols[2],cols[1],cols[0]]:cols,zl=dn?[labs[2],labs[1],labs[0]]:labs;
  const regua=`<div class="card" style="margin:0 0 10px;border:2px solid ${cols[st]}"><b>Seu resultado: <span style="color:${cols[st]}">${labs[st]}</span></b><div style="height:16px;border-radius:8px;overflow:hidden;display:flex;margin:12px 0 4px"><i style="width:${P(ref[0])}%;background:${zc[0]}"></i><i style="width:${P(ref[1])-P(ref[0])}%;background:${zc[1]}"></i><i style="flex:1;background:${zc[2]}"></i></div><div style="position:relative;height:26px"><div style="position:absolute;left:${P(v)}%;transform:translateX(-50%);font-weight:800;font-size:13px;white-space:nowrap">▲ você: ${fmt(v,T2.d)} ${u}</div></div><div class="row sb small"><span style="color:${zc[0]}">${zl[0]}</span><span style="color:${zc[1]}">${fmt(ref[0],T2.d)}–${fmt(ref[1],T2.d)}</span><span style="color:${zc[2]}">${zl[2]}</span></div></div>`;
  const hs=ihist(id,LV.side),hc=hs.length>1?sparkLine(hs.map(r=>imuMain(id,r.x)),T2.d,id==='land'?'% de simetria':T2.unit):'';
- sheet(`<div class="row sb"><h2 style="margin:0">${T2.n}${LV.side!=='-'?' · '+sideName(LV.side):''}</h2><span class="tag" style="color:#2fa3ff">Sensor de movimento</span></div>
+ const PR=pairToday(rec);sheet(`${PR?pairCard(PR):''}<div class="row sb"><h2 style="margin:0">${T2.n}${LV.side!=='-'?' · '+sideName(LV.side):''}</h2><span class="tag" style="color:#2fa3ff">Sensor de movimento</span></div>
  <div class="row" style="align-items:flex-end;gap:12px;margin:8px 0 12px"><div style="font:700 64px/0.9 'Barlow Condensed',sans-serif">${fmt(v,T2.d)}<small style="font-size:20px;color:var(--mute)"> ${id==='land'?'% simetria':u}</small></div><div class="small">${prev?`Anterior: <b>${fmt(imuMain(id,prev.x),T2.d)}</b>`:'Primeira medição: vira sua linha de base.'}${lsiV!=null?`<br>Simetria entre pernas: <b style="color:${lsiCol(lsiV)}">${fmt(lsiV,0)}%</b>`:''}</div></div>
  ${imuSaved(id,rec)}${regua}${extCard}${poupaCard(id,x)}${(()=>{const mk={cmj:'salto',cmj1:'salto',dj:'rsi',land:'aterr',bal:'bal',rom:'rom'}[id];if(!mk)return '';const o={bad:st<2||(id==='rom'&&x.ext>3)};
  if(mk==='salto'){o.v=x.h;o.u='cm';o.d=1}if(mk==='rsi'){o.v=x.rsi;o.u='m/s';o.d=2}if(mk==='bal'){o.v=x.sway;o.u='mg';o.d=0}
@@ -3398,7 +3408,8 @@ function imuDone(id,S2){
  <div class="card" style="margin-top:10px;background:var(--card2)"><b>No basquete:</b> ${T2.bb}</div>
  <div class="card" style="margin-top:10px"><div class="row sb"><b>Confiabilidade</b><b style="color:${rl.r>=85?'var(--good)':'var(--warn)'}">${rl.r}%</b></div><ul class="small" style="margin:6px 0 0;padding-left:18px">${rl.why.map(w=>`<li>${w}</li>`).join('')}</ul></div>
  <p class="note">Simulado até o hardware chegar. Referências provisórias.</p>
- <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-close>Fechar</button>${T2.sides.length>1?`<button class="btn" style="flex:1" id="imOther">Medir a ${LV.side==='D'?'esquerda':'direita'}</button>`:''}</div>`);
+ <div class="row" style="gap:8px">${PR?`<button class="btn ghost" style="flex:1" id="imRedo">Refazer um lado</button><button class="btn" style="flex:1" id="pairOk">Concluir ✓</button>`:`<button class="btn ghost" style="flex:1" data-close>Fechar</button>${T2.sides.length>1?`<button class="btn" style="flex:1" id="imOther">Medir a ${LV.side==='D'?'esquerda':'direita'}</button>`:''}`}</div>`);
+ const po=$('#pairOk');if(po)po.onclick=()=>{closeLive();toast('✓ Os dois lados ficaram salvos',2600)};const rd=$('#imRedo');if(rd)rd.onclick=()=>closeSheet();
  const sd=$('#svDayI');if(sd)sd.onclick=()=>openDay(dKey(rec.d));
  const ob=$('#imOther');if(ob)ob.onclick=()=>{closeSheet();LV.side=LV.side==='D'?'E':'D';LV.el.querySelectorAll('[data-sd]').forEach(b=>b.classList.toggle('on',b.dataset.sd===LV.side))};
 }
@@ -5055,7 +5066,7 @@ function done(){
  if(AV.on)AV.log.push({t:t.id,s,pt,d:Date.now(),pk:m.pk,x:rec.x,who:AV.guest?'outra pessoa':'você',rec});
  const lsiFirst=LV.focus==='sim'&&!t.uni;
  const simTop=lsiFirst?(Lv!=null?`<div class="card" style="border:2px solid var(--acc);margin-bottom:10px"><span class="tag" style="color:var(--acc)">Foco: simetria</span><div class="row sb" style="margin-top:6px"><h3 class="gl" data-g="lsi">Simetria ${today?'de hoje':'(com a última do outro lado)'}</h3><b class="num" style="font-size:40px;color:${lsiCol(Lv)}">${fmt(Lv,0)}%</b></div><div class="relbar" style="height:12px;margin-top:8px"><i style="width:${clamp(Lv,0,100)}%;background:${lsiCol(Lv)}"></i></div><p style="margin:8px 0 0">${Lv>=90?'Dentro do critério (90% ou mais).':Lv>=85?'Perto do limite: dê atenção ao lado mais fraco.':'Assimetria importante (mais de 15% de diferença).'} ${today?'':'Para valer mais, teste o outro lado agora.'}</p></div>`:`<div class="card" style="border:2px solid var(--acc);margin-bottom:10px"><span class="tag" style="color:var(--acc)">Foco: simetria</span><p style="margin:6px 0 0"><b>Agora teste o lado ${s==='D'?'esquerdo':'direito'}</b> para o app calcular a simetria.</p></div>`):'';
- sheet(`${AV.on?avBanner():''}${simTop}<div class="row sb"><h2 style="margin:0">${t.n} · ${sideName(s)}</h2><span class="badge gl" data-g="mdc" style="background:${badge[1]};color:${badge[2]}">${badge[0]}</span></div>
+ const PR=pairToday(rec);sheet(`${AV.on?avBanner():''}${PR?pairCard(PR):''}${simTop}<div class="row sb"><h2 style="margin:0">${t.n} · ${sideName(s)}</h2><span class="badge gl" data-g="mdc" style="background:${badge[1]};color:${badge[2]}">${badge[0]}</span></div>
  <span class="tag gl" data-g="p_${pt}" style="color:var(--acc);margin-top:6px">${P.n}</span>
  ${savedBox(rec,t,s,pt)}
  <div class="row" style="align-items:flex-end;gap:14px;margin:8px 0 12px"><div class="big num" data-g="${head[3]}" data-mk="${head[3]}" style="font:700 64px/0.9 'Barlow Condensed',sans-serif"><span data-cu="${head[0]}" data-d="${head[1]}">0</span><small style="font-size:20px;color:var(--mute)"> ${head[2]}</small></div><div class="small">${head[4]}</div></div>
@@ -5074,7 +5085,8 @@ function done(){
  ${Lv!=null&&!lsiFirst?`<div class="card" style="margin-top:10px"><div class="row sb"><h3 class="gl" data-g="lsi">Simetria ${today?'de hoje':'(última do outro lado)'}</h3><b class="num" style="font-size:28px;color:${lsiCol(Lv)}">${fmt(Lv,0)}%</b></div><div class="relbar" style="height:12px;margin-top:8px"><i style="width:${clamp(Lv,0,100)}%;background:${lsiCol(Lv)}"></i></div><p class="note" style="margin:6px 0 0">${TIPS.lsi[1]}</p></div>`:''}
  <div class="card" style="margin-top:10px"><div class="row sb"><h3 class="gl" data-g="rel">Confiabilidade do dado</h3><b class="num" style="font-size:28px;color:${rec.rel>=85?'var(--good)':rec.rel>=65?'var(--warn)':'var(--bad)'}">${fmt(rec.rel,0)}%</b></div><ul style="margin:6px 0 0;padding-left:18px" class="small">${rec.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${rec.rel<65?'<p class="small" style="color:var(--bad);margin:6px 0 0">Recomendado repetir: esta tentativa não deve entrar na sua evolução.</p>':''}</div>
  ${feelCard(rec)}
- <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost" style="flex:1" data-close>Fechar</button>${t.uni?'':`<button class="btn" style="flex:1" id="otherSide">Testar o ${s==='D'?'esquerdo':'direito'}</button>`}</div>`);
+ <div class="row" style="margin-top:12px;gap:8px">${PR?`<button class="btn ghost" style="flex:1" id="lvRedo">Refazer um lado</button><button class="btn" style="flex:1" id="pairOk">Concluir ✓</button>`:`<button class="btn ghost" style="flex:1" data-close>Fechar</button>${t.uni?'':`<button class="btn" style="flex:1" id="otherSide">Testar o ${s==='D'?'esquerdo':'direito'}</button>`}`}</div>`);
+  const po=$('#pairOk');if(po)po.onclick=()=>{closeLive();toast('✓ Os dois lados ficaram salvos',2600)};const rd=$('#lvRedo');if(rd)rd.onclick=()=>closeSheet();
  wireFeel(rec);wireSaved(rec,t);
  const os=$('#otherSide');if(os)os.onclick=()=>{closeSheet();LV.side=s==='D'?'E':'D';LV.el.querySelectorAll('[data-sd]').forEach(x=>x.classList.toggle('on',x.dataset.sd===LV.side));LV.state='pronto';LV.m=null;LV.n=0;LV.ang=0;loadGhost();$('#lvAng').textContent=t.ang?`Joelho ${t.ang}° ✓`:'Posição travada ✓';LV.tipKey='';balloon('pronto');drawCV();$('#lvD').innerHTML='&nbsp;';$('#lvF').textContent='0,0'};
  LV.state='pronto';LV.saidS=false;LV.ang=0;LV.lastSec=null;LV.warnA=false;LV.angS=null;
@@ -5945,7 +5957,7 @@ $('#askSpk').onclick=()=>{ASK.spk=!ASK.spk;$('#askSpk').textContent=ASK.spk?'�
 
 orCallback().finally(()=>{askHead()});
 /* aviso quando o app se atualizou sozinho */
-const APPV='2026-12-11.2';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
+const APPV='2026-12-11.3';try{const pv=localStorage.getItem('ardulab_v');if(pv&&pv!==APPV)setTimeout(()=>toast('✓ ArduLab atualizado para a versão mais nova'),1200);localStorage.setItem('ardulab_v',APPV)}catch(e){}
 {const ic=$('#gdIc');if(ic)ic.onclick=e=>{e.stopPropagation();if(GD.busy)return;toast('Salvando no Drive…');GD.armed=0;gdSync('tap').then(()=>toast(GD.st==='ok'?'✓ Salvo no Drive':'Drive: '+(GD.err||'não consegui agora')))}}
 /* sincronia automática: o Google só dá acesso por 1 hora a apps de navegador e renovar precisa de um toque seu; então o app renova sozinho no seu próximo toque em qualquer lugar (sem botão na frente) */
 document.addEventListener('pointerup',e=>{try{if(!GD.on||!gdCan()||GD.busy||GD.auto===false)return;const need=GD.armed||(GD.tok&&Date.now()>GD.exp-10*60e3&&GD.dirty);if(!need)return;if(e.target.closest&&e.target.closest('input,textarea,select,#gdIc,#figV'))return;if(typeof LV!=='undefined'&&LV&&LV.state==='rec')return;if(Date.now()-(GD.lastTry||0)<45e3)return;GD.lastTry=Date.now();GD.armed=0;gdSync('tap')}catch(_){}},true);

@@ -38,7 +38,7 @@
  <g id="spBall" style="transform-origin:256px 256px"><image href="icon-512.png" width="512" height="512" filter="url(#spPinch)"/></g></svg></div>
  <div class="nm"><i class="shine"></i><span class="ardu"><i style="animation-delay:1.0s">A</i><i style="animation-delay:1.14s">r</i><i style="animation-delay:1.28s">d</i><i style="animation-delay:1.42s">u</i></span>
  <svg class="lab" viewBox="0 0 112 74"><rect class="bx" x="2" y="4" width="108" height="66" rx="14"/><text class="fl" x="56" y="58" text-anchor="middle">Lab</text><text class="st" x="56" y="58" text-anchor="middle">Lab</text></svg></div>
- <svg class="curve" viewBox="0 -6 300 48"><path class="cvb" d="M0 36 H300"/><path class="cv" id="cvO" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q268 12.4 278 5 Q285 -0.5 290 -6"/><path class="cve" id="cvE1" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q268 12.4 278 5 Q285 -0.5 290 -6"/><path class="cve" id="cvE2" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q268 12.4 278 5 Q285 -0.5 290 -6"/><circle id="cvDot" r="3.4" opacity="0"/><polygon id="cvTri" points="0,0 0,0 0,0" fill="#2fd27a" opacity="0"/></svg>
+ <svg class="curve" viewBox="0 -6 300 48"><path class="cvb" d="M0 36 H300"/><path class="cv" id="cvO" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q274 12.6 281 3 Q285 -4 287 -12"/><path class="cve" id="cvE1" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q274 12.6 281 3 Q285 -4 287 -12"/><path class="cve" id="cvE2" d="M2 36 L40 36 Q56 36 62 24 L66 22 L74 23.5 L82 21.5 L90 23.5 L98 21 L106 23 L114 21.5 L122 23.5 L130 21.5 L138 23 L146 21.5 L154 22.5 Q168 22 178 15 Q186 12 196 12 L204 13.2 L212 11.6 L220 13 L228 11.8 L236 12.8 L244 11.5 L252 12.4 Q274 12.6 281 3 Q285 -4 287 -12"/><circle id="cvDot" r="3.4" opacity="0"/><polygon id="cvTri" points="0,0 0,0 0,0" fill="#2fd27a" opacity="0"/></svg>
  <div class="tg">FORÇA · CIÊNCIA · BASQUETE</div>
 </div>
 <script>(function(){var s=document.getElementById('splash'),t0=Date.now();
@@ -67,7 +67,7 @@
  function mix(g){var a=[255,107,26],b=[47,210,122];return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*g)}).join(',')+')'}
  function curve(t){if(!CV)return 0;var L=CV.L,d=(t-cDs)/cDd,dd=d<0?0:d>1?1:d,e=dd<.5?.5*(1-Math.pow(1-dd*2,1.6)):.5+.5*Math.pow((dd-.5)*2,1.15);
   CV.cvO.style.strokeDashoffset=(L*(1-e)).toFixed(1);var p=CV.cvO.getPointAtLength(L*e);
-  var g=Math.max(0,Math.min(1,(22-p.y)/(22+2)));g=g*g*(3-2*g);if(d>=1)g=1;
+  var g=Math.max(0,Math.min(1,(22-p.y)/(22+4)));g=g*g*(3-2*g);if(d>=1)g=1;
   var f=(t-cDs-cDd)/cFl,fl=f>0&&f<1?Math.sin(Math.PI*f):0,br=f>=1?(.5+.5*Math.sin(t*4)):0,col=mix(g);
   CV.cvO.style.stroke=col;CV.cvO.style.strokeWidth=(3+.6*g+2.4*fl).toFixed(2);
   CV.cvO.style.filter=g>0?'drop-shadow(0 0 '+(2+5*g+6*fl+2*br).toFixed(1)+'px rgba(47,210,122,'+(.35+.6*g).toFixed(2)+'))':'drop-shadow(0 0 3px rgba(255,107,26,.6))';
@@ -77,10 +77,9 @@
   var tt=t-cDs-cDd,P=full?3.6:2.6,RUN=full?2.8:2,u=tt>0?(tt%P)/RUN:0,SEG=46;
   if(tt>0&&u<1){var pos=(u*u*(3-2*u))*(L+SEG);CV.cvE1.style.strokeDashoffset=(SEG-pos).toFixed(1);CV.cvE1.style.opacity=(Math.sin(Math.PI*u)*.75*Math.min(1,tt*1.5)).toFixed(2)}else CV.cvE1.style.opacity=0;
   CV.cvE2.style.opacity=0;
-  /* setinha verde de "subindo" na ponta do gráfico: nasce quando a linha termina de desenhar */
-  var ta=(t-cDs-cDd+.15)/.4;if(ta>0){ta=Math.min(1,ta);var sc=ta<1?(1-Math.pow(1-ta,3))*(1+.25*Math.sin(Math.PI*ta)):1,E0=CV.cvO.getPointAtLength(L),E1=CV.cvO.getPointAtLength(L-4),ang=Math.atan2(E0.y-E1.y,E0.x-E1.x),ca=Math.cos(ang),sa=Math.sin(ang),k=sc,
-   pt=function(a,b){return (E0.x+(a*ca-b*sa)*k).toFixed(2)+','+(E0.y+(a*sa+b*ca)*k).toFixed(2)};
-   CV.cvTri.setAttribute('points',pt(12,0)+' '+pt(-3,-8)+' '+pt(-3,8));CV.cvTri.setAttribute('opacity',ta.toFixed(2));CV.cvTri.style.filter='drop-shadow(0 0 '+(3+3*fl+2*br).toFixed(1)+'px rgba(47,210,122,.9))'}else CV.cvTri.setAttribute('opacity',0);
+  /* setinha verde de tendência AO LADO do gráfico (não faz parte da linha): aparece quando a força começa a disparar no final e indica "subindo" */
+  var ta=(p.x-252)/30;if(ta>0||d>=1){ta=d>=1?1:Math.min(1,ta);var e2=1-Math.pow(1-ta,3),bob=d>=1?Math.sin(t*3)*0.8:0,cx=318,cy=6-6*e2+bob,k=.6+.4*e2;
+   CV.cvTri.setAttribute('points',[[cx,cy-8*k],[cx+7*k,cy+5*k],[cx-7*k,cy+5*k]].map(function(q){return q[0].toFixed(2)+','+q[1].toFixed(2)}).join(' '));CV.cvTri.setAttribute('opacity',e2.toFixed(2));CV.cvTri.style.filter='drop-shadow(0 0 '+(3+4*fl+2*br).toFixed(1)+'px rgba(47,210,122,.9))'}else CV.cvTri.setAttribute('opacity',0);
   return fl}
  /* aperto: [começa, apertou, começa a soltar, soltou]; se o app ainda não abriu, repete o aperto a cada 2,2 s */
  function press(t){var c=F0;if(!loaded&&t>c[3]+.4){var k=(t-(c[3]+.4))%2.2;c=[0,.45,1.3,1.75];t=k}
